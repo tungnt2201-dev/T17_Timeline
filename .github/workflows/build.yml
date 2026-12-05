@@ -38,6 +38,15 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: python -I tests/font_test.py dist/T17_Timeline_v3_15.html
+      - name: TC01 baseline – lưu/tải không mất dữ liệu
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/roundtrip_test.py dist/T17_Timeline_v3_15.html
+      - name: Benchmark 5.000 / 10.000 note (tham khảo, không chặn build)
+        continue-on-error: true
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/bench.py dist/T17_Timeline_v3_15.html 5000,10000 --json out/shots/bench.json
       - name: Logic lưu trữ Native (Neutralino giả lập)
         env:
           CHROME_PATH: /usr/bin/google-chrome
