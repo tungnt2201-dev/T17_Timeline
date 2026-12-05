@@ -72,9 +72,14 @@
     <div class="field"><label>Tiêu đề <span class="required-star">*</span></label><input class="input" id="fTitle" maxlength="100" placeholder="Bắt buộc"><div class="counter"><span id="titleCount">0</span>/100</div></div>
     <div class="field"><label>Nội dung</label><div id="xlGeneratedContent" class="xl-generated-content" hidden></div><textarea id="fContent" maxlength="2000"></textarea><div class="counter"><span id="contentCount">0</span>/2000</div></div>
     <div class="field-row">
-      <div class="field"><label>Ngày văn bản</label><input class="input" id="fDate" placeholder="dd/mm/yyyy"></div>
+      <div class="field"><label>Ngày văn bản / bắt đầu</label><input class="input" id="fDate" placeholder="dd/mm/yyyy · mm/yyyy · trống"></div>
       <div class="field"><label>Ngày tạo</label><input class="input" id="fCreated" placeholder="HH:mm dd/mm/yyyy"></div>
     </div>
+    <div class="field-row time-row">
+      <div class="field"><label>Kiểu thời gian</label><select class="input" id="fTimeKind"><option value="POINT">Mốc</option><option value="DURATION">Khoảng thời gian</option><option value="DEADLINE">Hạn</option><option value="OPEN_ENDED">Đang diễn ra</option></select></div>
+      <div class="field" id="fDateEndWrap" hidden><label>Ngày kết thúc (tính cả ngày này)</label><input class="input" id="fDateEnd" placeholder="dd/mm/yyyy"></div>
+    </div>
+    <div class="field-note time-info" id="fTimeInfo"></div>
     <div class="field"><label>Group / Swimlane</label><input class="input" id="fGroup" list="groupOptions" placeholder="Ví dụ: Chủ trương, LCNT, Hợp đồng…"><datalist id="groupOptions"></datalist></div>
     <div class="field"><label>Tags</label><div class="tags-editor"><div class="tag-chips" id="tagChips"></div><div class="tag-entry"><input class="input" id="tagInput" placeholder="Gõ tag rồi Enter hoặc dấu phẩy"><button class="btn small" id="btnAddTag"><svg class="ic"><use href="#i-plus"/></svg>Tag</button></div></div></div>
   </section>
