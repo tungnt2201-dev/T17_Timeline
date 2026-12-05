@@ -31,6 +31,8 @@ if (!app.includes('/*@include:timecore*/')) throw new Error('Thiếu điểm ch�
 app = app.replace('/*@include:timecore*/', () => rd('src/js/timecore.js'));
 if (!app.includes('/*@include:timeui*/')) throw new Error('Thiếu điểm chèn /*@include:timeui*/ trong app.js');
 app = app.replace('/*@include:timeui*/', () => rd('src/js/timeui.js'));
+if (!app.includes('/*@include:entity*/')) throw new Error('Thiếu điểm chèn /*@include:entity*/ trong app.js');
+app = app.replace('/*@include:entity*/', () => rd('src/js/entity.js'));
 const blocks = [...app.matchAll(/\/\*@worker:begin\*\/\n([\s\S]*?)\n\/\*@worker:end\*\//g)].map(m => m[1]);
 if (blocks.length !== 3) throw new Error('Cần đúng 3 khối @worker trong app.js, thấy ' + blocks.length);
 const workerCore = blocks.join('\n\n') + '\n\n' + rd('src/js/worker-tail.js');

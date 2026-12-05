@@ -5,21 +5,23 @@
    - Hiển thị mô tả thời gian (khoảng, hạn, tháng) trên thẻ, tooltip và khung chi tiết.
 */
 const TimeMigration={
-  FLAG:'t17_schema8_backup',report:null,
-  done(){try{return Store.mode==='file'?!!Store.prefGet?.(this.FLAG):!!localStorage.getItem(this.FLAG);}catch{return false;}},
-  mark(v){try{if(Store.mode==='file')Store.prefSet?.(this.FLAG,v);else localStorage.setItem(this.FLAG,JSON.stringify(v));}catch(e){console.warn('TimeMigration.mark',e);}},
+  FLAG:'t17_schema8_backup',FLAG9:'t17_schema9_backup',report:null,
+  done(f=this.FLAG){try{return Store.mode==='file'?!!Store.prefGet?.(f):!!localStorage.getItem(f);}catch{return false;}},
+  mark(v,f=this.FLAG){try{if(Store.mode==='file')Store.prefSet?.(f,v);else localStorage.setItem(f,JSON.stringify(v));}catch(e){console.warn('TimeMigration.mark',e);}},
   /* raw: chuỗi JSON gốc đọc từ kho; ver: schemaVersion gốc */
   async after(raw,ver){
     const r={from:ver,to:Data.schemaVersion,notes:Data.notes.length,unscheduled:0,placeholder:0,unparsed:0,month:0,year:0,at:new Date().toISOString()};
     for(const n of Data.notes){const t=n.time;if(!t)continue;if(t.kind==='UNSCHEDULED')r.unscheduled++;if(t.legacyPlaceholder)r.placeholder++;if(t.raw)r.unparsed++;if(t.precision==='month')r.month++;if(t.precision==='year')r.year++;}
-    this.report=r;if(this.done())return r;
+    /* ≤7 → bản sao lưu "schema8" (đổi cách hiểu ngày); đúng 8 → "schema9" (chỉ thêm đối tượng, không đổi dữ liệu cũ) */
+    const tag=ver<8?8:Data.schemaVersion,flag=ver<8?this.FLAG:this.FLAG9;
+    this.report=r;if(this.done(flag))return r;
     let where='';
     try{
-      if(Store.mode==='file'&&typeof Portable!=='undefined'&&Store.backupDir){where=`${Store.backupDir}/before_schema8_${Store.stamp()}.json`;await Portable.writeAtomic(where,raw);}
+      if(Store.mode==='file'&&typeof Portable!=='undefined'&&Store.backupDir){where=`${Store.backupDir}/before_schema${tag}_${Store.stamp()}.json`;await Portable.writeAtomic(where,raw);}
       else{const k=`t17timeline_backup_schema${ver}`;if(!localStorage.getItem(k))localStorage.setItem(k,raw);where='localStorage:'+k;}
     }catch(e){console.warn('TimeMigration backup',e);where='';}
-    if(where){this.mark({...r,backup:where});console.info('[T17] schema',ver,'→',Data.schemaVersion,r,where);
-      if(r.placeholder||r.unparsed)U.toast(`Đã nâng cấp dữ liệu (schema ${ver} → ${Data.schemaVersion}): ${r.placeholder+r.unparsed} note chưa có ngày thật được chuyển vào “Chưa xếp lịch”. Bản gốc đã sao lưu.`);}
+    if(where){this.mark({...r,backup:where},flag);console.info('[T17] schema',ver,'→',Data.schemaVersion,r,where);
+      if(ver<8&&(r.placeholder||r.unparsed))U.toast(`Đã nâng cấp dữ liệu (schema ${ver} → ${Data.schemaVersion}): ${r.placeholder+r.unparsed} note chưa có ngày thật được chuyển vào “Chưa xếp lịch”. Bản gốc đã sao lưu.`);}
     return r;}
 };
 {const load=Data.load.bind(Data);Data.load=function(){let raw=null,ver=null;try{raw=Store.readRaw(this.KEY);if(raw){const o=JSON.parse(raw);ver=Array.isArray(o)?5:Number(o?.schemaVersion)||6;}}catch{raw=null;}

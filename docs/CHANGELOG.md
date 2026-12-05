@@ -3,6 +3,15 @@
 Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng v3.15 HTML được giữ (Timeline core, Rule Engine, Theme
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
+## Đối tượng – schema 9 (PR-03a, nhánh pr-03a-entity-core)
+
+- Quản lý đối tượng kiểu Aeon Timeline: nút **Đối tượng** trên thanh công cụ, 3 tab Danh sách / Sơ đồ cây / Loại & cấp.
+- Loại và cấp mặc định (sửa được): Tập đoàn/Tổng công ty (cấp 1) → Chi nhánh/Đơn vị trực thuộc (2) → Phòng/Ban (3) → Team/Nhóm (4); thêm Nhà thầu, Đơn vị phối hợp, Cá nhân (không phân cấp). Mỗi loại khai báo loại cấp trên được phép. Tên đơn vị do người dùng nhập.
+- Chặn: trùng tên cùng loại, cấp trên sai loại, vòng lặp cha–con, xóa đơn vị còn đơn vị trực thuộc, xóa loại đang dùng.
+- Gắn nhiều đối tượng vào một văn bản kèm vai trò (Bên mời thầu, Nhà thầu, Đơn vị phối hợp, Người ký…); hiện trong khung soạn thảo, khung chi tiết và tìm kiếm.
+- Dữ liệu: `entityTypes`, `entities`, `entityEdges`, `entityRoles`, `note.entityLinks`; JSON xuất/nhập mang theo đối tượng. Dữ liệu schema 8 mở ra không đổi (chỉ thêm loại mặc định trong bộ nhớ), sao lưu `before_schema9_*.json` ở bản EXE.
+- Chưa có (các gói sau): ngày hiệu lực của cấp trên/địa chỉ/người đứng đầu (PR-03b), timeline riêng của đối tượng, lọc/chia làn theo đối tượng (PR-03c), Excel, quy tắc theo đối tượng.
+
 ## Time Core – schema 8 (PR-01, nhánh pr-01-time-core)
 
 - Mô hình thời gian `note.time`: mốc / khoảng / hạn / đang diễn ra / chưa xếp lịch; độ chính xác ngày–tháng–năm; lớp baseline/forecast lưu riêng.
