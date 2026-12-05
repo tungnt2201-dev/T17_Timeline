@@ -76,7 +76,7 @@ jobs:
       - name: Kiểm thử Native API với EXE thật (Edge + --mode=cloud)
         run: |
           pip install playwright==1.49.1
-          python -I tests/native_win_test.py out/T17Timeline_v3.15_Portable
+          python -X utf8 -I tests/native_win_test.py out/T17Timeline_v3.15_Portable
       - name: Thông tin EXE
         if: always()
         run: |
