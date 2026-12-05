@@ -159,10 +159,10 @@ const Portable={
  /* ---------- Theme ---------- */
  quickMenu(){
   const m=document.createElement('div');m.className='menu';m.id='themeQuickMenu';document.body.append(m);
-  const draw=()=>{const c=Appearance.cfg||{};m.innerHTML=`<div class="menu-label">Theme nhanh</div>${Object.entries(Appearance.themes).map(([k,v])=>`<button data-th="${k}" class="${c.enabled&&c.theme===k?'active':''}"><span class="th-swatch" style="background:${v[1]};border-color:${v[5]}"><i style="background:${v[6]}"></i></span>${U.esc(v[0])}</button>`).join('')}<button data-th="system" class="${c.enabled&&c.theme==='system'?'active':''}"><span class="th-swatch th-auto"></span>Theo hệ thống</button><hr><button data-th="__off" class="${!c.enabled?'active':''}"><span class="th-swatch th-classic"></span>Giao diện gốc (tắt theme)</button><button data-th="__studio"><svg class="ic"><use href="#i-sliders"/></svg>Theme Studio…</button>`;};
+  const draw=()=>{const c=Appearance.cfg||{};m.innerHTML=`<div class="menu-label">Theme nhanh</div>${Object.entries(Appearance.themes).map(([k,v])=>`<button data-th="${k}" class="${c.enabled&&c.theme===k?'active':''}"><span class="th-swatch" style="background:${v[1]};border-color:${v[5]}"><i style="background:${v[6]}"></i></span>${U.esc(v[0])}</button>`).join('')}<button data-th="system" class="${c.enabled&&c.theme==='system'?'active':''}"><span class="th-swatch th-auto"></span>Theo hệ thống</button><hr><button data-th="__flat" class="${c.enabled&&c.style==='diamond'?'active':''}"><span class="th-swatch th-flat"><i></i></span>Timeline phẳng · hình thoi</button><button data-th="__off" class="${!c.enabled?'active':''}"><span class="th-swatch th-classic"></span>Giao diện gốc (tắt theme)</button><button data-th="__studio"><svg class="ic"><use href="#i-sliders"/></svg>Theme Studio…</button>`;};
   const btn=U.$('#appearanceTop');btn.onclick=e=>{e.stopPropagation();draw();const r=btn.getBoundingClientRect();m.classList.toggle('open');m.style.top=`${r.bottom+6}px`;m.style.left=`${Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))}px`;};
   document.addEventListener('click',e=>{if(!e.target.closest('#themeQuickMenu')&&!e.target.closest('#appearanceTop'))m.classList.remove('open');});
-  m.addEventListener('click',e=>{const b=e.target.closest('button[data-th]');if(!b)return;const k=b.dataset.th;m.classList.remove('open');if(k==='__studio')return Appearance.show();Appearance.cfg=Appearance.normalize(k==='__off'?{...Appearance.cfg,enabled:false}:{...Appearance.cfg,enabled:true,theme:k});Appearance.apply();});
+  m.addEventListener('click',e=>{const b=e.target.closest('button[data-th]');if(!b)return;const k=b.dataset.th;m.classList.remove('open');if(k==='__studio')return Appearance.show();if(k==='__flat'){Appearance.cfg=Appearance.normalize({...Appearance.cfg,enabled:true,theme:Appearance.isDark()?'slate':'clean',style:'diamond',policy:'hybrid',colorMode:'individual',shadow:false,detail:'compact'});Appearance.apply();return;}Appearance.cfg=Appearance.normalize(k==='__off'?{...Appearance.cfg,enabled:false}:{...Appearance.cfg,enabled:true,theme:k});Appearance.apply();});
  },
  luminance(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);},
  icons:{
@@ -269,8 +269,27 @@ Object.assign(Appearance.themes,{
  modern:['Modern Indigo · hiện đại','#f5f6fb','#ffffff','#1e1b4b','#6b6f8e','#e0e3f0','#4f46e5','#eef0ff'],
  modernNight:['Modern Night · hiện đại','#0b1020','#121a2e','#e6eaf6','#97a3c2','#24304d','#7c8cff','#1a2440'],
  nord:['Nord Frost','#eceff4','#f8f9fb','#2e3440','#5e6b80','#d8dee9','#5e81ac','#e5e9f0'],
- teal:['Fresh Teal','#f3f8f7','#ffffff','#163331','#5f7a77','#d5e6e3','#0f8b7f','#e4f3f0']
+ teal:['Fresh Teal','#f3f8f7','#ffffff','#163331','#5f7a77','#d5e6e3','#0f8b7f','#e4f3f0'],
+ clean:['Timeline Clean · phẳng','#ffffff','#ffffff','#1f2937','#8b95a5','#e6e9ef','#1e88e5','#f3f6fa'],
+ slate:['Timeline Slate · phẳng tối','#0f1722','#162131','#e8eef7','#8fa0b8','#243247','#4aa3ff','#1c2a3d']
 });
+/* Kiểu node "Hình thoi": màu hình thoi lấy từ màu node; màu quá nhạt/xám dùng màu nhấn của theme để vẫn nhìn rõ */
+Appearance.diamondColor=function(hex,pal){
+ const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),mx=Math.max(...rgb),mn=Math.min(...rgb),sat=mx===0?0:(mx-mn)/mx,lum=Portable.luminance(hex);
+ if(sat<.15||lum>.72)return pal[6];
+ return lum>.45?this.mix(hex,'#000000',.22):hex;
+};
+/* Hình thoi: thẻ co theo nội dung, tag thành chấm tròn viết tắt đặt ngay dưới ngày */
+Portable.flatLayout=function(){
+ const w=Timeline.world;if(!w||!Appearance.active()||Appearance.cfg.style!=='diamond')return;
+ const cards=[...w.querySelectorAll('.note-card')];if(!cards.length)return;
+ for(const c of cards){c.style.height='auto';c.style.width=`${Math.max(150,parseFloat(c.style.width)||220)}px`;}
+ const rows=new Map([...w.querySelectorAll('.note-tag-row')].map(r=>[r.dataset.for,r]));
+ const hs=cards.map(c=>c.offsetTop+c.offsetHeight);
+ cards.forEach((c,i)=>{const r=rows.get(c.dataset.id);if(!r)return;r.style.top=`${hs[i]+2}px`;r.style.left=`${c.offsetLeft}px`;r.style.width='auto';r.style.overflow='visible';
+  for(const t of r.querySelectorAll('.note-tag-mini')){if(t.dataset.ini)continue;const full=t.textContent.trim(),w2=full.split(/[\s_\-·.\/]+/).filter(Boolean),ini=(w2.length>1?w2[0][0]+w2[1][0]:full.slice(0,2)).toUpperCase();t.title=full;t.dataset.ini=ini;t.textContent=ini;}});
+};
+{const rv=Timeline.renderVisible.bind(Timeline);Timeline.renderVisible=function(){const r=rv();try{Portable.flatLayout();}catch(e){console.warn('flatLayout',e);}return r;};}
 Appearance.isDark=function(){return Portable.luminance(this.palette()[1])<.2;};
 {const apply=Appearance.apply.bind(Appearance);Appearance.apply=function(rebuild=true){
  const r=apply(rebuild);const c=this.cfg||this.defaults,b=document.body,key=c.theme==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):c.theme;

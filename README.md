@@ -15,6 +15,11 @@
 - **Actions → Build T17 Timeline Windows portable → run mới nhất → Artifacts → `T17Timeline_v3.15_Windows_x64`**:
   `T17Timeline_v3.15_Windows_x64_Portable.zip`, `T17Timeline_v3.15_Windows_x64_SingleExe.zip`, `SHA256SUMS.txt`.
 
+## Add-in Excel cho sheet PLHĐ
+
+Thư mục [`excel-tools/addin`](excel-tools/addin/HUONG_DAN_ADDIN_PLHD.md): kích đúp `Cai_dat_T17_PLHD_Addin.cmd` để cài add-in `.xlam`
+(ẩn/hiện cột sheet PLHĐ theo ô B2). Chưa chạy thử trong Excel thật – xem mục 7 của hướng dẫn.
+
 ## Tài liệu
 
 | Tài liệu | Nội dung |

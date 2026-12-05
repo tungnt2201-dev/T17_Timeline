@@ -4,3 +4,6 @@
 *.cls text eol=crlf
 *.xlsx binary
 *.png binary
+*.cmd text eol=crlf
+*.ico binary
+excel-tools/addin/src/*.txt text eol=crlf

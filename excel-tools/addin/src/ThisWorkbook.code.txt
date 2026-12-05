@@ -1,0 +1,24 @@
+Option Explicit
+'==============================================================================
+' ThisWorkbook cua add-in T17 PLHD View.
+' File nay KHONG import nhu module: script cai dat chen noi dung nay vao
+' ThisWorkbook (CodeModule.AddFromString). Neu tu lap file .xlam bang tay:
+' Alt+F11 > double-click "ThisWorkbook" trong VBAProject > dan nguyen noi dung ben duoi.
+' Ba su kien chi lam 1 viec: goi thu tuc trong modPLHD_Addin; moi loi da duoc ghi log
+' o day nen On Error Resume Next khong lam mat dau vet.
+'==============================================================================
+
+Private Sub Workbook_Open()
+    On Error Resume Next
+    PLHD_Addin_Start
+End Sub
+
+Private Sub Workbook_BeforeClose(Cancel As Boolean)
+    On Error Resume Next
+    PLHD_Addin_Stop
+End Sub
+
+Private Sub Workbook_AddinUninstall()
+    On Error Resume Next
+    PLHD_Addin_Stop
+End Sub

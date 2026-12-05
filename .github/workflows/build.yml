@@ -38,6 +38,13 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: python -I tests/mock_native_test.py dist/T17_Timeline_v3_15.html
+      - name: Add-in Excel - lint VBA và kiểm tra văn bản sinh tự động
+        working-directory: .
+        run: |
+          python3 excel-tools/addin/tools/lint_vba.py
+          python3 excel-tools/addin/tools/gen_text.py
+          git diff --exit-code -- excel-tools/addin/src/modPLHD_Text.bas
+          python3 -c "import re,sys;t=open('excel-tools/addin/Install_T17_PLHD_Addin.ps1',encoding='utf-8-sig').read();sys.exit(0 if t.count('{')==t.count('}') else 1)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,6 +64,13 @@ jobs:
         working-directory: source
     steps:
       - uses: actions/checkout@v4
+      - name: Cú pháp script cài add-in Excel (PowerShell parser)
+        working-directory: .
+        run: |
+          $err = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD/excel-tools/addin/Install_T17_PLHD_Addin.ps1", [ref]$null, [ref]$err)
+          if ($err) { $err | ForEach-Object { $_.Message }; exit 1 }
+          Write-Host 'Install_T17_PLHD_Addin.ps1: cú pháp hợp lệ'
       - uses: actions/setup-node@v4
         with:
           node-version: 20

@@ -102,3 +102,41 @@ body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme=nord] .topbar,bo
 /* Màn hình hẹp (Windows scaling 150–200 %): thu gọn chữ nút phụ trên thanh trên */
 @media (max-width:1366px){.topbar .btn.ghost:not(.icon-btn){padding-left:7px;padding-right:7px}.topbar .brand small{display:none}}
 @media (max-width:1180px){#btnTagManager,#btnRelations,#btnRules,#btnFields,#excelLiveTop{font-size:0;gap:0}#btnTagManager .ic,#btnRelations .ic,#btnRules .ic,#btnFields .ic,#excelLiveTop .ic{margin:0}}
+
+/* ===== Kiểu node "Hình thoi · timeline phẳng" (Theme Studio → Kiểu node) =====
+   Chỉ có hiệu lực khi bật Giao diện toàn cục. Nền trắng, lưới dọc mảnh, node là hình thoi + tiêu đề + ngày xám,
+   tag hiển thị thành chấm tròn viết tắt. Màu hình thoi = màu node (Appearance.diamondColor). */
+.th-swatch.th-flat{background:#fff;border-color:#d5dbe3}
+.th-swatch.th-flat i{width:7px;height:7px;border-radius:1px;transform:rotate(45deg);background:#1e88e5}
+body.t17-appearance[data-node-style=diamond] :is(.stem,.dot){display:none}
+body.t17-appearance[data-node-style=diamond] .viewport{background:var(--ta-bg)}
+body.t17-appearance[data-node-style=diamond] .grid-v{background:color-mix(in srgb,var(--ta-line) 55%,transparent)}
+body.t17-appearance[data-node-style=diamond] .grid-v.major{background:var(--ta-line)}
+body.t17-appearance[data-node-style=diamond] .grid-h{background:transparent}
+body.t17-appearance[data-node-style=diamond] .timeline-ruler{background:var(--ta-bg);box-shadow:none}
+body.t17-appearance[data-node-style=diamond] .ruler-month,body.t17-appearance[data-node-style=diamond] .ruler-day{border-left-color:var(--ta-line);color:var(--ta-muted)}
+body.t17-appearance[data-node-style=diamond] .ruler-month.year{color:var(--ta-ink)}
+body.t17-appearance[data-node-style=diamond] .note-card.note-card{
+  background:transparent!important;border-width:0!important;border-style:solid!important;box-shadow:none!important;
+  overflow:visible;padding:2px 4px 2px 0!important;border-radius:6px;color:var(--ta-ink)}
+body.t17-appearance[data-node-style=diamond] .note-card::before{
+  content:"";position:absolute;left:-13px;top:.72em;width:0;height:0;border:5px solid;border-color:inherit;
+  transform:rotate(45deg);transition:box-shadow .12s}
+body.t17-appearance[data-node-style=diamond] .note-card:hover::before{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,transparent)}
+body.t17-appearance[data-node-style=diamond] .note-card.selected{outline:none!important;
+  background:color-mix(in srgb,var(--ta-accent) 9%,transparent)!important;box-shadow:none!important}
+body.t17-appearance[data-node-style=diamond] .note-card.selected::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--ta-accent) 35%,transparent)}
+body.t17-appearance[data-node-style=diamond] .note-title{font-weight:var(--ta-weight);line-height:1.25;padding-right:0;white-space:normal;overflow-wrap:anywhere}
+body.t17-appearance[data-node-style=diamond] .note-meta{margin-top:1px;font-size:.86em;opacity:1;color:var(--ta-muted)}
+body.t17-appearance[data-node-style=diamond] .note-snippet{color:var(--ta-muted);opacity:1;padding-right:0}
+body.t17-appearance[data-node-style=diamond] .note-card.rule-warning::before{box-shadow:0 0 0 2.5px #d49a2a}
+body.t17-appearance[data-node-style=diamond] .note-card.rule-error::before{box-shadow:0 0 0 2.5px #c9534f}
+body.t17-appearance[data-node-style=diamond] .note-card.dim{opacity:.28}
+body.t17-appearance[data-node-style=diamond] .note-card.search-active,body.t17-appearance[data-node-style=diamond] .note-card.search-match{
+  background:color-mix(in srgb,var(--ta-accent) 14%,transparent)!important}
+body.t17-appearance[data-node-style=diamond] .note-tag-row{height:auto;gap:3px;overflow:visible}
+body.t17-appearance[data-node-style=diamond] .note-tag-mini{
+  width:22px;height:22px;max-width:none;padding:0;border:0;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:8.5px;font-weight:700;letter-spacing:.2px;line-height:1;color:#1f2937;box-shadow:none;text-overflow:clip}
+body.t17-appearance[data-node-style=diamond] .note-tag-more{font-size:9px;color:var(--ta-muted);background:transparent;padding:0 2px}
+body.t17-dark[data-node-style=diamond] .note-tag-mini{color:#0f1722}

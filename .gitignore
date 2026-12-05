@@ -15,3 +15,6 @@ source/tests/fixtures/
 *.xlsx.bak
 ~$*
 __pycache__/
+# Add-in Excel: file sinh ra trên máy người dùng
+excel-tools/addin/*.xlam
+excel-tools/addin/*.xlam.bak

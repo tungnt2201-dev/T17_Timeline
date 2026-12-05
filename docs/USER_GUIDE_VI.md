@@ -66,6 +66,12 @@ Bấm biểu tượng bảng màu → chọn theme. Chọn theme sẽ tự bật
 | Tối giản (mới) | **Minimal Light**, **Minimal Dark** – phẳng, ít viền, không đổ bóng |
 | Hiện đại (mới) | **Modern Indigo**, **Modern Night** – bo góc lớn, thanh trên kính mờ, nút nhấn gradient |
 | Khác (mới) | **Nord Frost**, **Fresh Teal** |
+| Timeline phẳng (mới) | **Timeline Clean**, **Timeline Slate** (tối) – nền phẳng, lưới dọc mảnh |
+
+**Kiểu node “Hình thoi · timeline phẳng”:** menu theme nhanh có mục **Timeline phẳng · hình thoi** (hoặc Theme Studio →
+Kiểu node). Mỗi node là một hình thoi cùng tiêu đề và ngày xám bên dưới, không khung thẻ; tag hiển thị thành chấm tròn viết
+tắt (rê chuột để xem tên đầy đủ). Hình thoi lấy màu của node; màu quá nhạt/xám dùng màu nhấn của theme, node vi phạm quy
+tắc có viền đỏ/vàng quanh hình thoi. Kiểu này chỉ có hiệu lực khi bật Giao diện toàn cục và áp dụng được cho mọi theme.
 
 Theme Studio giữ nguyên: kiểu node Soft/Solid/Outline/Flat, font, cỡ chữ, độ đậm, trong suốt, viền, bo góc, padding,
 khoảng cách làn, Global/Individual/Hybrid, tô màu theo tag/group/loại hồ sơ/custom field, preset, Import/Export theme.

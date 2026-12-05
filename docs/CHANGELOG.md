@@ -3,6 +3,17 @@
 Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng v3.15 HTML được giữ (Timeline core, Rule Engine, Theme
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
+## Bổ sung sau bản đầu
+
+- **Kiểu node “Hình thoi · timeline phẳng”** + 2 theme **Timeline Clean / Timeline Slate**; menu theme nhanh có mục
+  “Timeline phẳng · hình thoi”. Thẻ co theo nội dung, tag thành chấm tròn viết tắt, viền đỏ/vàng quanh hình thoi khi vi phạm quy tắc.
+- **Icon mới** tông xanh navy (cùng bảng màu T17Brain): chuỗi node hình thoi trên nền bo góc. Có `appIcon.png/.ico/.svg`,
+  favicon nhúng và biểu tượng thương hiệu trên thanh trên.
+- **Add-in Excel `.xlam`** (`excel-tools/addin/`): gộp `PLHD_View.bas` + `CPLHDViewEvents.cls`, thanh nút, tự bật/nhớ chế độ tự động,
+  log, lệnh Chẩn đoán, script cài đặt (kích đúp `.cmd`) và bản Setup tự cài; thông báo tiếng Việt có dấu qua `ChrW`.
+  Thay đổi hành vi nhỏ: đổi `B2` sang giá trị không hợp lệ khi đang ở chế độ tự động chỉ báo trên thanh trạng thái thay vì hộp thoại;
+  `B2` chứa mã lỗi không còn gây lỗi chạy.
+
 ## Đóng gói
 
 - Dự án Neutralinojs **6.11.0** (runtime + client cùng phiên bản), build bằng `@neutralinojs/neu` 11.8.0.
