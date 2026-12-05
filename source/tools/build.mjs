@@ -8,7 +8,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const rd = p => readFileSync(join(root, p), 'utf8');
+// Chuẩn hóa xuống dòng (Git trên Windows có thể checkout CRLF)
+const rd = p => readFileSync(join(root, p), 'utf8').replace(/\r\n/g, '\n');
 const SHEETJS_VERSION = '0.18.5';
 
 // 1) CSS: base + theme layer (thứ tự quan trọng: lớp theme đặt sau để ghi đè)

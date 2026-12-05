@@ -80,7 +80,7 @@ jobs:
       - name: Thông tin EXE
         if: always()
         run: |
-          Get-ChildItem out -Recurse -Include *.exe,*.zip,*.neu | ForEach-Object { '{0} {1:N0}' -f $_.FullName, $_.Length }
+          if (Test-Path out) { Get-ChildItem out -Recurse -Include *.exe,*.zip,*.neu | ForEach-Object { '{0} {1:N0}' -f $_.FullName, $_.Length } }
           if (Test-Path out/T17Timeline_v3.15_Portable/T17Timeline.exe) { (Get-Item out/T17Timeline_v3.15_Portable/T17Timeline.exe).VersionInfo | Format-List ProductName,FileDescription,FileVersion,ProductVersion }
           if (Test-Path out/SHA256SUMS.txt) { Get-Content out/SHA256SUMS.txt }
       - uses: actions/upload-artifact@v4
