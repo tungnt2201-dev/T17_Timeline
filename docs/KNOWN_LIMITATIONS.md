@@ -8,7 +8,8 @@
 
 ## Single-instance
 
-- Quyền ghi dựa trên file khóa `data\.t17.lock` + heartbeat 5 giây + kiểm tra PID/tên tiến trình (`tasklist`).
+- Quyền ghi dựa trên file khóa `data\.t17.lock` + heartbeat 5 giây + kiểm tra PID/tên tiến trình (`tasklist`) và tên
+  máy (khóa của máy khác trên ổ mạng dùng chung không bị giành).
   Neutralinojs không có mutex hệ điều hành, nên đây **không phải khóa tuyệt đối ở mức OS**: hai tiến trình khởi động
   cùng một phần nghìn giây vẫn có cửa sổ rất nhỏ trước lần đọc xác nhận (250 ms). Cửa sổ thứ hai không tự kích hoạt
   cửa sổ đang chạy mà hiện hộp chọn Chỉ xem / Thử lại / Thoát.

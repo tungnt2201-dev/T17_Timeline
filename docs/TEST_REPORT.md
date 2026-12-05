@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử – T17 Timeline v3.15 portable
 
-Ngày: 05/12/2026. Ký hiệu: ✅ đạt · ⏳ chạy trên GitHub Actions (xem log run tương ứng) · ⬜ chưa thực hiện (cần thủ công).
+Ngày: 05/12/2026. Ký hiệu: ✅ đạt · ⬜ chưa thực hiện (cần kiểm thử thủ công trên Windows 11).
 
 ## 1. Môi trường
 
@@ -14,14 +14,21 @@ Ngày: 05/12/2026. Ký hiệu: ✅ đạt · ⏳ chạy trên GitHub Actions (xe
 Workbook Excel Live dùng để kiểm thử (DRAFT_T17_EVENTS_PLHD.xlsx) **không** đưa lên repo; các kiểm thử có workbook
 chạy cục bộ.
 
-## 2. Kết quả cục bộ
+## 2. Kết quả
+
+**GitHub Actions** (run `47496586185`, Windows Server + Neutralinojs 6.11.0 chính thức):
+build EXE portable 2,4 MB + `resources.neu` 1,4 MB, Single EXE 3,9 MB, mỗi ZIP ~2,2 MB;
+`verify.ps1` **25/25 đạt** (version info 3.15.0.0, SHA-256, không kèm dữ liệu cá nhân);
+`native_win_test.py` với **T17Timeline.exe thật: 17/17 đạt**; `smoke.py` 22/22, `mock_native_test.py` 32/32 trên Linux.
+
+**Cục bộ:**
 
 `smoke.py` với workbook DRAFT: **28/28 đạt** · không workbook: **22/22 đạt** · `mock_native_test.py`: **32/32 đạt**.
 Bản HTML gốc v3.15 chạy cùng bộ smoke: 17/17 (các mục mới tự bỏ qua) – không hồi quy.
 
 | Mã | Kiểm thử | Kết quả |
 |---|---|---|
-| TC01 | Khởi động EXE, không Internet, không Admin | ⏳ CI (EXE chạy ở chế độ server, không WebView2) · ⬜ thủ công trên Windows 11 |
+| TC01 | Khởi động EXE không cần Admin, Native API hoạt động | ✅ CI (EXE ở chế độ server, Edge) · ⬜ cửa sổ WebView2, mất Internet, DPI 100–200 % trên Windows 11 |
 | TC02 | Export JSON → Import (Replace): số note / relation / rule / custom field bằng nhau; metadata Excel giữ nguyên | ✅ (78/0/6/21) |
 | TC03 | Liên kết DRAFT (chế độ thủ công) → Preview: 73 thêm, 38 thiếu ngày, 1 cảnh báo Hạn TTr khác nhau → Xác nhận; đồng bộ lại 10 lần: ID ổn định, **không node trùng** | ✅ (HTML) · ⬜ trên EXE với workbook thật |
 | TC03 | Ghi chú cá nhân trên node Excel giữ sau đồng bộ | ✅ |
@@ -29,11 +36,11 @@ Bản HTML gốc v3.15 chạy cùng bộ smoke: 17/17 (các mục mới tự b�
 | TC03 | Phân tích Excel trong Web Worker dưới CSP | ✅ |
 | TC04 | T17_EVENTS: 2 dòng REVIEW/NO được bỏ qua đúng, không lỗi | ✅ · ⬜ kịch bản CONFIRMED/YES → đổi ngày → hủy (cần sửa workbook thật) |
 | TC05 | Import Excel thường: gộp 5 note; thay thế note thường giữ nguyên 73 note Live | ✅ |
-| TC06 | Bộ lọc đường dẫn/URL: chặn `javascript:`, `ms-msdt:`, `%`, `"&`; cho `https`, `mailto`, UNC tiếng Việt có `(A&B)`; `.bat` chỉ chọn trong Explorer, không chạy; đường dẫn tương đối tiếng Việt mở bằng `os.open` | ✅ (giả lập) · ⏳ commandAllowList trên EXE · ⬜ mở Explorer thật, ổ mạng |
-| TC07 | Khởi động lại: note, theme, nguồn Excel còn; đường dẫn Unicode/khoảng trắng | ✅ giả lập · ⏳ CI |
-| TC08 | 11 theme × 4 kiểu node áp dụng không lỗi; nhận diện nền tối; menu Theme nhanh; theme giữ sau khởi động lại | ✅ · ⏳ CI |
-| TC09 | Ghi lỗi → DB cũ nguyên, tự thử lại; DB hỏng → khôi phục `.prev`, giữ bản hỏng; hỏng không có bản tốt → chỉ xem, không ghi đè; thiếu DB có backup → hỏi khôi phục | ✅ giả lập · ⏳ CI (DB hỏng) |
-| TC10 | Khóa còn hiệu lực → cửa sổ 2 chỉ xem; khóa sót sau crash (>15 s) tự hết hạn; 2 tiến trình EXE thật | ✅ giả lập · ⏳ CI |
+| TC06 | Bộ lọc đường dẫn/URL: chặn `javascript:`, `ms-msdt:`, `%`, `"&`; cho `https`, `mailto`, UNC tiếng Việt có `(A&B)`; `.bat` chỉ chọn trong Explorer, không chạy; đường dẫn tương đối tiếng Việt mở bằng `os.open` | ✅ (giả lập) · ✅ EXE: `whoami` bị chặn `NE_OS_CMDNALW`, lọc ký tự · ⬜ mở Explorer thật, ổ mạng |
+| TC07 | Khởi động lại: note, theme, nguồn Excel còn; đường dẫn Unicode/khoảng trắng | ✅ giả lập · ✅ EXE (đường dẫn `…\T17 Thử nghiệm\Ứng dụng v3.15\`) |
+| TC08 | 11 theme × 4 kiểu node áp dụng không lỗi; nhận diện nền tối; menu Theme nhanh; theme giữ sau khởi động lại | ✅ · ✅ EXE |
+| TC09 | Ghi lỗi → DB cũ nguyên, tự thử lại; DB hỏng → khôi phục `.prev`, giữ bản hỏng; hỏng không có bản tốt → chỉ xem, không ghi đè; thiếu DB có backup → hỏi khôi phục | ✅ giả lập · ✅ EXE (DB hỏng → `.prev`, giữ bản hỏng) |
+| TC10 | Khóa còn hiệu lực → cửa sổ 2 chỉ xem; khóa sót sau crash (>15 s) tự hết hạn; 2 tiến trình EXE thật; crash rồi mở lại ngay (cùng máy) | ✅ giả lập · ✅ EXE |
 | TC11 | Idle/Resume, Sleep, file lớn, hủy Worker, timeout, mất ổ mạng, soak 8–24 h | ⬜ |
 | TC12 | Excel + Word Mail Merge đồng thời, SHA-256 workbook trước/sau | ⬜ (app không mở/ghi workbook; chỉ đọc bytes) |
 | — | Không có yêu cầu mạng ra ngoài; không lỗi console | ✅ |
@@ -53,5 +60,6 @@ Bản HTML gốc v3.15 chạy cùng bộ smoke: 17/17 (các mục mới tự b�
 9. Giao diện nền tối: `code`, chip Rule Engine, toast, badge, hộp lỗi/cảnh báo còn nền sáng; bảng Excel Live xuống dòng
    giữa ngày; thanh trên tràn ở màn hình hẹp.
 10. Không có backup trước import JSON.
+11. Crash rồi mở lại trong 15 giây bị báo “đang mở ở cửa sổ khác” → nhận ra tiến trình cũ đã tắt trên cùng máy (khóa của máy khác vẫn được tôn trọng).
 
-Kết quả CI (Windows) được ghi trong log GitHub Actions của mỗi lần build.
+Mỗi lần push, GitHub Actions chạy lại toàn bộ; xem log ở tab Actions.

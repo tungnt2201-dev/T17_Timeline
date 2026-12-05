@@ -103,7 +103,7 @@ backup trước khi ghi. Workbook Excel Live (HDCP/T17_INPUT/T17_EVENTS) phải 
 
 - Node có link thư mục (cột X của HDCP hoặc ô Hyperlink) hiện **biểu tượng thư mục vàng** → mở thẳng Windows Explorer.
 - Hỗ trợ ổ đĩa (`I:\HT_2026\Tham dinh\…`), UNC (`\\server\share\…`), tiếng Việt, khoảng trắng, đường dẫn tương đối
-  `.\HoSo\GoiThau151812\` (tính từ thư mục chứa `T17Timeline.exe`).
+  `.\HoSo\GoiThau01\` (tính từ thư mục chứa `T17Timeline.exe`).
 - Không tìm thấy (ổ mạng/VPN chưa kết nối) → app hỏi trước khi thử mở.
 - An toàn: đường dẫn có ký tự `" % < > | * ?` hoặc ký tự điều khiển bị từ chối; file chương trình/script (`.exe .bat
   .cmd .ps1 .vbs .js .msi .lnk .hta …`) **không được chạy**, chỉ được chọn trong Explorer; web chỉ mở `http(s)` /
