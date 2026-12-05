@@ -18,6 +18,8 @@
 
 ## Excel
 
+- **Đối tượng (PR-03a):** file Excel (import/export, Excel Live) chưa mang theo đối tượng và liên kết đối tượng; dùng JSON để sao lưu/chuyển. Cấp trên hiện chưa có ngày hiệu lực (PR-03b). "Xóa dữ liệu Excel" không xóa đối tượng.
+
 - **SheetJS CE 0.18.5** (bản cuối trên npm) có cảnh báo CVE-2023-30533 (prototype pollution khi đọc file độc hại) và
   CVE-2024-22363 (ReDoS). Giảm thiểu hiện tại: phân tích Excel chạy trong Web Worker cô lập (kết quả trả về qua
   structured clone), có timeout và hủy; chỉ đọc workbook do người dùng chọn. Chưa nâng lên 0.20.x vì chưa kiểm thử hồi
