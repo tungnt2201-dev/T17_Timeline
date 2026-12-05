@@ -24,7 +24,7 @@ if ($LASTEXITCODE -ne 0) { throw 'npm ci thất bại' }
 
 if (-not $SkipBinaries) {
   Write-Host 'Tải Neutralinojs binaries (phiên bản ghim trong neutralino.config.json → cli.binaryVersion)...'
-  npx --no-install neu update
+  npx --no-install neu update | Out-Host
   if ($LASTEXITCODE -ne 0) { throw 'neu update thất bại (cần Internet tới github.com lần đầu)' }
   if (-not (Test-Path 'bin\neutralino-win_x64.exe')) { throw 'Không thấy bin\neutralino-win_x64.exe sau neu update' }
 }

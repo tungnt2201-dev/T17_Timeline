@@ -25,7 +25,7 @@ New-Item -ItemType Directory -Force -Path "$outRoot\portable", "$outRoot\single"
 
 function Invoke-Neu([string[]]$neuArgs) {
   if (Test-Path "dist\$name") { Remove-Item "dist\$name" -Recurse -Force }
-  npx --no-install neu build @neuArgs
+  npx --no-install neu build @neuArgs | Out-Host   # không để output của neu lẫn vào giá trị trả về
   if ($LASTEXITCODE -ne 0) { throw "neu build $($neuArgs -join ' ') thất bại" }
   $exe = "dist\$name\$name-win_x64.exe"
   if (-not (Test-Path $exe)) { throw "Không thấy $exe" }
