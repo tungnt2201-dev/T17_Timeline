@@ -35,8 +35,13 @@
 .t17-appearance :is(.menu-label,.th-note){color:var(--ta-muted)}
 .t17-appearance hr{border:0;border-top:1px solid var(--ta-line)}
 .t17-appearance .brand-mark{background:var(--ta-accent);color:var(--ta-accent-ink,#fff);border-color:var(--ta-accent)}
-.t17-appearance .btn.primary{color:var(--ta-accent-ink,#fff)}
-.t17-appearance .btn.primary:hover{background:color-mix(in srgb,var(--ta-accent) 86%,var(--ta-ink));color:var(--ta-accent-ink,#fff)}
+/* Lớp theme gốc dùng :is(…input:not()…) có độ ưu tiên (0,5,1) nên nút chính mất màu nhấn và nút không đổi màu khi hover/active.
+   Các quy tắc dưới đây dùng tiền tố đủ mạnh để khôi phục trạng thái nút trong mọi theme. */
+body.t17-appearance.t17-appearance.t17-appearance .btn.primary{background:var(--ta-accent);border-color:var(--ta-accent);color:var(--ta-accent-ink,#fff)}
+body.t17-appearance.t17-appearance.t17-appearance .btn.primary:hover:not(:disabled){background:color-mix(in srgb,var(--ta-accent) 86%,var(--ta-ink));border-color:color-mix(in srgb,var(--ta-accent) 86%,var(--ta-ink));color:var(--ta-accent-ink,#fff)}
+body.t17-appearance.t17-appearance.t17-appearance :is(.btn.active,.btn:hover:not(.primary):not(:disabled),.menu button:hover,.menu button.active){background:var(--ta-soft);color:var(--ta-ink)}
+body.t17-appearance.t17-appearance.t17-appearance .btn.danger{color:#b4443f}
+body.t17-dark.t17-appearance.t17-appearance .btn.danger{color:#f08c8c}
 .t17-appearance .editor-resizer:before{background:var(--ta-line)}
 .t17-appearance .minimap canvas{background:var(--ta-soft)}
 .t17-appearance .xl-generated-content{background:var(--ta-soft);border-color:var(--ta-line);color:var(--ta-ink)}
@@ -65,34 +70,34 @@
 .t17-appearance ::-webkit-scrollbar-track{background:transparent}
 
 /* --- Phong cách TỐI GIẢN: phẳng, ít viền, không đổ bóng, chữ đậm vừa --- */
-body[data-ta-theme^=minimal] :is(.btn,.seg,.search-wrap,.tb-select,.tb-range){border-color:transparent;box-shadow:none}
-body[data-ta-theme^=minimal] .btn:not(.primary){background:transparent}
-body[data-ta-theme^=minimal] .btn:not(.primary):hover,body[data-ta-theme^=minimal] .btn.active{background:var(--ta-soft)}
-body[data-ta-theme^=minimal] :is(.search-wrap,.tb-select,.tb-range,.input,.field input[type=text],.field textarea,.tags-editor){background:var(--ta-soft);border-color:transparent}
-body[data-ta-theme^=minimal] :is(.input,.field input[type=text],.field textarea):focus{border-color:var(--ta-ink);box-shadow:none}
-body[data-ta-theme^=minimal] :is(.ed-sec,.editor-head){border-color:transparent;box-shadow:none}
-body[data-ta-theme^=minimal] .ed-sec{border-bottom:1px solid var(--ta-line);border-radius:0}
-body[data-ta-theme^=minimal] :is(.modal,.menu,.drawer,.filter-pop,.quickbar){box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);border-radius:10px}
-body[data-ta-theme^=minimal] .topbar{box-shadow:none}
-body[data-ta-theme^=minimal] .brand-mark{border-radius:6px}
-body[data-ta-theme^=minimal] .save-pill{background:transparent}
-body[data-ta-theme^=minimal] .note-card{box-shadow:none}
-body[data-ta-theme=minimalDark] :is(.modal,.menu,.drawer,.filter-pop,.quickbar){box-shadow:0 0 0 1px var(--ta-line),0 12px 32px rgba(0,0,0,.5)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] :is(.btn,.seg,.search-wrap,.tb-select,.tb-range){border-color:transparent;box-shadow:none}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .btn:not(.primary){background:transparent}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .btn:not(.primary):hover,body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .btn.active{background:var(--ta-soft)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] :is(.search-wrap,.tb-select,.tb-range,.input,.field input[type=text],.field textarea,.tags-editor){background:var(--ta-soft);border-color:transparent}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] :is(.input,.field input[type=text],.field textarea):focus{border-color:var(--ta-ink);box-shadow:none}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] :is(.ed-sec,.editor-head){border-color:transparent;box-shadow:none}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .ed-sec{border-bottom:1px solid var(--ta-line);border-radius:0}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] :is(.modal,.menu,.drawer,.filter-pop,.quickbar){box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);border-radius:10px}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .topbar{box-shadow:none}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .brand-mark{border-radius:6px}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .save-pill{background:transparent}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=minimal] .note-card{box-shadow:none}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme=minimalDark] :is(.modal,.menu,.drawer,.filter-pop,.quickbar){box-shadow:0 0 0 1px var(--ta-line),0 12px 32px rgba(0,0,0,.5)}
 
 /* --- Phong cách HIỆN ĐẠI: bo góc lớn, kính mờ, nhấn gradient nhẹ --- */
-body[data-ta-theme^=modern] .topbar{background:color-mix(in srgb,var(--ta-panel) 82%,transparent);backdrop-filter:saturate(1.6) blur(10px)}
-body[data-ta-theme^=modern] :is(.btn,.seg,.search-wrap,.tb-select,.tb-range,.input,.field input[type=text],.field textarea,.tags-editor){border-radius:10px}
-body[data-ta-theme^=modern] .btn.primary{background:linear-gradient(135deg,var(--ta-accent),color-mix(in srgb,var(--ta-accent) 62%,#c026d3));border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--ta-accent) 35%,transparent)}
-body[data-ta-theme^=modern] :is(.modal){border-radius:18px;box-shadow:0 24px 64px rgba(15,23,42,.22)}
-body[data-ta-theme^=modern] :is(.menu,.filter-pop,.quickbar,.link-pick-menu){border-radius:14px}
-body[data-ta-theme^=modern] .ed-sec{border-radius:14px}
-body[data-ta-theme^=modern] .brand-mark{border-radius:10px;background:linear-gradient(135deg,var(--ta-accent),color-mix(in srgb,var(--ta-accent) 62%,#c026d3))}
-body[data-ta-theme^=modern] .note-card.selected{outline-offset:2px}
-body[data-ta-theme^=modern] .modal-overlay{backdrop-filter:blur(3px)}
-body[data-ta-theme=modernNight] .note-card{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] .topbar{background:color-mix(in srgb,var(--ta-panel) 82%,transparent);backdrop-filter:saturate(1.6) blur(10px)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] :is(.btn,.seg,.search-wrap,.tb-select,.tb-range,.input,.field input[type=text],.field textarea,.tags-editor){border-radius:10px}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] .btn.primary{background:linear-gradient(135deg,var(--ta-accent),color-mix(in srgb,var(--ta-accent) 62%,#c026d3));border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--ta-accent) 35%,transparent)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] :is(.modal){border-radius:18px;box-shadow:0 24px 64px rgba(15,23,42,.22)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] :is(.menu,.filter-pop,.quickbar,.link-pick-menu){border-radius:14px}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] .ed-sec{border-radius:14px}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] .brand-mark{border-radius:10px;background:linear-gradient(135deg,var(--ta-accent),color-mix(in srgb,var(--ta-accent) 62%,#c026d3))}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] .note-card.selected{outline-offset:2px}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme^=modern] .modal-overlay{backdrop-filter:blur(3px)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme=modernNight] .note-card{box-shadow:0 4px 14px rgba(0,0,0,.35)}
 
 /* Nord / Teal: nhấn nhẹ ở thanh trên */
-body[data-ta-theme=nord] .topbar,body[data-ta-theme=teal] .topbar{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ta-accent) 35%,transparent)}
+body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme=nord] .topbar,body.t17-appearance.t17-appearance.t17-appearance[data-ta-theme=teal] .topbar{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ta-accent) 35%,transparent)}
 
 /* Màn hình hẹp (Windows scaling 150–200 %): thu gọn chữ nút phụ trên thanh trên */
 @media (max-width:1366px){.topbar .btn.ghost:not(.icon-btn){padding-left:7px;padding-right:7px}.topbar .brand small{display:none}}

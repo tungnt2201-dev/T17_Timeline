@@ -60,6 +60,7 @@ Bản HTML gốc v3.15 chạy cùng bộ smoke: 17/17 (các mục mới tự b�
 9. Giao diện nền tối: `code`, chip Rule Engine, toast, badge, hộp lỗi/cảnh báo còn nền sáng; bảng Excel Live xuống dòng
    giữa ngày; thanh trên tràn ở màn hình hẹp.
 10. Không có backup trước import JSON.
+12. Theme: nút chính mất màu nhấn, hover/active không hiện (lỗi độ ưu tiên CSS có từ bản gốc).
 11. Crash rồi mở lại trong 15 giây bị báo “đang mở ở cửa sổ khác” → nhận ra tiến trình cũ đã tắt trên cùng máy (khóa của máy khác vẫn được tôn trọng).
 
 Mỗi lần push, GitHub Actions chạy lại toàn bộ; xem log ở tab Actions.

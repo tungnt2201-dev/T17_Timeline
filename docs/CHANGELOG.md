@@ -52,6 +52,8 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 - Menu **Theme nhanh** trên thanh trên; chọn theme trong Studio tự bật Giao diện toàn cục.
 - Sửa vùng chưa theo theme ở nền tối: `code` trong Hướng dẫn, chip loại quan hệ trong Rule Engine, toast, tooltip,
   badge, hộp lỗi/cảnh báo, banner chỉ xem, nút thư mục vàng, thanh cuộn.
+- Sửa lỗi có sẵn của lớp theme v3.15: nút chính mất màu nhấn và nút không đổi màu khi hover/active khi bật Giao diện
+  toàn cục (selector `:is(…input:not()…)` có độ ưu tiên quá cao); chữ trên nút nhấn chọn theo độ tương phản.
 - Bảng kiểm Excel Live không xuống dòng giữa ngày (`30/03/202 7`).
 - Thanh trên gọn hơn: Excel Live cạnh các công cụ, Theme/Hiệu năng thành nút biểu tượng; thu gọn khi màn hình hẹp
   (Windows scaling 150–200 %).

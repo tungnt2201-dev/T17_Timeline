@@ -275,7 +275,7 @@ Appearance.isDark=function(){return Portable.luminance(this.palette()[1])<.2;};
 {const apply=Appearance.apply.bind(Appearance);Appearance.apply=function(rebuild=true){
  const r=apply(rebuild);const c=this.cfg||this.defaults,b=document.body,key=c.theme==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):c.theme;
  const dark=!!c.enabled&&this.isDark();b.classList.toggle('t17-dark',dark);b.dataset.taTheme=c.enabled?key:'';document.documentElement.style.colorScheme=dark?'dark':'light';
- const p=this.palette();document.documentElement.style.setProperty('--ta-accent-ink',Portable.luminance(p[6])>.45?'#111111':'#ffffff');
+ const p=this.palette();const La=Portable.luminance(p[6]);document.documentElement.style.setProperty('--ta-accent-ink',(La+.05)/(Portable.luminance('#111111')+.05)>1.05/(La+.05)?'#111111':'#ffffff');
  const tm=U.$('#themeQuickMenu');if(tm?.classList.contains('open'))tm.classList.remove('open');
  return r;};}
 {const init=App.init.bind(App);App.init=function(){init();try{Portable.init();}catch(e){console.error('Portable.init',e);}};}
