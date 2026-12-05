@@ -1,0 +1,48 @@
+# Giới hạn và vấn đề còn tồn tại – v3.15 portable
+
+## Phụ thuộc hệ thống
+
+- **Cần Microsoft Edge WebView2 Runtime** (có sẵn trên Windows 11). Gói không kèm Fixed Version Runtime để giữ dung
+  lượng nhỏ; thiếu runtime → Neutralino hiện thông báo yêu cầu cài. App không tự tải/cài.
+- EXE **chưa ký số** → SmartScreen có thể cảnh báo lần đầu. Muốn bỏ cảnh báo cần chứng thư ký mã (code signing).
+
+## Single-instance
+
+- Quyền ghi dựa trên file khóa `data\.t17.lock` + heartbeat 5 giây + kiểm tra PID/tên tiến trình (`tasklist`).
+  Neutralinojs không có mutex hệ điều hành, nên đây **không phải khóa tuyệt đối ở mức OS**: hai tiến trình khởi động
+  cùng một phần nghìn giây vẫn có cửa sổ rất nhỏ trước lần đọc xác nhận (250 ms). Cửa sổ thứ hai không tự kích hoạt
+  cửa sổ đang chạy mà hiện hộp chọn Chỉ xem / Thử lại / Thoát.
+- Sau Windows Sleep, app xác minh lại quyền ghi trước khi đồng bộ; nếu cửa sổ khác đã giành khóa, cửa sổ này chuyển
+  chỉ xem.
+
+## Excel
+
+- **SheetJS CE 0.18.5** (bản cuối trên npm) có cảnh báo CVE-2023-30533 (prototype pollution khi đọc file độc hại) và
+  CVE-2024-22363 (ReDoS). Giảm thiểu hiện tại: phân tích Excel chạy trong Web Worker cô lập (kết quả trả về qua
+  structured clone), có timeout và hủy; chỉ đọc workbook do người dùng chọn. Chưa nâng lên 0.20.x vì chưa kiểm thử hồi
+  quy với workbook Excel Live thật – xem BUILD_GUIDE.md. Nếu tắt Worker (Hiệu năng) thì việc đọc chạy ở luồng chính.
+- API đọc file Native không hủy được giữa chừng: khi timeout, app bỏ kết quả và chờ lần đọc cũ kết thúc trước khi đọc lại.
+- Phát hiện Excel đang lưu dựa trên file khóa `~$` (tùy chọn “Hoãn…”) và kiểm tra kích thước/thời gian sửa trước-sau;
+  không phát hiện được mọi kiểu khóa của Office.
+- **PLHĐ**: app chưa đọc sheet PLHĐ và chưa tự sinh T17_EVENTS từ PLHĐ (đúng yêu cầu: không tự sinh khi chưa có module
+  ánh xạ được kiểm thử). Liên kết PLHĐ → T17_EVENTS bằng công thức trong Excel như `Huong_dan_PLHD_VBA.md`.
+- Cột `Số VB nhập tay`, `Ngày nhập tay` ở T17_EVENTS chỉ dùng trong Excel, app không đọc.
+
+## Hyperlink
+
+- `explorer.exe /select` (chọn file trong Explorer) dùng `os.execCommand` (qua `cmd.exe` của Neutralino) với đường dẫn
+  đã kiểm tra; đường dẫn chứa `%` hoặc `"` bị từ chối thay vì escape.
+- Đường dẫn tuyệt đối không còn tồn tại trên máy mới cần liên kết lại; app báo và hỏi trước khi thử mở.
+
+## Watchdog / chạy dài
+
+- Chẩn đoán Idle/Resume dùng timer trên luồng giao diện, **không phải watchdog độc lập**; app không tự khởi động lại.
+- Soak test 8–24 giờ, Windows Sleep thật, ổ mạng mất kết nối, Word Mail Merge đồng thời **chưa được chạy** (xem
+  TEST_REPORT.md).
+
+## Kiểm thử chưa thực hiện trong môi trường build
+
+- Cửa sổ WebView2 thật (DPI 100–200 %, Alt+F4, minimize/maximize) chỉ có thể kiểm thử thủ công trên Windows 11:
+  CI chạy EXE ở chế độ server (`--mode=cloud`) và kiểm tra Native API qua Microsoft Edge.
+- TC03/TC04/TC12 với workbook Excel Live thật chỉ chạy được trên bản HTML trong Chromium (đã đạt); trên EXE cần
+  kiểm thử thủ công vì workbook nghiệp vụ không được đưa lên repo/CI.

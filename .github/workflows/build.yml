@@ -1,0 +1,113 @@
+name: Build T17 Timeline Windows portable
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-test:
+    name: Kiểm thử HTML (Chromium, Linux)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: node tools/build.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.49.1 openpyxl==3.1.5
+      - name: Smoke / regression (không kèm workbook nghiệp vụ)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/smoke.py dist/T17_Timeline_v3_15.html - out/shots
+      - name: Logic lưu trữ Native (Neutralino giả lập)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/mock_native_test.py dist/T17_Timeline_v3_15.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: html-and-screenshots
+          path: |
+            source/dist/T17_Timeline_v3_15.html
+            source/out/shots/
+          if-no-files-found: ignore
+
+  windows:
+    name: Build + kiểm thử Native (Windows x64)
+    runs-on: windows-latest
+    needs: web-test
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - name: Setup (npm ci + Neutralinojs 6.11.0 binaries)
+        run: ./scripts/setup.ps1
+      - name: Build
+        run: ./scripts/build.ps1
+      - name: Package
+        run: ./scripts/package.ps1
+      - name: Verify
+        run: ./scripts/verify.ps1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Kiểm thử Native API với EXE thật (Edge + --mode=cloud)
+        run: |
+          pip install playwright==1.49.1
+          python -I tests/native_win_test.py out/T17Timeline_v3.15_Portable
+      - name: Thông tin EXE
+        if: always()
+        run: |
+          Get-ChildItem out -Recurse -Include *.exe,*.zip,*.neu | ForEach-Object { '{0} {1:N0}' -f $_.FullName, $_.Length }
+          if (Test-Path out/T17Timeline_v3.15_Portable/T17Timeline.exe) { (Get-Item out/T17Timeline_v3.15_Portable/T17Timeline.exe).VersionInfo | Format-List ProductName,FileDescription,FileVersion,ProductVersion }
+          if (Test-Path out/SHA256SUMS.txt) { Get-Content out/SHA256SUMS.txt }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: T17Timeline_v3.15_Windows_x64
+          path: |
+            source/out/*.zip
+            source/out/SHA256SUMS.txt
+
+  release:
+    name: Tạo GitHub Release (khi push tag v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: T17Timeline_v3.15_Windows_x64
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: T17 Timeline v3.15 – Windows x64 Portable
+          files: |
+            release/*.zip
+            release/SHA256SUMS.txt
+          body: |
+            Bản portable Windows 11 x64 (Neutralinojs 6.11.0 + WebView2). Giải nén rồi chạy `T17Timeline.exe`.
+            Xem docs/USER_GUIDE_VI.md, docs/KNOWN_LIMITATIONS.md trong gói. Kiểm tra SHA-256 bằng SHA256SUMS.txt.

@@ -1,0 +1,58 @@
+# Changelog – T17 Timeline v3.15 (Windows portable)
+
+Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng v3.15 HTML được giữ (Timeline core, Rule Engine, Theme
+Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
+
+## Đóng gói
+
+- Dự án Neutralinojs **6.11.0** (runtime + client cùng phiên bản), build bằng `@neutralinojs/neu` 11.8.0.
+- Bản portable (EXE + `resources.neu` + `data\`) và bản Single Executable (`--embed-resources`).
+- Icon, tên, version info 3.15.0 gắn vào EXE; GitHub Actions build/kiểm thử/phát hành; ZIP + SHA-256.
+- Mã nguồn tách: HTML/CSS/JS/vendor; `tools/build.mjs` lắp ráp 1 file HTML. **WORKER_CORE** (bản sao 61 KB mã
+  U/Data/IO/HDCPAdapter/EventsAdapter dùng cho Excel Worker) nay sinh tự động từ chính mã nguồn → loại bỏ nguy cơ
+  Worker và luồng chính lệch logic khi sửa code.
+
+## Bảo mật
+
+- Mở thư mục bằng `os.open` (ShellExecute) thay vì ghép chuỗi vào `cmd.exe`; `explorer.exe /select` chỉ chạy với
+  đường dẫn đã kiểm tra; từ chối `" % < > | * ?` và ký tự điều khiển.
+- Không chạy file chương trình/script từ hyperlink (`.exe .bat .cmd .ps1 .vbs .js .msi .lnk .hta .scr …`) – chỉ chọn
+  trong Explorer.
+- URL chỉ mở `http`, `https`, `mailto` bằng trình duyệt hệ thống; chặn `javascript:`, `file:`, `ms-msdt:`…;
+  WebView không điều hướng ra ngoài.
+- `nativeAllowList` liệt kê đúng API dùng tới; `commandAllowList` chỉ `explorer.exe`, `tasklist`, `ps`;
+  server Native chỉ nghe 127.0.0.1, token một lần, không bật extension, tắt log.
+- Content-Security-Policy: không tải script/CSS ngoài, cho phép Blob Worker, `object-src 'none'`, `base-uri 'none'`.
+
+## Lưu trữ & an toàn dữ liệu
+
+- Cấu hình tách file trong `data\`: `preferences.json`, `theme_settings.json`, `performance_settings.json`,
+  `excel_sources.json`, `session.json`, `cache\excel_snapshot.json` (snapshot Excel không còn bị ghi lại mỗi lần đổi
+  một tùy chọn nhỏ); tự chuyển từ `ui_prefs.json` cũ.
+- Atomic Save: file tạm → đọc lại so khớp → rename thay thế; giữ `t17_data.json.prev`; lỗi ghi không đụng database cũ
+  (bỏ đường lui “ghi đè trực tiếp”). Cấu hình cũng ghi atomic.
+- Database hỏng: thử `.prev` rồi các bản sao lưu; không có bản hợp lệ → mở chỉ xem (không ghi đè). Thiếu file database
+  nhưng còn bản sao lưu → hỏi khôi phục.
+- Không ghi được cạnh EXE → hỏi người dùng (AppData hoặc chọn thư mục), nhớ lựa chọn; không âm thầm chuyển.
+- Sao lưu trước import JSON (mới), dọn các bản sao lưu đặc biệt (giữ 20 bản mỗi loại).
+- Thoát app: chờ lưu tối đa ~8 giây, chưa xong thì hỏi; lưu cấu hình đang chờ; dừng timer, hủy đọc Excel.
+
+## Chức năng mới
+
+- **Dữ liệu & sao lưu**: đường dẫn database/backup/app, danh sách + khôi phục backup, số bản giữ lại, chu kỳ,
+  thông tin phiên bản runtime/SheetJS; bấm nút “Đã lưu” để mở nhanh.
+- **Export/Import Workspace** (database + theme + preset + hiệu năng + hiển thị + nguồn Excel).
+- Excel Live đọc **`.xlsm`** (chỉ dữ liệu, không chạy VBA).
+- Vị trí/kích thước/phóng to cửa sổ được Neutralino ghi nhớ (`useSavedState`).
+
+## Giao diện
+
+- 6 theme mới: **Minimal Light, Minimal Dark** (tối giản), **Modern Indigo, Modern Night** (hiện đại), **Nord Frost,
+  Fresh Teal**; nhận diện nền tối theo độ sáng thay vì danh sách tên; `color-scheme` cho control gốc.
+- Menu **Theme nhanh** trên thanh trên; chọn theme trong Studio tự bật Giao diện toàn cục.
+- Sửa vùng chưa theo theme ở nền tối: `code` trong Hướng dẫn, chip loại quan hệ trong Rule Engine, toast, tooltip,
+  badge, hộp lỗi/cảnh báo, banner chỉ xem, nút thư mục vàng, thanh cuộn.
+- Bảng kiểm Excel Live không xuống dòng giữa ngày (`30/03/202 7`).
+- Thanh trên gọn hơn: Excel Live cạnh các công cụ, Theme/Hiệu năng thành nút biểu tượng; thu gọn khi màn hình hẹp
+  (Windows scaling 150–200 %).
+- Tên file Excel mẫu đúng phiên bản: `T17_Timeline_Excel_Template_v3.15.xlsx`.

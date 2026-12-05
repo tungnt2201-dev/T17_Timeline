@@ -1,0 +1,17 @@
+# Build output
+source/node_modules/
+source/bin/
+source/dist/
+source/out/
+source/.tmp/
+source/.storage/
+source/resources/index.html
+source/resources/js/
+source/neutralinojs.log
+# Dữ liệu người dùng / workbook nghiệp vụ – không đưa lên repo
+data/
+**/data/*.json
+source/tests/fixtures/
+*.xlsx.bak
+~$*
+__pycache__/

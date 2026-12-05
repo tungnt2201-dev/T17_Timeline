@@ -1,0 +1,99 @@
+/* ===== v3.15 Portable — hoàn thiện lớp theme (chỉ tác động khi bật Giao diện toàn cục, trừ các sửa lỗi chung) ===== */
+
+/* --- Sửa chung (mọi giao diện) --- */
+#xlMatrix td,#xlMatrix th,#xlEventsMatrix td,#xlEventsMatrix th{white-space:nowrap;font-size:12px}
+#xlMatrix td:first-child,#xlEventsMatrix td:nth-child(2){font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn:focus-visible,.menu button:focus-visible{outline-offset:-2px}
+.menu button.active{background:var(--accent2);font-weight:650}
+.icon-btn .ic{width:17px;height:17px}
+
+/* Theme nhanh */
+#themeQuickMenu{min-width:250px;max-height:min(560px,80vh);overflow:auto}
+.th-swatch{flex:0 0 auto;width:22px;height:16px;border-radius:5px;border:1px solid;display:inline-grid;place-items:center}
+.th-swatch i{width:8px;height:8px;border-radius:50%}
+.th-swatch.th-auto{background:linear-gradient(135deg,#ffffff 50%,#171e26 50%);border-color:#999}
+.th-swatch.th-classic{background:#f5f7fa;border-color:#dbe2e8}
+
+/* Dữ liệu & sao lưu */
+.dc-modal{width:min(900px,96vw);height:min(820px,92vh)}
+.dc-kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 12px;align-items:baseline;font-size:12.5px}
+.dc-kv span{color:var(--muted)}
+.dc-kv b{font-weight:600;overflow-wrap:anywhere}
+.dc-path{display:block;overflow-wrap:anywhere;white-space:normal;font-size:12px;padding:3px 6px}
+.dc-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.dc-table td,.dc-table th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.dc-table td:first-child{font-family:Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+
+/* --- Theme: thành phần còn màu sáng cố định --- */
+.t17-appearance :is(code,.help-body code,.help-body .kbd){background:var(--ta-soft);color:var(--ta-ink);border:1px solid var(--ta-line)}
+.t17-appearance .rule-form label.rule-type-chip{background:var(--ta-panel);border-color:var(--ta-line)}
+.t17-appearance .rule-type-chip:has(input:checked){background:color-mix(in srgb,var(--c) 24%,var(--ta-panel));border-color:var(--c)}
+.t17-dark .rule-form label.rule-type-chip{color:color-mix(in srgb,var(--c) 55%,#ffffff)}
+.t17-appearance :is(.toast,.hover-tip,.link-pick-menu){background:var(--ta-panel);color:var(--ta-ink);border-color:var(--ta-line)}
+.t17-appearance :is(.count-badge,.rule-kind,.rule-ref-badge,.relation-preview .rel-verb,.tag-chip,.tag,.rule-sev.info,.btn.tag-toggle-on,.tag-stat-color){background:var(--ta-soft);color:var(--ta-ink);border-color:var(--ta-line)}
+.t17-appearance :is(.menu-label,.th-note){color:var(--ta-muted)}
+.t17-appearance hr{border:0;border-top:1px solid var(--ta-line)}
+.t17-appearance .brand-mark{background:var(--ta-accent);color:var(--ta-accent-ink,#fff);border-color:var(--ta-accent)}
+.t17-appearance .btn.primary{color:var(--ta-accent-ink,#fff)}
+.t17-appearance .btn.primary:hover{background:color-mix(in srgb,var(--ta-accent) 86%,var(--ta-ink));color:var(--ta-accent-ink,#fff)}
+.t17-appearance .editor-resizer:before{background:var(--ta-line)}
+.t17-appearance .minimap canvas{background:var(--ta-soft)}
+.t17-appearance .xl-generated-content{background:var(--ta-soft);border-color:var(--ta-line);color:var(--ta-ink)}
+.t17-appearance .dc-path{background:var(--ta-soft)}
+.t17-appearance .menu button.active{background:var(--ta-soft)}
+.t17-appearance ::selection{background:color-mix(in srgb,var(--ta-accent) 30%,transparent)}
+
+/* Nền tối: các hộp trạng thái dùng màu pha thay cho nền pastel sáng */
+.t17-dark :is(.summary-pill.ok){background:color-mix(in srgb,#22c55e 20%,var(--ta-panel));color:var(--ta-ink)}
+.t17-dark :is(.summary-pill.bad,.import-errors,.rule-issue.error,.rule-sev.error,.btn.rule-next.has-error,.save-pill[data-state=error]){background:color-mix(in srgb,#ef4444 18%,var(--ta-panel));color:var(--ta-ink);border-color:color-mix(in srgb,#ef4444 45%,var(--ta-panel))}
+.t17-dark :is(.rule-issue.warning,.rule-sev.warning,.btn.rule-next.has-warning,#readonlyBanner,.save-pill[data-state=readonly],.tip-rules){background:color-mix(in srgb,#f59e0b 18%,var(--ta-panel));color:var(--ta-ink);border-color:color-mix(in srgb,#f59e0b 45%,var(--ta-panel))}
+.t17-dark .rule-badge.warning{background:#f6d58e}
+.t17-dark .rule-badge.error{background:#f2b3b0}
+.t17-dark .xl-folder-btn{background:#3a3118;border-color:#a88a3a}
+.t17-dark .xl-folder-btn:hover{background:#56461c}
+.t17-dark .selected-date-marker{color:var(--ta-accent-ink,#fff);background:var(--ta-accent);border-left-color:color-mix(in srgb,var(--ta-accent) 60%,#000)}
+.t17-dark .dot.selected-dot{border-color:var(--ta-panel)}
+.t17-dark input[type=color]{background:var(--ta-panel)}
+.t17-dark img,.t17-dark .ic{color:inherit}
+
+/* Thanh cuộn theo theme */
+.t17-appearance{scrollbar-color:color-mix(in srgb,var(--ta-muted) 55%,transparent) transparent}
+.t17-appearance ::-webkit-scrollbar{width:11px;height:11px}
+.t17-appearance ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ta-muted) 45%,transparent);border-radius:8px;border:3px solid transparent;background-clip:padding-box}
+.t17-appearance ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ta-muted) 70%,transparent);background-clip:padding-box}
+.t17-appearance ::-webkit-scrollbar-track{background:transparent}
+
+/* --- Phong cách TỐI GIẢN: phẳng, ít viền, không đổ bóng, chữ đậm vừa --- */
+body[data-ta-theme^=minimal] :is(.btn,.seg,.search-wrap,.tb-select,.tb-range){border-color:transparent;box-shadow:none}
+body[data-ta-theme^=minimal] .btn:not(.primary){background:transparent}
+body[data-ta-theme^=minimal] .btn:not(.primary):hover,body[data-ta-theme^=minimal] .btn.active{background:var(--ta-soft)}
+body[data-ta-theme^=minimal] :is(.search-wrap,.tb-select,.tb-range,.input,.field input[type=text],.field textarea,.tags-editor){background:var(--ta-soft);border-color:transparent}
+body[data-ta-theme^=minimal] :is(.input,.field input[type=text],.field textarea):focus{border-color:var(--ta-ink);box-shadow:none}
+body[data-ta-theme^=minimal] :is(.ed-sec,.editor-head){border-color:transparent;box-shadow:none}
+body[data-ta-theme^=minimal] .ed-sec{border-bottom:1px solid var(--ta-line);border-radius:0}
+body[data-ta-theme^=minimal] :is(.modal,.menu,.drawer,.filter-pop,.quickbar){box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);border-radius:10px}
+body[data-ta-theme^=minimal] .topbar{box-shadow:none}
+body[data-ta-theme^=minimal] .brand-mark{border-radius:6px}
+body[data-ta-theme^=minimal] .save-pill{background:transparent}
+body[data-ta-theme^=minimal] .note-card{box-shadow:none}
+body[data-ta-theme=minimalDark] :is(.modal,.menu,.drawer,.filter-pop,.quickbar){box-shadow:0 0 0 1px var(--ta-line),0 12px 32px rgba(0,0,0,.5)}
+
+/* --- Phong cách HIỆN ĐẠI: bo góc lớn, kính mờ, nhấn gradient nhẹ --- */
+body[data-ta-theme^=modern] .topbar{background:color-mix(in srgb,var(--ta-panel) 82%,transparent);backdrop-filter:saturate(1.6) blur(10px)}
+body[data-ta-theme^=modern] :is(.btn,.seg,.search-wrap,.tb-select,.tb-range,.input,.field input[type=text],.field textarea,.tags-editor){border-radius:10px}
+body[data-ta-theme^=modern] .btn.primary{background:linear-gradient(135deg,var(--ta-accent),color-mix(in srgb,var(--ta-accent) 62%,#c026d3));border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--ta-accent) 35%,transparent)}
+body[data-ta-theme^=modern] :is(.modal){border-radius:18px;box-shadow:0 24px 64px rgba(15,23,42,.22)}
+body[data-ta-theme^=modern] :is(.menu,.filter-pop,.quickbar,.link-pick-menu){border-radius:14px}
+body[data-ta-theme^=modern] .ed-sec{border-radius:14px}
+body[data-ta-theme^=modern] .brand-mark{border-radius:10px;background:linear-gradient(135deg,var(--ta-accent),color-mix(in srgb,var(--ta-accent) 62%,#c026d3))}
+body[data-ta-theme^=modern] .note-card.selected{outline-offset:2px}
+body[data-ta-theme^=modern] .modal-overlay{backdrop-filter:blur(3px)}
+body[data-ta-theme=modernNight] .note-card{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+
+/* Nord / Teal: nhấn nhẹ ở thanh trên */
+body[data-ta-theme=nord] .topbar,body[data-ta-theme=teal] .topbar{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ta-accent) 35%,transparent)}
+
+/* Màn hình hẹp (Windows scaling 150–200 %): thu gọn chữ nút phụ trên thanh trên */
+@media (max-width:1366px){.topbar .btn.ghost:not(.icon-btn){padding-left:7px;padding-right:7px}.topbar .brand small{display:none}}
+@media (max-width:1180px){#btnTagManager,#btnRelations,#btnRules,#btnFields,#excelLiveTop{font-size:0;gap:0}#btnTagManager .ic,#btnRelations .ic,#btnRules .ic,#btnFields .ic,#excelLiveTop .ic{margin:0}}
