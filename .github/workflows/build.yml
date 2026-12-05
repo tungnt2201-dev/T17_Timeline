@@ -34,6 +34,10 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: python -I tests/smoke.py dist/T17_Timeline_v3_15.html - out/shots
+      - name: Chỉnh font (Theme Studio + cỡ chữ riêng note)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/font_test.py dist/T17_Timeline_v3_15.html
       - name: Logic lưu trữ Native (Neutralino giả lập)
         env:
           CHROME_PATH: /usr/bin/google-chrome

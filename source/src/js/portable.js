@@ -296,6 +296,16 @@ Appearance.isDark=function(){return Portable.luminance(this.palette()[1])<.2;};
  const dark=!!c.enabled&&this.isDark();b.classList.toggle('t17-dark',dark);b.dataset.taTheme=c.enabled?key:'';document.documentElement.style.colorScheme=dark?'dark':'light';
  const p=this.palette();const La=Portable.luminance(p[6]);document.documentElement.style.setProperty('--ta-accent-ink',(La+.05)/(Portable.luminance('#111111')+.05)>1.05/(La+.05)?'#111111':'#ffffff');
  const tm=U.$('#themeQuickMenu');if(tm?.classList.contains('open'))tm.classList.remove('open');
+ Portable.fontPolicyHint();
  return r;};}
+/* Gợi ý trong khung soạn thảo: theme đang chi phối cỡ chữ / màu chữ của card ra sao */
+Portable.fontPolicyHint=function(){
+ const lab=U.$('#fontLabel');if(!lab)return;let h=U.$('#fontPolicyHint');
+ if(!h){h=document.createElement('div');h.id='fontPolicyHint';h.className='field-note';lab.closest('div[style]')?.append(h);}
+ const c=Appearance.cfg||{};let t='';
+ if(c.enabled&&c.policy==='global')t='Theme đang ở chế độ Force Global: cỡ chữ và màu của từng note bị bỏ qua. Đổi “Ưu tiên” trong Theme Studio sang Hybrid hoặc Respect Individual để dùng giá trị riêng.';
+ else if(c.enabled&&c.policy==='hybrid')t='Theme Hybrid: cỡ chữ riêng được nhân với cỡ chữ node chung trong Theme Studio; màu chữ được theme chọn tự động để đủ tương phản.';
+ h.textContent=t;h.hidden=!t;
+};
 {const init=App.init.bind(App);App.init=function(){init();try{Portable.init();}catch(e){console.error('Portable.init',e);}};}
 Portable.guardNavigation();

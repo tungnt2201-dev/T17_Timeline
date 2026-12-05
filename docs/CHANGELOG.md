@@ -5,6 +5,11 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 
 ## Bổ sung sau bản đầu
 
+- **Sửa lỗi chỉnh font:** (1) cỡ chữ riêng của note bị bỏ qua khi bật theme (chế độ Hybrid mặc định) – nay được nhân với cỡ
+  chữ node chung; Force Global vẫn bỏ qua và khung soạn thảo hiện gợi ý; (2) ô số trong Theme Studio chỉ áp dụng khi rời ô –
+  nay áp dụng sau 0,3 giây khi gõ; (3) giá trị lệch bước (vd. 13,3) bị bỏ qua im lặng – nay được nhận và giới hạn trong khoảng;
+  (4) chỉnh thiết lập khi Giao diện toàn cục đang tắt không có tác dụng – nay tự bật và báo.
+
 - **Kiểu node “Hình thoi · timeline phẳng”** + 2 theme **Timeline Clean / Timeline Slate**; menu theme nhanh có mục
   “Timeline phẳng · hình thoi”. Thẻ co theo nội dung, tag thành chấm tròn viết tắt, viền đỏ/vàng quanh hình thoi khi vi phạm quy tắc.
 - **Icon mới** tông xanh navy (cùng bảng màu T17Brain): chuỗi node hình thoi trên nền bo góc. Có `appIcon.png/.ico/.svg`,
