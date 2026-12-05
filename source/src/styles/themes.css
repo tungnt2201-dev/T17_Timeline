@@ -140,3 +140,15 @@ body.t17-appearance[data-node-style=diamond] .note-tag-mini{
   font-size:8.5px;font-weight:700;letter-spacing:.2px;line-height:1;color:#1f2937;box-shadow:none;text-overflow:clip}
 body.t17-appearance[data-node-style=diamond] .note-tag-more{font-size:9px;color:var(--ta-muted);background:transparent;padding:0 2px}
 body.t17-dark[data-node-style=diamond] .note-tag-mini{color:#0f1722}
+
+/* ===== Time Core (schema 8): ô thời gian trong khung soạn thảo, hộp Chưa xếp lịch ===== */
+.time-row{margin-top:-2px}
+.time-info{margin:-4px 0 8px;min-height:14px}
+.time-info.bad{color:#b4443f}
+#btnUnscheduled.has-items{border-color:#d49a2a}
+#btnUnscheduled .count-badge{margin-left:4px}
+.unscheduled-pop{min-width:300px;max-width:420px;max-height:min(520px,75vh);overflow:auto}
+.unscheduled-pop button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:normal;text-align:left}
+.unscheduled-pop .un-title{font-weight:600}
+.unscheduled-pop .un-meta{font-size:11px;color:var(--muted)}
+.note-card[data-uncertain]{border-style:dashed}

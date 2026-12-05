@@ -3,6 +3,12 @@
 Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng v3.15 HTML được giữ (Timeline core, Rule Engine, Theme
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
+## Time Core – schema 8 (PR-01, nhánh pr-01-time-core)
+
+- Mô hình thời gian `note.time`: mốc / khoảng / hạn / đang diễn ra / chưa xếp lịch; độ chính xác ngày–tháng–năm; lớp baseline/forecast lưu riêng.
+- Bỏ ngày giữ chỗ 01/01/1990: note thiếu ngày nằm trong hộp **Chưa xếp lịch**; trục thời gian không còn bị kéo về 1990.
+- Nâng cấp dữ liệu có sao lưu nguyên văn, không ghi file khi chỉ mở app. Chi tiết: `docs/architecture/TIME_CORE_SCHEMA8.md`.
+
 ## Bổ sung sau bản đầu
 
 - **Sửa lỗi chỉnh font:** (1) cỡ chữ riêng của note bị bỏ qua khi bật theme (chế độ Hybrid mặc định) – nay được nhân với cỡ

@@ -202,6 +202,21 @@ with sync_playwright() as p:
     pg.click(".instance-overlay [data-c=view]"); wait(pg, f"{T}.Instance.settled")
     check("Khóa đang hoạt động: cửa sổ thứ hai chỉ xem", pg.evaluate(f"{T}.Store.readOnly===true && !{T}.Instance.owner"))
     ctx.close()
+    # 12) Schema 7 → 8 trên file: sao lưu bản gốc nguyên văn vào backups/, không ghi đè DB khi chỉ mở
+    raw7 = json.dumps({"schemaVersion": 7, "notes": [{"id": "s1", "title": "Có ngày", "date_tag": "17/10/2026"}, {"id": "s2", "title": "Giữ chỗ", "date_tag": "01/01/1990"}]}, ensure_ascii=False)
+    seed = {"dirs": [APP, D, D + "/backups"], "files": {D + "/t17_data.json": raw7}}
+    ctx, pg, errs, msgs = boot(b, seed); pg.wait_for_timeout(400)
+    fs = dump(pg)["files"]
+    bk = [k for k in fs if k.startswith(D + "/backups/before_schema8_")]
+    check("Schema 8 (file): sao lưu bản gốc nguyên văn vào backups/", len(bk) == 1 and fs[bk[0]] == raw7, sorted(k.replace(D + "/", "") for k in fs))
+    check("Schema 8 (file): DB gốc chưa bị ghi khi chỉ mở app", fs[D + "/t17_data.json"] == raw7)
+    check("Schema 8 (file): note giữ chỗ → Chưa xếp lịch", pg.evaluate(f"{T}.Data.notes.find(n=>n.id==='s2').time.kind") == "UNSCHEDULED")
+    pg.evaluate(f"{T}.Portable.flushPrefs()"); pg.evaluate(f"{T}.Instance.release()"); snap = dump(pg); ctx.close()
+    ctx, pg, errs, msgs = boot(b, snap); pg.wait_for_timeout(400)
+    check("Schema 8 (file): mở lại không tạo thêm bản sao lưu", len([k for k in dump(pg)["files"] if k.startswith(D + "/backups/before_schema8_")]) == 1)
+    pg.evaluate(f"()=>{{const {{Data}}={T};Data.upsert(Data.sanitize({{id:'s3',title:'Mới',date_tag:'18/10/2026'}}));}}"); pg.evaluate(f"{T}.Store.flushAll()")
+    check("Schema 8 (file): lần lưu sau ghi schemaVersion 8", json.loads(dump(pg)["files"][D + "/t17_data.json"])["schemaVersion"] == 8)
+    ctx.close()
     b.close()
 srv.shutdown()
 fails = [r for r in results if not r[1]]
