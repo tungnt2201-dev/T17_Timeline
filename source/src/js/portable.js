@@ -229,6 +229,34 @@ Store.writeFileSafe=async function(raw){
  return exitApp();
 };}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Store.mode==='file')Portable.flushPrefs();});
+/* Khóa ghi: nhận ra tiến trình cũ đã tắt (crash) ngay cả khi heartbeat còn mới — chỉ khi khóa do CÙNG MÁY tạo,
+   để thư mục dữ liệu trên ổ mạng dùng chung không bị giành quyền nhầm từ máy khác. */
+Instance.machine='';
+Instance.procState=async function(pid){
+ if(!pid||!Store.native)return {state:'unknown'};
+ try{
+  if(globalThis.NL_OS==='Windows'){const r=await Neutralino.os.execCommand(`tasklist /FI "PID eq ${Number(pid)}" /NH /FO CSV`);const out=String(r.stdOut||'');const m=out.match(/^"([^"]+)","(\d+)"/m);if(m&&m[2]===String(Number(pid)))return {state:'running',name:m[1].toLowerCase()};return r.exitCode===0?{state:'gone'}:{state:'unknown'};}
+  const r=await Neutralino.os.execCommand(`ps -p ${Number(pid)} -o stat= -o comm=`),m=String(r.stdOut||'').trim().match(/^(\S+)\s+(.+)$/);if(m)return /^Z/.test(m[1])?{state:'gone'}:{state:'running',name:m[2].trim().toLowerCase()};return r.exitCode===1?{state:'gone'}:{state:'unknown'};
+ }catch{return {state:'unknown'};}
+};
+{const writeLock=Instance.writeLock.bind(Instance);Instance.writeLock=async function(){
+ if(Store.mode!=='file')return writeLock();
+ const o={id:this.id,ts:Date.now(),pid:globalThis.NL_PID??null,machine:this.machine||'',app:'T17 Timeline v3.15'};
+ try{await Store.fs().writeFile(Store.lockFile,JSON.stringify(o));}catch(e){console.warn('lock',e);}
+};}
+{const otherAlive=Instance.otherAlive.bind(Instance);Instance.otherAlive=async function(o){
+ if(!o||o.id===this.id)return false;
+ if(Store.mode==='file'&&Store.native&&o.pid&&o.machine&&this.machine&&o.machine===this.machine&&Number(o.pid)!==Number(globalThis.NL_PID)){
+  const st=await this.procState(o.pid);
+  if(st.state==='gone')return false;
+  if(st.state==='running'){if(Date.now()-Number(o.ts||0)<this.stale)return true;const mine=await this.procState(globalThis.NL_PID);return mine.state!=='running'||st.name===mine.name;}
+ }
+ return otherAlive(o);
+};}
+{const acquire=Instance.acquire.bind(Instance);Instance.acquire=async function(){
+ if(Store.native&&!this.machine){try{this.machine=String(await Neutralino.os.getEnv(globalThis.NL_OS==='Windows'?'COMPUTERNAME':'HOSTNAME')||'').slice(0,80);}catch{this.machine='';}}
+ return acquire();
+};}
 /* Backup trước khi import JSON (Excel thường đã có backup riêng) */
 {const apply=App.applyImport.bind(App);App.applyImport=async function(mode){const p=this._pendingImport;if(p?.res?.notes?.length&&p.label!=='Excel'&&Store.mode==='file'&&!Store.readOnly){try{await Portable.snapshotBefore('before_json_import_');}catch(e){if(!confirm('Không tạo được bản sao lưu trước khi import:\n'+(e?.message||e)+'\nVẫn import?'))return;}}return apply(mode);};}
 {const build=ExcelSourceManager.build.bind(ExcelSourceManager);ExcelSourceManager.build=function(){const r=build();try{Portable.tidyTopbar();}catch(e){console.warn(e);}return r;};}

@@ -35,8 +35,9 @@ MOCK = r"""
   clipboard:{ writeText(t){ calls.push(['clip',t]); return Promise.resolve(); } },
   window:{},
   os:{
+   getEnv(n){ return Promise.resolve(n==='COMPUTERNAME'?'PC-TEST':''); },
    getPath(n){ return Promise.resolve(n==='data'?'C:/Users/u/AppData/Roaming':'C:/Users/u'); },
-   execCommand(c){ calls.push(['exec',c]); const prog=c.trim().split(/\s+/)[0]; if(!['explorer.exe','tasklist','ps'].includes(prog)) return Promise.reject(err('NE_OS_CMDNALW')); return Promise.resolve({stdOut:'',exitCode:0}); },
+   execCommand(c){ calls.push(['exec',c]); const prog=c.trim().split(/\s+/)[0]; if(!['explorer.exe','tasklist','ps'].includes(prog)) return Promise.reject(err('NE_OS_CMDNALW')); const m=c.match(/PID eq (\d+)/); if(m && (seed.alivePids||[]).includes(Number(m[1]))) return Promise.resolve({stdOut:'"t17timeline.exe","'+m[1]+'","Console","1","50,000 K"\r\n',exitCode:0}); return Promise.resolve({stdOut:'INFO: No tasks are running which match the specified criteria.\r\n',exitCode:0}); },
    open(u){ calls.push(['open',u]); return Promise.resolve(); },
    showOpenDialog(){ return Promise.resolve(__mock.dialogs.open||[]); },
    showSaveDialog(){ return Promise.resolve(__mock.dialogs.save||''); },
@@ -141,6 +142,26 @@ with sync_playwright() as p:
     ctx, pg, errs, msgs = boot(b, snap)
     check("Khóa sót sau crash tự hết hạn", pg.evaluate(f"{T}.Instance.owner && !{T}.Store.readOnly"))
     pg.evaluate(f"{T}.Instance.release()"); snap = dump(pg); ctx.close()
+    # 6c) Crash rồi mở lại NGAY (khóa còn mới), cùng máy, PID cũ không còn chạy → lấy quyền ghi ngay
+    lk = json.loads(snap["files"][D + "/.t17.lock"]) if D + "/.t17.lock" in snap["files"] else {"id": "old"}
+    snap["files"][D + "/.t17.lock"] = json.dumps({"id": "crashed", "ts": 9999999999999, "pid": 777, "machine": "PC-TEST"})
+    ctx, pg, errs, msgs = boot(b, snap)
+    check("Crash vừa xong, cùng máy, PID đã tắt: lấy quyền ghi ngay", pg.evaluate(f"{T}.Instance.owner && !{T}.Store.readOnly"))
+    pg.evaluate(f"{T}.Instance.release()"); snap = dump(pg); ctx.close()
+    # 6d) Khóa mới của MÁY KHÁC (ổ mạng dùng chung) → không giành quyền dù PID không thấy trên máy này
+    s2 = dict(snap); s2["files"] = dict(snap["files"]); s2["files"][D + "/.t17.lock"] = json.dumps({"id": "remote", "ts": 9999999999999, "pid": 777, "machine": "PC-KHAC"})
+    ctx = b.new_context(); pg = ctx.new_page(); pg.on("dialog", lambda d: d.accept())
+    pg.add_init_script(MOCK.replace("%SEED%", json.dumps(s2, ensure_ascii=False)).replace("%APP%", APP))
+    pg.goto(url); wait(pg, "!!document.querySelector('.instance-overlay')")
+    check("Khóa của máy khác vẫn được tôn trọng", True)
+    ctx.close()
+    # 6e) Cùng máy, PID còn chạy → bị chặn
+    s3 = dict(snap); s3["files"] = dict(snap["files"]); s3["alivePids"] = [888]; s3["files"][D + "/.t17.lock"] = json.dumps({"id": "live", "ts": 9999999999999, "pid": 888, "machine": "PC-TEST"})
+    ctx = b.new_context(); pg = ctx.new_page(); pg.on("dialog", lambda d: d.accept())
+    pg.add_init_script(MOCK.replace("%SEED%", json.dumps(s3, ensure_ascii=False)).replace("%APP%", APP))
+    pg.goto(url); wait(pg, "!!document.querySelector('.instance-overlay')")
+    check("Cùng máy, tiến trình còn chạy: chặn quyền ghi", True)
+    ctx.close()
     # 7) DB hỏng → khôi phục từ .prev, giữ bản hỏng
     snap["files"][D + "/t17_data.json"] = "{hỏng"
     snap["files"].pop(D + "/.t17.lock", None)

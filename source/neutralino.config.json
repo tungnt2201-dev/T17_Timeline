@@ -30,6 +30,7 @@
     "os.open",
     "os.execCommand",
     "os.getPath",
+    "os.getEnv",
     "filesystem.*",
     "window.*",
     "events.*",

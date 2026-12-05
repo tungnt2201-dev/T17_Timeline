@@ -16,7 +16,7 @@ chạy cục bộ.
 
 ## 2. Kết quả cục bộ
 
-`smoke.py` với workbook DRAFT: **28/28 đạt** · không workbook: **22/22 đạt** · `mock_native_test.py`: **29/29 đạt**.
+`smoke.py` với workbook DRAFT: **28/28 đạt** · không workbook: **22/22 đạt** · `mock_native_test.py`: **32/32 đạt**.
 Bản HTML gốc v3.15 chạy cùng bộ smoke: 17/17 (các mục mới tự bỏ qua) – không hồi quy.
 
 | Mã | Kiểm thử | Kết quả |
