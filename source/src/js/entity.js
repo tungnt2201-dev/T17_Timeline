@@ -63,15 +63,16 @@ const Entity={
     this.dropCycles();
     const roles=(Array.isArray(o?.entityRoles)?o.entityRoles:[]).map(s=>String(s).trim().slice(0,60)).filter(Boolean);
     Data.entityRoles=roles.length?[...new Set(roles)]:this.defaultRoles();
+    if(typeof Stage!=='undefined')Data.stageCatalog=Stage.normalizeCatalog(o?.stageCatalog);
   },
-  pack(){return{entityTypes:Data.entityTypes,entities:Data.entities,entityEdges:Data.entityEdges,entityRoles:Data.entityRoles};},
+  pack(){return{entityTypes:Data.entityTypes,entities:Data.entities,entityEdges:Data.entityEdges,entityRoles:Data.entityRoles,stageCatalog:Data.stageCatalog};},
   /* File JSON nhập có dữ liệu đối tượng? Trả về gói đã làm sạch, hoặc null. */
   unpack(obj){
     if(!obj||typeof obj!=='object'||Array.isArray(obj))return null;
-    if(!(Array.isArray(obj.entities)||Array.isArray(obj.entityTypes)))return null;
-    const keep={t:Data.entityTypes,e:Data.entities,g:Data.entityEdges,r:Data.entityRoles};
-    this.setState(obj);const pack={entityTypes:Data.entityTypes,entities:Data.entities,entityEdges:Data.entityEdges,entityRoles:Data.entityRoles};
-    Data.entityTypes=keep.t;Data.entities=keep.e;Data.entityEdges=keep.g;Data.entityRoles=keep.r;return pack;
+    if(!(Array.isArray(obj.entities)||Array.isArray(obj.entityTypes)||obj.stageCatalog))return null;
+    const keep={t:Data.entityTypes,e:Data.entities,g:Data.entityEdges,r:Data.entityRoles,s:Data.stageCatalog};
+    this.setState(obj);const pack={...this.pack(),hasCatalog:!!obj.stageCatalog};
+    Data.entityTypes=keep.t;Data.entities=keep.e;Data.entityEdges=keep.g;Data.entityRoles=keep.r;Data.stageCatalog=keep.s;if(!pack.hasCatalog)pack.stageCatalog=keep.s;return pack;
   },
   staged:null,stage(p){this.staged=p||null;},
   /* Gộp gói nhập vào dữ liệu hiện tại theo id (chế độ merge). */
@@ -79,7 +80,8 @@ const Entity={
     const tm=new Map(Data.entityTypes.map(t=>[t.id,t]));for(const t of p.entityTypes||[])tm.set(t.id,t);
     const em=new Map(Data.entities.map(e=>[e.id,e]));for(const e of p.entities||[])em.set(e.id,e);
     const gm=new Map(Data.entityEdges.map(e=>[e.id,e]));for(const e of p.entityEdges||[])gm.set(e.id,e);
-    this.setState({entityTypes:[...tm.values()],entities:[...em.values()],entityEdges:[...gm.values()],entityRoles:[...Data.entityRoles,...(p.entityRoles||[])]});
+    const sc=p.hasCatalog?p.stageCatalog:Data.stageCatalog;
+    this.setState({entityTypes:[...tm.values()],entities:[...em.values()],entityEdges:[...gm.values()],entityRoles:[...Data.entityRoles,...(p.entityRoles||[])],stageCatalog:sc});
   },
   /* ---------- truy vấn ---------- */
   type(id){return Data.entityTypes.find(t=>t.id===id)||null;},
@@ -301,7 +303,7 @@ const Entity={
 /* ---------- nối vào dữ liệu: lưu, tải, nhập, xuất ---------- */
 Data.entityTypes=Entity.defaultTypes();Data.entityRoles=Entity.defaultRoles();Data.entities=Data.entities||[];Data.entityEdges=Data.entityEdges||[];
 {const san=Data.sanitize.bind(Data);Data.sanitize=function(n){const a=san(n);const l=Entity.sanitizeLinks(n?.entityLinks);if(l.length)a.entityLinks=l;return a;};}
-Data.serialize=function(){return JSON.stringify({schemaVersion:this.schemaVersion,notes:this.notes,relations:this.relations,tagStyles:this.tagStyles,relationTypes:this.relationTypes,rules:this.rules,ruleSettings:this.ruleSettings,fieldDefs:this.fieldDefs,entityTypes:this.entityTypes,entities:this.entities,entityEdges:this.entityEdges,entityRoles:this.entityRoles});};
+Data.serialize=function(){return JSON.stringify({schemaVersion:this.schemaVersion,notes:this.notes,relations:this.relations,tagStyles:this.tagStyles,relationTypes:this.relationTypes,rules:this.rules,ruleSettings:this.ruleSettings,fieldDefs:this.fieldDefs,entityTypes:this.entityTypes,entities:this.entities,entityEdges:this.entityEdges,entityRoles:this.entityRoles,stageCatalog:this.stageCatalog});};
 {const load=Data.load.bind(Data);Data.load=function(){const r=load();let o=null;try{const raw=Store.readRaw(this.KEY);o=raw?JSON.parse(raw):null;}catch{o=null;}Entity.setState(o&&!Array.isArray(o)?o:null);return r;};}
 {const rep=Data.replace.bind(Data),mer=Data.merge.bind(Data);
  Data.replace=function(...a){const p=Entity.staged;Entity.staged=null;if(p)Entity.setState(p);return rep(...a);};

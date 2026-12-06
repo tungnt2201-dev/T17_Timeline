@@ -58,7 +58,7 @@
   </div>
   <span class="tb-sep"></span>
   <button class="btn ghost" id="btnTagManager" title="Quản lý tag"><svg class="ic"><use href="#i-tag"/></svg>Tags</button>
-  <button class="btn ghost" id="btnStages" title="Giai đoạn dự án: màu hình thoi, mật độ, bộ màu"><svg class="ic"><use href="#i-diamond"/></svg>Giai đoạn</button>
+  <button class="btn ghost" id="btnStages" title="Loại hồ sơ theo tag: màu hình thoi, bộ màu, mật độ"><svg class="ic"><use href="#i-diamond"/></svg>Loại hồ sơ</button>
   <button class="btn ghost" id="btnEntities" title="Đối tượng: tổ chức, nhà thầu, đơn vị phối hợp"><svg class="ic"><use href="#i-org"/></svg>Đối tượng</button>
   <button class="btn ghost" id="btnRelations" title="Quan hệ giữa văn bản"><svg class="ic"><use href="#i-share"/></svg>Quan hệ</button>
   <button class="btn ghost" id="btnRules" title="Quy tắc ngày giữa các văn bản"><svg class="ic"><use href="#i-shield"/></svg>Quy tắc</button>
@@ -89,7 +89,7 @@
     <div class="field" id="entityField"><label>Đối tượng <a href="#" id="enkManage" class="field-link">Quản lý</a></label><div class="tags-editor"><div class="en-chips" id="enkChips"></div>
       <div class="en-add"><select class="input" id="enkEntity"></select><input class="input" id="enkRole" list="enkRoles" placeholder="Vai trò (tùy chọn)"><datalist id="enkRoles"></datalist><button class="btn small" id="enkAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>Gắn</button></div>
       <div class="field-note" id="enkEmpty">Chưa có đối tượng nào. Bấm “Quản lý” để thêm nhà thầu, đơn vị, phòng ban…</div></div></div>
-    <div class="field" id="stageField"><label>Giai đoạn dự án</label><select class="input" id="fStage"></select><div class="field-note" id="fStageAuto"></div></div>
+    <div class="field" id="stageField"><label>Loại hồ sơ (màu hình thoi)</label><select class="input" id="fStage"></select><div class="field-note" id="fStageAuto"></div></div>
   </section>
   <section class="ed-sec"><div class="sec-head"><span>Thông tin bổ sung</span><button class="link-btn" id="btnManageFields">Quản lý trường</button></div><div id="customFields"></div></section>
   <section class="ed-sec"><div class="sec-head"><span>Hyperlink</span></div>
@@ -192,26 +192,30 @@
 </div></div>
 
 <div class="modal-overlay" id="stageOverlay"><div class="modal manager-modal stage-modal">
-<div class="modal-head"><strong>Giai đoạn dự án · màu hình thoi · mật độ</strong><span class="spacer"></span><button class="btn small" id="stReset">Đặt lại mặc định</button><button class="btn" id="stageClose">Close</button></div>
+<div class="modal-head"><strong>Loại hồ sơ · màu hình thoi · mật độ</strong><span class="spacer"></span><button class="btn small" id="stCatReset" title="Đặt lại danh mục loại hồ sơ và ánh xạ tag">Đặt lại danh mục</button><button class="btn small" id="stReset" title="Đặt lại bộ màu, độ nhạt, mật độ">Đặt lại hiển thị</button><button class="btn" id="stageClose">Đóng</button></div>
+<div class="st-top"><label class="st-check"><input type="checkbox" id="stColor"> Tô màu hình thoi theo loại hồ sơ</label><label class="st-check"><input type="checkbox" id="stLegend"> Chú giải trên timeline</label><div class="st-stats" id="stageStats"></div></div>
+<div class="st-tabs"><button class="btn small" data-sttab="map">1 · Ánh xạ tag</button><button class="btn small" data-sttab="types">2 · Loại hồ sơ &amp; màu</button><button class="btn small" data-sttab="look">3 · Bộ màu &amp; mật độ</button></div>
 <div class="stage-body">
-<div class="st-sec"><div class="st-grid">
-<label class="st-check"><input type="checkbox" id="stColor"> Tô màu hình thoi theo giai đoạn (nông → sâu = nhạt → đậm)</label>
-<label class="st-check"><input type="checkbox" id="stLegend"> Hiện chú giải trên timeline</label>
-<label>Bộ màu<select id="stPalette"></select></label>
-<label>Độ nhạt nhất <b id="stDepthV"></b><input type="range" id="stDepth" min="5" max="70" step="1"></label>
-</div>
-<div class="st-ramps" id="stageRamps"></div>
-<div class="muted st-hint">Ô chọn màu ở đầu mỗi hàng là màu ĐẬM NHẤT của hàng đó (Hợp đồng ở chặng chọn thầu); các ô trước nhạt dần theo độ nông. Sửa một màu sẽ chuyển sang bộ “Tùy chỉnh”. Màu hình thoi chỉ áp dụng cho kiểu node Hình thoi.</div>
-<div class="st-stats" id="stageStats"></div><div class="muted st-hint" id="stageUnk"></div></div>
-<div class="st-sec"><b>Mật độ và co cụm</b><div class="st-grid">
+<section data-stpane="map" class="st-sec">
+<div class="muted st-hint">Màu chỉ dựa vào <b>tag</b> của note: một tag <b>nhánh</b> (TV / XL) + một tag <b>loại hồ sơ</b> (vd TTKHTh, QĐKHTh, TM, Ký HĐ). So khớp nguyên tag, không phân biệt hoa/thường, dấu, khoảng trắng. Tag khác (tên đơn vị, tháng…) chọn “Bỏ qua”.</div>
+<div class="st-grid"><label>Tag nhánh Tư vấn<input type="text" id="stTrack_tv"></label><label>Tag nhánh Xây lắp<input type="text" id="stTrack_xl"></label></div>
+<div id="stageUnmapped"></div><div class="muted st-hint" id="stageUnk"></div>
+<details><summary class="muted">Tùy chọn dự phòng (mặc định tắt)</summary>
+<label class="st-check"><input type="checkbox" id="stUseTitle"> Khi note thiếu tag: đọc mã đứng riêng trong tiêu đề (vd “[TV] TTKHTh · …”)</label>
+<label class="st-check"><input type="checkbox" id="stGroupTrack"> Khi note thiếu tag nhánh: lấy nhánh theo đa số trong cùng Group</label></details>
+</section>
+<section data-stpane="types" class="st-sec"><div id="stageTypes"></div>
+<div class="muted st-hint">Thứ tự trong mỗi chặng quyết định độ đậm (trên = nhạt, dưới = đậm). Bấm ô màu TV/XL để đặt màu riêng cho loại đó; ⟲ để trở về màu theo dải.</div></section>
+<section data-stpane="look" class="st-sec">
+<div class="st-grid"><label>Bộ màu<select id="stPalette"></select></label><label>Độ nhạt nhất <b id="stDepthV"></b><input type="range" id="stDepth" min="5" max="70" step="1"></label></div>
+<div class="st-ramps" id="stBaseColors"></div>
+<div class="muted st-hint">Ô màu = màu ĐẬM NHẤT của dải (loại cuối chặng); các loại trước nhạt dần. Sửa một màu → bộ “Tùy chỉnh”.</div>
+<b>Mật độ và co cụm</b><div class="st-grid">
 <label>Mật độ<select id="stDensity"><option value="normal">Chuẩn (thẻ có chữ)</option><option value="auto">Tự động: thu nhỏ quá ngưỡng thì chỉ còn hình thoi</option><option value="micro">Luôn chỉ hình thoi</option></select></label>
 <label id="stAutoRow">Ngưỡng tự động (px/ngày) <input type="text" id="stAuto" inputmode="decimal"></label>
 <label>Kích thước hình thoi <b id="stSizeV"></b><input type="range" id="stSize" min="6" max="20" step="1"></label>
-<label>Khoảng cách ngang/dọc <b id="stGapV"></b><input type="range" id="stGap" min="0" max="10" step="1"></label>
-</div><div class="muted st-hint">Chế độ chỉ hình thoi bỏ toàn bộ chữ: trỏ chuột để xem tiêu đề, bấm để mở chi tiết. Nhỏ và sát hơn = nhiều node hơn trong một màn hình.</div></div>
-<details class="st-sec"><summary><b>Từ khóa nhận diện giai đoạn</b> <span class="muted">(không phân biệt hoa/thường và dấu; ngăn cách bằng dấu phẩy)</span></summary>
-<div class="manager-list"><table><thead><tr><th>Giai đoạn</th><th>Từ khóa trong tiêu đề / tag / nhóm</th><th></th></tr></thead><tbody id="stageKwBody"></tbody></table></div>
-<div class="st-actions"><button class="btn small" id="stKwReset">Đặt lại mọi từ khóa</button></div></details>
+<label>Khoảng cách ngang/dọc <b id="stGapV"></b><input type="range" id="stGap" min="0" max="10" step="1"></label></div>
+</section>
 </div></div></div>
 
 <div class="modal-overlay" id="relationOverlay"><div class="modal manager-modal">
