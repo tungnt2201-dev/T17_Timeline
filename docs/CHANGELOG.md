@@ -5,6 +5,7 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 
 
 ## v3.16.3 — Excel Live đọc cả ngày sai (gộp v3.16.2: kéo thanh thời lượng, cỡ giao diện, add-in v1.2)
+- Sửa: xóa database / không còn dữ liệu thì minimap được xóa theo (trước đây còn lưu hình cũ). Test `minimap_clear_test.py` (3).
 
 - Ngày viết sai/trống/ngoài 2000–2099 (HDCP và T17_EVENTS) **không còn chặn lần đọc**: dòng vẫn được nạp, gắn tag *Ngày sai*, nằm ở Danh sách/Chưa xếp lịch.
 - Mục **Cần soát** trong cửa sổ Excel Live: ô nguồn, giá trị gốc, lý do; nút *Sửa ngày (T17)*, *Bỏ qua*, *Hoàn lại*, *Mở note*. Nút Excel Live hiện ⚠ số mục.
