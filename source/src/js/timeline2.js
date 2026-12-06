@@ -195,12 +195,12 @@ const ExcelReview={
   render(){
     const box=U.$('#xlReview');if(!box)return;const all=this.items(),shown=all.filter(n=>this.showIgnored||n.excel.syncStatus!=='ignored');
     const open=all.filter(n=>n.excel.syncStatus==='invalid').length,snap=ExcelSourceManager.last?.issues||[];
-    const attached=new Set(all.map(n=>n.excel.issue?.cell));const extra=snap.filter(x=>!attached.has(x.cell));
+    const pend=!!ExcelSourceManager.pending;const attached=new Set(all.map(n=>n.excel.issue?.cell));const extra=(pend?(ExcelSourceManager.pending.snapshot?.issues||snap):snap).filter(x=>!attached.has(x.cell));
     const nEl=U.$('#xlReviewN');if(nEl)nEl.textContent=open||extra.length?`(${open+extra.length})`:'';
     const top=U.$('#excelLiveTop');if(top)top.textContent=open?`Excel Live ⚠${open}`:'Excel Live';
     const row=n=>{const x=n.excel,is=x.issue||{},st=x.syncStatus;const stText=st==='invalid'?'<b class="xr-bad">Ngày sai – chưa lên Timeline</b>':st==='ignored'?'<span class="muted">Đã bỏ qua trong T17</span>':'<span class="xr-ok">Đã sửa trong T17: '+U.esc(x.review?.date?TimeCore.format(x.review.date):'')+'</span>';
       return `<tr data-id="${U.esc(n.id)}"><td>${U.esc(n.title)}<div class="muted">${U.esc(x.values?.['Số TTr']||'')} · ${U.esc(x.values?.['Số gói thầu']||'')}</div></td><td><code>${U.esc(is.cell||x.sourceCell||'')}</code></td><td><code>${is.raw===''?'(trống)':U.esc(is.raw??'')}</code><div class="muted">${U.esc(is.msg||'')}</div></td><td>${stText}</td><td class="xr-act">${st==='ignored'||st==='dated'?'<button class="btn small" data-xr="restore">Hoàn lại</button>':`<input class="xr-in" placeholder="dd/mm/yyyy" aria-label="Ngày đúng"><button class="btn small primary" data-xr="fix">Sửa ngày (T17)</button><button class="btn small danger" data-xr="ignore" title="Chỉ ẩn trong T17, Excel không đổi">Bỏ qua</button>`}<button class="btn small" data-xr="open">Mở note</button></td></tr>`;};
-    const ex=extra.map(x=>`<tr><td>${U.esc(x.label||x.header||'')}<div class="muted">${U.esc(x.submission||'')} · ${U.esc(x.package||'')}</div></td><td><code>${U.esc(x.cell)}</code></td><td><code>${x.raw===''?'(trống)':U.esc(x.raw)}</code><div class="muted">${U.esc(x.msg||'')}</div></td><td colspan="2" class="muted">Ô sai nhưng sự kiện khác cùng nhóm đã có ngày hợp lệ; chỉ cảnh báo.</td></tr>`).join('');
+    const ex=extra.map(x=>`<tr><td>${U.esc(x.label||x.header||'')}<div class="muted">${U.esc(x.submission||'')} · ${U.esc(x.package||'')}</div></td><td><code>${U.esc(x.cell)}</code></td><td><code>${x.raw===''?'(trống)':U.esc(x.raw)}</code><div class="muted">${U.esc(x.msg||'')}</div></td><td colspan="2" class="muted">${pend?'Đang xem trước: bấm “Xác nhận cập nhật” để đưa dòng này vào danh sách xử lý (Excel không bị ghi).':'Ô sai nhưng sự kiện khác cùng nhóm đã có ngày hợp lệ; chỉ cảnh báo.'}</td></tr>`).join('');
     box.innerHTML=(shown.length||ex?`<table class="xr-table"><thead><tr><th>Hồ sơ</th><th>Ô trong Excel</th><th>Giá trị đọc được / lý do</th><th>Trạng thái</th><th>Việc làm</th></tr></thead><tbody>${shown.map(row).join('')}${ex}</tbody></table>`:'<p class="muted">Không có dòng nào cần soát.</p>')
       +`<label class="muted"><input type="checkbox" id="xrShowIgn"${this.showIgnored?' checked':''}> Hiện cả mục đã bỏ qua (${all.filter(n=>n.excel.syncStatus==='ignored').length})</label><p class="muted">Dòng có ngày sai vẫn được đọc đủ và nằm ở Danh sách / Chưa xếp lịch, gắn tag <b>Ngày sai</b>. Sửa ngày hay bỏ qua chỉ áp dụng trong T17; file Excel không bao giờ bị ghi. Khi bạn sửa ô trong Excel và lưu, lần đọc sau tự cập nhật.</p>`;
     const ck=U.$('#xrShowIgn');if(ck)ck.onchange=()=>{this.showIgnored=ck.checked;this.render();};
@@ -278,3 +278,7 @@ const ColorPicker={
   }
 };
 ColorPicker.init();
+
+/* v3.16.3 — bỏ khung gợi ý gốc của trình duyệt (khung trắng, ngắn) trên thẻ node: đã có khung tối đầy đủ #hoverTip.
+   Nội dung title được giữ ở data-tip; tooltip của nút con (vd. biểu tượng thư mục) không bị ảnh hưởng. */
+document.addEventListener('mouseover',e=>{const c=e.target.closest?.('.note-card');if(c&&c.hasAttribute('title')){if(c.title&&!c.dataset.tip)c.dataset.tip=c.title;c.removeAttribute('title');}},true);
