@@ -162,3 +162,22 @@ TimelineX.initCardFields=function(){
   draw();
 };
 {const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initCardFields();Timeline.renderVisible();}catch(er){console.error('initCardFields',er);}};}
+
+/* v3.17 — Cỡ giao diện riêng. Ctrl+cuộn / Ctrl +/- ngoài Timeline KHÔNG còn phóng trang trình duyệt (làm méo/chật vùng thao tác);
+   thay bằng cỡ giao diện 90–130% chỉ áp cho thanh trên, panel soạn thảo và thanh công cụ; Timeline vẫn Ctrl+cuộn để phóng thời gian. */
+const UiScale={min:.9,max:1.3,step:.05,z:1,
+  init(){document.querySelectorAll('#dataMenu,#displayMenu,#tagFilterPop').forEach(el=>{if(el.parentElement!==document.body)document.body.appendChild(el);});let v=1;try{v=parseFloat(localStorage.getItem('t17timeline_ui_zoom'));}catch{}this.set(Number.isFinite(v)?v:1,false);
+    const $=id=>U.$(id);if($('#uizMinus')){$('#uizMinus').onclick=()=>this.nudge(-1);$('#uizPlus').onclick=()=>this.nudge(1);$('#uizReset').onclick=()=>this.set(1);}
+    window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key;
+      if(k==='0'||k==='Numpad0'){this.set(1);return;}
+      if(k==='+'||k==='='||k==='Add'){e.preventDefault();this.nudge(1);}else if(k==='-'||k==='_'||k==='Subtract'){e.preventDefault();this.nudge(-1);}},true);
+    let last=0;window.addEventListener('wheel',e=>{if(!e.ctrlKey)return;if(e.target.closest?.('#viewport'))return;e.preventDefault();const t=Date.now();if(t-last<90)return;last=t;this.nudge(e.deltaY<0?1:-1);},{passive:false,capture:true});
+    window.addEventListener('resize',()=>this.fit());},
+  nudge(d){this.set(Math.round((this.z+d*this.step)*100)/100);},
+  set(z,save=true){this.z=U.clamp(Math.round(z*100)/100,this.min,this.max);document.documentElement.style.setProperty('--uiz',String(this.z));
+    const v=U.$('#uizVal');if(v)v.textContent=Math.round(this.z*100)+'%';if(save){try{localStorage.setItem('t17timeline_ui_zoom',String(this.z));}catch{}}
+    this.fit();if(save)U.toast(`Cỡ giao diện ${Math.round(this.z*100)}% (giới hạn 90–130%)`);},
+  fit(){requestAnimationFrame(()=>{const tb=document.querySelector('.topbar');if(tb)document.documentElement.style.setProperty('--topbar-h',tb.getBoundingClientRect().height+'px');
+    try{Timeline.minDate&&Timeline.renderVisible();}catch{}});}
+};
+{const init=App.init.bind(App);App.init=function(){init();try{UiScale.init();}catch(er){console.error('UiScale',er);}};}

@@ -9,6 +9,7 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 - Form note: ô **Số ngày** (tính cả ngày đầu và cuối) liên động với Ngày kết thúc.
 - Test `tests/duration_test.py` (12 ca).
 - Menu *Hiển thị* → **Trường trên thẻ**: bật/tắt riêng Ngày, Làn/Group, Trường thêm, Tags, Nội dung (+ nút *Chỉ tiêu đề* / *Đủ*); nhớ lựa chọn; không còn dấu phân cách thừa. Test `tests/cardfields_test.py` (11 ca).
+- **Cỡ giao diện riêng 90–130%**: Ctrl+cuộn / Ctrl +/- ngoài Timeline không còn phóng trang trình duyệt (làm chật Timeline, minimap); thay bằng cỡ giao diện chỉ áp cho thanh trên, panel soạn thảo, thanh công cụ (menu *Hiển thị → Cỡ giao diện*). Ctrl+0 về 100% (và đặt lại zoom trình duyệt nếu đã bị phóng). Ctrl+cuộn trên Timeline vẫn phóng thời gian. Test `tests/uizoom_test.py` (14 ca).
 
 ## v3.16.1 (chưa phát hành) — mật độ Timeline
 - Menu *Hiển thị*: nút **Biểu tượng thư mục** Hiện/Ẩn (độc lập Theme Studio, nhớ sau khi mở lại).
