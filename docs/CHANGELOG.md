@@ -3,6 +3,19 @@
 Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng v3.15 HTML được giữ (Timeline core, Rule Engine, Theme
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
+## Mô hình đối tượng – schema 10 và các góc nhìn (PR-03b)
+
+- Đối tượng thuộc một **Loại** có **thuộc tính tùy chỉnh** (chữ, số, ngày, danh sách chọn, tham chiếu đối tượng khác, có/không). Thuộc tính **theo thời gian** lưu nhiều giá trị kèm từ ngày – đến ngày (địa chỉ, người đứng đầu, chức vụ…); thêm giá trị mới tự đóng giá trị trước. Đối tượng không bắt buộc có ngày; có thể có khoảng tồn tại.
+- **Quan hệ giữa đối tượng** có kiểu (trực thuộc, là nhà thầu của, phối hợp với, hợp tác với, sáp nhập vào, đổi tên thành, thuộc dự án – thêm được) và có thể có từ ngày/đến ngày. Cấp trên đổi theo thời gian được (xem cây tại một ngày).
+- Một đối tượng gắn với nhiều sự kiện/văn bản (kèm vai trò) và nhiều khoảng thời gian.
+- **Góc nhìn** (một dữ liệu, không nhân bản): **Bảng** (mỗi loại một trang + trang Sự kiện; bấm đúp sửa tại chỗ; xem giá trị tại một ngày), **Quan hệ** (ma trận đối tượng × sự kiện theo thời gian; bấm ô để gắn/bỏ gắn), **Subway** (mỗi đối tượng một tuyến, sự kiện là ga), **Mindmap** (đối tượng gốc → cấp dưới, quan hệ, thuộc tính, sự kiện theo loại hồ sơ), **Tường thuật** (dòng thời gian của một đối tượng: sự kiện, đổi thuộc tính, bắt đầu/kết thúc quan hệ). Sửa ở đâu, Timeline và mọi view khác vẽ lại ngay.
+- Dữ liệu cũ (schema 8/9) mở ra không đổi; loại mặc định được gắn bộ thuộc tính mặc định; sao lưu `before_schema10_*.json` (bản EXE).
+
+## Màu hình thoi theo loại hồ sơ nhận diện bằng TAG (PR-02b)
+
+- Thay nhận diện bằng từ khóa tiêu đề: chỉ dùng tag. Tag nhánh (TV / XL) + tag loại hồ sơ (TTKHTh, BCKHTh, QĐKHTh, TM, BBĐP, BCCĐT, TTr CĐTRG, QĐCĐT, CVTBTT, Ký HĐ, PXK, BBNT, NTHT, ĐNTT…). So khớp nguyên tag, không phân biệt hoa/thường, dấu, khoảng trắng.
+- Danh mục loại hồ sơ sửa được: thứ tự trong chặng = độ đậm; màu riêng từng loại cho TV/XL; tag chưa ánh xạ liệt kê để gán một lần (thành nhánh, loại hồ sơ hoặc bỏ qua). Danh mục lưu cùng dữ liệu và đi theo JSON.
+
 ## Giai đoạn dự án, màu hình thoi, chế độ chỉ hình thoi (PR-02a)
 
 - **Mật độ** (thanh công cụ và hộp thoại *Giai đoạn*): Chuẩn / Tự động (thu nhỏ quá ngưỡng px/ngày thì chỉ còn hình thoi) / Luôn chỉ hình thoi. Kích thước hình thoi 6–20 px, khoảng cách 0–10 px. Hình thoi không chữ, trỏ chuột xem tiêu đề + giai đoạn, bấm để mở chi tiết; tâm hình thoi nằm đúng trục thời gian; xếp lấp đầy hàng thấp nhất trước nên co cụm cả chiều ngang lẫn dọc (240 note: 100 hàng → 15 hàng).

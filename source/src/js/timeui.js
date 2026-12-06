@@ -13,7 +13,7 @@ const TimeMigration={
     const r={from:ver,to:Data.schemaVersion,notes:Data.notes.length,unscheduled:0,placeholder:0,unparsed:0,month:0,year:0,at:new Date().toISOString()};
     for(const n of Data.notes){const t=n.time;if(!t)continue;if(t.kind==='UNSCHEDULED')r.unscheduled++;if(t.legacyPlaceholder)r.placeholder++;if(t.raw)r.unparsed++;if(t.precision==='month')r.month++;if(t.precision==='year')r.year++;}
     /* ≤7 → bản sao lưu "schema8" (đổi cách hiểu ngày); đúng 8 → "schema9" (chỉ thêm đối tượng, không đổi dữ liệu cũ) */
-    const tag=ver<8?8:Data.schemaVersion,flag=ver<8?this.FLAG:this.FLAG9;
+    const tag=ver<8?8:Data.schemaVersion,flag=ver<8?this.FLAG:(Data.schemaVersion===9?this.FLAG9:`t17_schema${Data.schemaVersion}_backup`);
     this.report=r;if(this.done(flag))return r;
     let where='';
     try{

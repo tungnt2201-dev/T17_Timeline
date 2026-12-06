@@ -49,7 +49,7 @@ with sync_playwright() as p:
 
     # ---- Migration 8 → 9: dữ liệu cũ không đổi
     st = pg.evaluate(f"()=>{{const D={T}.Data;return {{ver:D.schemaVersion,ids:D.notes.map(n=>n.id),dates:D.notes.map(n=>n.date_tag),kinds:D.notes.map(n=>n.time.kind),links:D.notes.some(n=>n.entityLinks),types:D.entityTypes.map(t=>t.name),ents:D.entities.length,roles:D.entityRoles.length,rels:D.relations.length}}}}")
-    chk("schema 9 sau khi nạp dữ liệu schema 8", st["ver"] == 9, st["ver"])
+    chk("schema 10 sau khi nạp dữ liệu schema 8", st["ver"] == 10, st["ver"])
     chk("note, ngày, quan hệ giữ nguyên", st["ids"] == ["e-001", "e-002", "e-003"] and st["dates"] == ["17/10/2026", "", ""] and st["rels"] == 1, st)
     chk("7 loại mặc định, 0 đối tượng, có vai trò", len(st["types"]) == 7 and st["ents"] == 0 and st["roles"] >= 5, st)
     chk("note không có entityLinks khi chưa gắn", st["links"] is False)
@@ -115,12 +115,16 @@ with sync_playwright() as p:
     snap = pg.evaluate(f"{T}.Data.serialize()")
     pg.reload(); wait_ready(pg); pg.wait_for_timeout(400)
     snap2 = pg.evaluate(f"{T}.Data.serialize()")
+    if snap != snap2:
+        a, b = json.loads(snap), json.loads(snap2)
+        print("DIFF keys", [k for k in set(a) | set(b) if a.get(k) != b.get(k)])
+        for k in [k for k in set(a) | set(b) if a.get(k) != b.get(k)]: print(k, json.dumps(a.get(k), ensure_ascii=False)[:600], "\n  ->", json.dumps(b.get(k), ensure_ascii=False)[:600])
     chk("tải lại: dữ liệu giống hệt (lũy đẳng)", snap == snap2, "khác sau reload")
     chk("tải lại: cây và liên kết còn", pg.evaluate(f"{T}.Entity.path('{tmid}')").count("›") == 3 and len(pg.evaluate(f"{T}.Data.notes[0].entityLinks")) == 2)
 
     # ---- JSON xuất/nhập
     exp = json.loads(snap2)
-    chk("JSON có đủ trường đối tượng", all(k in exp for k in ("entityTypes", "entities", "entityEdges", "entityRoles")) and exp["schemaVersion"] == 9)
+    chk("JSON có đủ trường đối tượng", all(k in exp for k in ("entityTypes", "entities", "entityEdges", "entityRoles")) and exp["schemaVersion"] == 10)
     pg.evaluate(f"{T}.Data.replace([],[])"); chk("sau thay thế bằng dữ liệu rỗng: đối tượng còn (chỉ note bị thay)", pg.evaluate(f"{T}.Data.entities.length") > 0)
     pack = pg.evaluate("o=>globalThis.__T17.Entity.unpack(o)", exp)
     chk("unpack tạo gói, không đổi dữ liệu hiện tại", pack and len(pack["entities"]) == len(exp["entities"]) and pg.evaluate(f"{T}.Data.entities.length") == len(exp["entities"]))

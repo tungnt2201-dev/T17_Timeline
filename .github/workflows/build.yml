@@ -51,10 +51,14 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: python -I tests/entity_test.py dist/T17_Timeline_v3_15.html
-      - name: Giai đoạn dự án – màu hình thoi, chỉ hình thoi, co cụm
+      - name: Loại hồ sơ theo tag – màu hình thoi, chỉ hình thoi, co cụm
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: python -I tests/stage_test.py dist/T17_Timeline_v3_15.html
+      - name: Mô hình đối tượng (schema 10) + góc nhìn Bảng/Quan hệ/Subway/Mindmap/Tường thuật
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/views_test.py dist/T17_Timeline_v3_15.html
       - name: TC01 baseline – lưu/tải không mất dữ liệu
         env:
           CHROME_PATH: /usr/bin/google-chrome

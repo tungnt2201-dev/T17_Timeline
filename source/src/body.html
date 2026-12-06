@@ -12,6 +12,7 @@
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.3"/></symbol>
 <symbol id="i-org" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v4M5 17v-3h14v3"/></symbol>
 <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l8 9-8 9-8-9z"/></symbol>
+<symbol id="i-views" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
@@ -59,6 +60,7 @@
   <span class="tb-sep"></span>
   <button class="btn ghost" id="btnTagManager" title="Quản lý tag"><svg class="ic"><use href="#i-tag"/></svg>Tags</button>
   <button class="btn ghost" id="btnStages" title="Loại hồ sơ theo tag: màu hình thoi, bộ màu, mật độ"><svg class="ic"><use href="#i-diamond"/></svg>Loại hồ sơ</button>
+  <button class="btn ghost" id="btnViews" title="Góc nhìn: Bảng, Quan hệ, Subway, Mindmap, Tường thuật – cùng một dữ liệu"><svg class="ic"><use href="#i-views"/></svg>Góc nhìn</button>
   <button class="btn ghost" id="btnEntities" title="Đối tượng: tổ chức, nhà thầu, đơn vị phối hợp"><svg class="ic"><use href="#i-org"/></svg>Đối tượng</button>
   <button class="btn ghost" id="btnRelations" title="Quan hệ giữa văn bản"><svg class="ic"><use href="#i-share"/></svg>Quan hệ</button>
   <button class="btn ghost" id="btnRules" title="Quy tắc ngày giữa các văn bản"><svg class="ic"><use href="#i-shield"/></svg>Quy tắc</button>
@@ -173,8 +175,10 @@
 <label>Tags<input type="text" id="enTags" placeholder="Cách nhau bởi dấu phẩy"></label>
 <label>Ghi chú<input type="text" id="enNote" maxlength="2000"></label>
 </div>
+<div class="en-props" id="enProps"></div>
 <div class="en-actions"><button class="btn primary" id="enSave">＋ Thêm đối tượng</button><button class="btn" id="enCancel" style="display:none">Hủy sửa</button><span class="spacer"></span><select id="enFilterType" title="Lọc theo loại"></select><input type="search" id="enSearch" placeholder="Tìm đối tượng…"></div>
 <div class="en-linked" id="enLinked"></div>
+<div class="en-rels" id="enRels"></div>
 </div>
 <div class="manager-list"><table><thead><tr><th>Tên</th><th>Loại</th><th>Trực thuộc</th><th>Mã</th><th>Văn bản</th><th>Action</th></tr></thead><tbody id="entityListBody"></tbody></table></div>
 </div>
@@ -183,6 +187,7 @@
 <div class="rule-form">
 <div class="en-grid en-grid3"><label>Tên loại<input type="text" id="etName" maxlength="60" placeholder="Ví dụ: Chi nhánh"></label><label>Cấp (0 = không phân cấp)<input type="number" id="etLevel" min="0" max="9" value="0"></label><label>Màu<input type="color" id="etColor" value="#6489a7"></label></div>
 <div class="en-parents"><span class="muted">Loại cấp trên được phép:</span> <span id="etParents"></span></div>
+<div class="en-props" id="etProps"></div>
 <div class="en-actions"><button class="btn primary" id="etSave">＋ Thêm loại</button><button class="btn" id="etCancel" style="display:none">Hủy sửa</button></div>
 </div>
 <div class="manager-list"><table><thead><tr><th>Cấp</th><th>Loại</th><th>Cấp trên được phép</th><th>Đang dùng</th><th>Action</th></tr></thead><tbody id="entityTypeBody"></tbody></table></div>
@@ -190,6 +195,12 @@
 </div>
 <div class="modal-foot"><span class="muted">Tên đơn vị do anh nhập. Loại/cấp mặc định: Tập đoàn/Tổng công ty → Chi nhánh → Phòng/Ban → Team, cùng Nhà thầu, Đơn vị phối hợp, Cá nhân; sửa được ở tab Loại &amp; cấp. Dữ liệu đối tượng lưu trong JSON; Excel chưa mang theo đối tượng.</span></div>
 </div></div>
+
+<div class="modal-overlay" id="viewsOverlay"><div class="modal views-modal">
+<div class="modal-head"><strong>Góc nhìn</strong><div class="vw-tabs" id="vwTabs"></div><span class="spacer"></span>
+<select id="vwType" title="Lọc loại đối tượng"></select><input id="vwSearch" placeholder="Tìm đối tượng / sự kiện…"><label id="vwAsOfWrap" class="vw-asof" title="Giá trị thuộc tính theo thời gian và cấp trên tại ngày này (trống = hôm nay)">Tại ngày <input type="date" id="vwAsOf"></label>
+<button class="btn" id="viewsClose">Đóng</button></div>
+<div class="vw-body" id="vwBody"></div></div></div>
 
 <div class="modal-overlay" id="stageOverlay"><div class="modal manager-modal stage-modal">
 <div class="modal-head"><strong>Loại hồ sơ · màu hình thoi · mật độ</strong><span class="spacer"></span><button class="btn small" id="stCatReset" title="Đặt lại danh mục loại hồ sơ và ánh xạ tag">Đặt lại danh mục</button><button class="btn small" id="stReset" title="Đặt lại bộ màu, độ nhạt, mật độ">Đặt lại hiển thị</button><button class="btn" id="stageClose">Đóng</button></div>
