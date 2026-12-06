@@ -6,6 +6,7 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 
 ## v3.16.4 (chưa phát hành) — hiệu năng zoom kiểu hình thoi (mốc M1, 5.000 event)
 
+- **Sửa lỗi khoảng thời gian dài bị cắt**: trục thời gian, chiều rộng vùng vẽ và nút *Fit all* trước đây chỉ tính theo ngày **bắt đầu** của note nên thanh có ngày kết thúc xa (ví dụ 01/01/2000 → 20/01/2010) tràn ra ngoài khung nhìn và không thấy ngày cuối. Nay tính cả ngày kết thúc. Test `tests/spanrange_test.py` (12 ca, 3 múi giờ).
 - Kiểu **hình thoi**: dàn trang chỉ còn một lần mỗi khung hình khi zoom (trước đó buộc dàn trang lặp lại theo từng thẻ có tag, và thêm một lần do minimap). Minimap được vẽ sau khi vẽ xong, gộp một lần mỗi khung hình.
 - Đo trên máy ảo 2 nhân, dữ liệu tổng hợp, zoom p95: **5.000 note 196 → 61 ms; 10.000 note 155 → 100 ms** (kiểu hình thoi); kiểu thẻ 64 → 76 ms (nhiễu đo, vẫn ≤ 100). Chi tiết: `docs/architecture/bench_2026-12-06_*.json`. Các mốc M1 khác (tải, pan, tìm kiếm, bộ nhớ, DOM) đều đạt.
 - Số đo chỉ là tương đối trên máy ảo; cần chạy lại `tests/bench.py` trên máy Windows tham chiếu.
