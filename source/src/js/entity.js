@@ -317,7 +317,9 @@ const Entity={
     const parentTypes=[...U.$('#etParents').querySelectorAll('input:checked')].map(i=>i.value);
     const was=this.editingType,r=this.saveType({name:U.$('#etName').value,level:U.$('#etLevel').value,color:U.$('#etColor').value,parentTypes},was);
     if(r.error){alert(r.error);return;}
-    U.toast(was?'Đã cập nhật loại':'Đã thêm loại');this.resetTypeForm();this.afterChange();
+    this.afterChange();
+    if(was){U.toast('Đã cập nhật loại');this.resetTypeForm();}
+    else{U.toast('Đã thêm loại – tiếp tục thêm thuộc tính, xong bấm “Lưu thay đổi”');this.fillTypeForm(r.type);const b=U.$('#etPropAdd');if(b)b.focus();}
   },
   /* ---------- giao diện: gắn đối tượng vào note (khung soạn thảo + chi tiết) ---------- */
   initEditor(){
