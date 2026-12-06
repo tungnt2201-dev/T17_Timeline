@@ -2,7 +2,7 @@ Attribute VB_Name = "PLHD_Cfg"
 Option Explicit
 '==============================================================================
 ' MODULE  : PLHD_Cfg             (bang cau hinh cot - THAY cho vung cot gan cung)
-' PHIEN BAN: 1.1.0
+' PHIEN BAN: 1.2.0
 '------------------------------------------------------------------------------
 ' Y TUONG
 '   Moi COT cua sheet PLHD co 1 dong trong sheet "PLHD_CFG" (nam ngay trong workbook,
@@ -201,6 +201,7 @@ Public Function PLHD_Cfg_Build(ByVal ws As Worksheet, Optional ByVal overwrite A
     FormatCfg cfg, nC, nM, modes
     cfg.Parent.Activate
     ws.Activate
+    cfg.Visible = xlSheetVeryHidden          ' v1.2: bang cau hinh an han, nguoi dung chi dung form
     Application.ScreenUpdating = oldScreen
     PLHD_Log "INF", "Build PLHD_CFG: " & nC & " cot, " & nM & " che do"
     Set PLHD_Cfg_Build = cfg
@@ -427,7 +428,12 @@ Public Sub PLHD_OpenColumnConfig()
     If cfg Is Nothing Then
         Set cfg = PLHD_Cfg_Build(ws)
         If cfg Is Nothing Then MsgBox PLHD_T("CFG_FAIL"), vbExclamation, "T17 PLHD View": Exit Sub
-        MsgBox PLHD_T("CFG_BUILT"), vbInformation, "T17 PLHD View"
+    Else
+        ' v1.2: tu dong khop lai cot (cot moi chen, cot bi xoa) truoc khi mo form; an bang neu dang hien
+        On Error Resume Next
+        If PLHD_Cfg_Sync(ws) Then PLHD_ApplyViewFor ws
+        If cfg.Visible = xlSheetVisible Then cfg.Visible = xlSheetVeryHidden
+        On Error GoTo 0
     End If
     Set gTarget = ws
     On Error Resume Next

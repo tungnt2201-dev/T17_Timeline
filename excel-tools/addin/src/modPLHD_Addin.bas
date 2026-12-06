@@ -113,15 +113,9 @@ Public Sub PLHD_BuildBar()
     PLHD_RemoveBar
     Set cb = Application.CommandBars.Add(Name:=BAR_NAME, Position:=BAR_TOP, Temporary:=True)
     cb.Visible = True
-    AddButton cb, "BAR_APPLY", "TIP_APPLY", "PLHD_ApplyView", 1087, ""
-    AddButton cb, "BAR_ALL", "TIP_ALL", "PLHD_ShowAll", 1016, ""
+    ' v1.2: chi 1 nut. Doi B2 tu dong an/hien cot; dong bo cot tu dong khi mo form.
+    ' Cac Sub khac (PLHD_ShowAll, PLHD_Diagnose, PLHD_Uninstall...) van chay duoc qua Alt+F8.
     AddButton cb, "BAR_COLS", "TIP_COLS", "PLHD_OpenColumnConfig", 1984, ""
-    AddButton cb, "BAR_CFGSYNC", "TIP_CFGSYNC", "PLHD_SyncConfig", 459, ""
-    AddButton cb, "BAR_CTX", "TIP_CTX", "PLHD_ToggleContext", 487, ""
-    AddButton cb, IIf(PLHD_IsAutoViewOn(), "BAR_AUTO_ON", "BAR_AUTO_OFF"), "TIP_AUTO", "PLHD_ToggleAutoView", 37, TAG_AUTO
-    AddButton cb, "BAR_DIAG", "TIP_DIAG", "PLHD_Diagnose", 984, ""
-    AddButton cb, "BAR_ABOUT", "TIP_ABOUT", "PLHD_About", 984, ""
-    AddButton cb, "BAR_UNINST", "TIP_UNINST", "PLHD_Uninstall", 67, ""
     Exit Sub
 EH:
     PLHD_LogErr "PLHD_BuildBar"

@@ -2,7 +2,7 @@
 
 Hình mô tả form: `HINH_UserForm_frmPLHD_Cot.png` (số trong hình = số thứ tự ở bảng điều khiển bên dưới).
 
-## 1. Cách hoạt động (đã làm sẵn trong add-in v1.1)
+## 1. Cách hoạt động (đã làm sẵn trong add-in v1.1; v1.2 rút gọn chỉ còn 1 nút trên thanh, bảng PLHD_CFG ẩn hẳn)
 
 1. Workbook có thêm một sheet **`PLHD_CFG`**. Mỗi **dòng = một cột** của sheet PLHĐ (A đến BL).
 2. Cột **PERMANENT**: đánh `x` = cột luôn hiện ở mọi chế độ.
@@ -87,6 +87,8 @@ Các dòng đánh dấu **mới** là gợi ý của mình (nghiệp vụ gia h�
    Nếu quên bước này, chạy lại trình cài sẽ dựng add-in mới từ `src\` và form bị mất.
 
 ## 4. Cách dùng form
+
+0. (v1.2) Nút **Mở bảng PLHD_CFG** trong form chỉ để sửa tay; bảng tự ẩn lại ở lần mở form kế tiếp. Dòng `btnOpenSheet_Click` trong code form đã được cập nhật: nếu bạn đã dán code cũ, dán lại file `src\frmPLHD_Cot.code.txt` (phần giữ nguyên tên điều khiển).
 
 1. Ở sheet PLHĐ, bấm **Cấu hình cột**.
 2. Ô **Chế độ đang chỉnh**: mục đầu **PERMANENT** = định nghĩa cột luôn hiện. Các mục còn lại = cột hiện thêm khi B2 = chế độ đó.
