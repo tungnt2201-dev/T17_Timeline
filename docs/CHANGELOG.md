@@ -3,6 +3,15 @@
 Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng v3.15 HTML được giữ (Timeline core, Rule Engine, Theme
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
+## Giai đoạn dự án, màu hình thoi, chế độ chỉ hình thoi (PR-02a)
+
+- **Mật độ** (thanh công cụ và hộp thoại *Giai đoạn*): Chuẩn / Tự động (thu nhỏ quá ngưỡng px/ngày thì chỉ còn hình thoi) / Luôn chỉ hình thoi. Kích thước hình thoi 6–20 px, khoảng cách 0–10 px. Hình thoi không chữ, trỏ chuột xem tiêu đề + giai đoạn, bấm để mở chi tiết; tâm hình thoi nằm đúng trục thời gian; xếp lấp đầy hàng thấp nhất trước nên co cụm cả chiều ngang lẫn dọc (240 note: 100 hàng → 15 hàng).
+- **Màu theo giai đoạn**: nhánh Tư vấn / Xây lắp / Chung, mỗi nhánh hai chặng. Chọn thầu → Hợp đồng: QĐ duyệt nhiệm vụ KS-TK (Tư vấn) hoặc QĐ duyệt TKDT (Xây lắp) → KHT → TBMT/HSMT → Mở thầu → Đánh giá HSDT → KQ lựa chọn nhà thầu → Hợp đồng (đậm nhất). Thực hiện hợp đồng: Phụ lục → Xuất/nhập kho → Nghiệm thu → Nghiệm thu hoàn thành → Thanh toán → Quyết toán/thanh lý → Bảo hành. Nhạt → đậm = nông → sâu.
+- 5 bộ màu (Xanh dương–Cam, Tím–Xanh lá, Okabe–Ito thân thiện mù màu, Navy–Đỏ gạch, Tối giản), sửa từng màu (thành bộ Tùy chỉnh), chỉnh độ nhạt nhất, chú giải nổi trên timeline.
+- Nhận diện bằng từ khóa không phân biệt hoa/thường và dấu (sửa được, có nút Mặc định); nhánh lấy theo tiêu đề rồi theo đa số trong cùng Group; gán tay trong khung soạn thảo (`note.stage`).
+- Cài đặt lưu riêng, không đổi schema dữ liệu (vẫn schema 9). Mặc định tắt: giữ nguyên giao diện hiện có cho đến khi bật.
+- Sửa trình cài add-in Excel (lỗi "Không thể lấy thuộc tính Add của lớp AddIns"): thử lại nhiều lần, ghi registry dự phòng, hướng dẫn double-click file Setup.
+
 ## Đối tượng – schema 9 (PR-03a, nhánh pr-03a-entity-core)
 
 - Quản lý đối tượng kiểu Aeon Timeline: nút **Đối tượng** trên thanh công cụ, 3 tab Danh sách / Sơ đồ cây / Loại & cấp.

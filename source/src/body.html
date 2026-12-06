@@ -11,6 +11,7 @@
 <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M12 11v8"/></symbol>
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.3"/></symbol>
 <symbol id="i-org" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v4M5 17v-3h14v3"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l8 9-8 9-8-9z"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
@@ -57,6 +58,7 @@
   </div>
   <span class="tb-sep"></span>
   <button class="btn ghost" id="btnTagManager" title="Quản lý tag"><svg class="ic"><use href="#i-tag"/></svg>Tags</button>
+  <button class="btn ghost" id="btnStages" title="Giai đoạn dự án: màu hình thoi, mật độ, bộ màu"><svg class="ic"><use href="#i-diamond"/></svg>Giai đoạn</button>
   <button class="btn ghost" id="btnEntities" title="Đối tượng: tổ chức, nhà thầu, đơn vị phối hợp"><svg class="ic"><use href="#i-org"/></svg>Đối tượng</button>
   <button class="btn ghost" id="btnRelations" title="Quan hệ giữa văn bản"><svg class="ic"><use href="#i-share"/></svg>Quan hệ</button>
   <button class="btn ghost" id="btnRules" title="Quy tắc ngày giữa các văn bản"><svg class="ic"><use href="#i-shield"/></svg>Quy tắc</button>
@@ -87,6 +89,7 @@
     <div class="field" id="entityField"><label>Đối tượng <a href="#" id="enkManage" class="field-link">Quản lý</a></label><div class="tags-editor"><div class="en-chips" id="enkChips"></div>
       <div class="en-add"><select class="input" id="enkEntity"></select><input class="input" id="enkRole" list="enkRoles" placeholder="Vai trò (tùy chọn)"><datalist id="enkRoles"></datalist><button class="btn small" id="enkAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>Gắn</button></div>
       <div class="field-note" id="enkEmpty">Chưa có đối tượng nào. Bấm “Quản lý” để thêm nhà thầu, đơn vị, phòng ban…</div></div></div>
+    <div class="field" id="stageField"><label>Giai đoạn dự án</label><select class="input" id="fStage"></select><div class="field-note" id="fStageAuto"></div></div>
   </section>
   <section class="ed-sec"><div class="sec-head"><span>Thông tin bổ sung</span><button class="link-btn" id="btnManageFields">Quản lý trường</button></div><div id="customFields"></div></section>
   <section class="ed-sec"><div class="sec-head"><span>Hyperlink</span></div>
@@ -117,6 +120,7 @@
     <div class="filter-pop hidden" id="tagFilterPop"></div>
     <span class="tb-sep"></span>
     <label class="tb-select" title="Cách bố trí node"><svg class="ic"><use href="#i-layers"/></svg><select id="viewMode"></select></label>
+    <label class="tb-select" title="Mật độ node: Chuẩn / Tự động (thu nhỏ quá ngưỡng thì chỉ còn hình thoi) / Luôn chỉ hình thoi"><svg class="ic"><use href="#i-diamond"/></svg><select id="densitySel"><option value="normal">Mật độ: Chuẩn</option><option value="auto">Mật độ: Tự động ◆</option><option value="micro">Mật độ: Chỉ hình thoi</option></select></label>
     <label class="tb-select" title="Hiển thị đường quan hệ"><svg class="ic"><use href="#i-share"/></svg><select id="relationModeSel"><option value="selected">Quan hệ: node chọn</option><option value="all">Quan hệ: tất cả</option><option value="hide">Quan hệ: ẩn</option></select></label>
     <label class="tb-select" title="Hiển thị lớp quy tắc"><svg class="ic"><use href="#i-shield"/></svg><select id="ruleModeSel"><option value="selected">Quy tắc: node chọn</option><option value="all">Quy tắc: tất cả</option><option value="hide">Quy tắc: ẩn</option></select></label>
     <div class="menu-wrap"><button class="btn" id="btnDisplayMenu" title="Tùy chọn hiển thị"><svg class="ic"><use href="#i-sliders"/></svg>Hiển thị<svg class="ic"><use href="#i-chevron"/></svg></button>
@@ -135,6 +139,7 @@
   <div class="viewport-wrap">
     <div class="timeline-ruler top" id="axisTop"></div>
     <div class="viewport" id="viewport"><div class="world" id="world"></div></div>
+    <div class="stage-legend" id="stageLegend" hidden></div>
     <div class="timeline-ruler bottom" id="axisBottom"></div>
     <section class="drawer" id="detailDrawer">
       <div class="drawer-head" id="drawerDragHandle" title="Kéo để di chuyển khung"><strong id="drawerTitle"></strong><span class="spacer"></span><button class="btn small icon-btn drawer-pin" id="drawerPin" title="Ghim vị trí"><svg class="ic"><use href="#i-pin"/></svg></button><button class="btn small" id="drawerEdit"><svg class="ic"><use href="#i-edit"/></svg>Sửa</button><button class="btn small icon-btn" id="drawerClose" title="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
@@ -185,6 +190,29 @@
 </div>
 <div class="modal-foot"><span class="muted">Tên đơn vị do anh nhập. Loại/cấp mặc định: Tập đoàn/Tổng công ty → Chi nhánh → Phòng/Ban → Team, cùng Nhà thầu, Đơn vị phối hợp, Cá nhân; sửa được ở tab Loại &amp; cấp. Dữ liệu đối tượng lưu trong JSON; Excel chưa mang theo đối tượng.</span></div>
 </div></div>
+
+<div class="modal-overlay" id="stageOverlay"><div class="modal manager-modal stage-modal">
+<div class="modal-head"><strong>Giai đoạn dự án · màu hình thoi · mật độ</strong><span class="spacer"></span><button class="btn small" id="stReset">Đặt lại mặc định</button><button class="btn" id="stageClose">Close</button></div>
+<div class="stage-body">
+<div class="st-sec"><div class="st-grid">
+<label class="st-check"><input type="checkbox" id="stColor"> Tô màu hình thoi theo giai đoạn (nông → sâu = nhạt → đậm)</label>
+<label class="st-check"><input type="checkbox" id="stLegend"> Hiện chú giải trên timeline</label>
+<label>Bộ màu<select id="stPalette"></select></label>
+<label>Độ nhạt nhất <b id="stDepthV"></b><input type="range" id="stDepth" min="5" max="70" step="1"></label>
+</div>
+<div class="st-ramps" id="stageRamps"></div>
+<div class="muted st-hint">Ô chọn màu ở đầu mỗi hàng là màu ĐẬM NHẤT của hàng đó (Hợp đồng ở chặng chọn thầu); các ô trước nhạt dần theo độ nông. Sửa một màu sẽ chuyển sang bộ “Tùy chỉnh”. Màu hình thoi chỉ áp dụng cho kiểu node Hình thoi.</div>
+<div class="st-stats" id="stageStats"></div><div class="muted st-hint" id="stageUnk"></div></div>
+<div class="st-sec"><b>Mật độ và co cụm</b><div class="st-grid">
+<label>Mật độ<select id="stDensity"><option value="normal">Chuẩn (thẻ có chữ)</option><option value="auto">Tự động: thu nhỏ quá ngưỡng thì chỉ còn hình thoi</option><option value="micro">Luôn chỉ hình thoi</option></select></label>
+<label id="stAutoRow">Ngưỡng tự động (px/ngày) <input type="text" id="stAuto" inputmode="decimal"></label>
+<label>Kích thước hình thoi <b id="stSizeV"></b><input type="range" id="stSize" min="6" max="20" step="1"></label>
+<label>Khoảng cách ngang/dọc <b id="stGapV"></b><input type="range" id="stGap" min="0" max="10" step="1"></label>
+</div><div class="muted st-hint">Chế độ chỉ hình thoi bỏ toàn bộ chữ: trỏ chuột để xem tiêu đề, bấm để mở chi tiết. Nhỏ và sát hơn = nhiều node hơn trong một màn hình.</div></div>
+<details class="st-sec"><summary><b>Từ khóa nhận diện giai đoạn</b> <span class="muted">(không phân biệt hoa/thường và dấu; ngăn cách bằng dấu phẩy)</span></summary>
+<div class="manager-list"><table><thead><tr><th>Giai đoạn</th><th>Từ khóa trong tiêu đề / tag / nhóm</th><th></th></tr></thead><tbody id="stageKwBody"></tbody></table></div>
+<div class="st-actions"><button class="btn small" id="stKwReset">Đặt lại mọi từ khóa</button></div></details>
+</div></div></div>
 
 <div class="modal-overlay" id="relationOverlay"><div class="modal manager-modal">
 <div class="modal-head"><strong>Quan hệ giữa văn bản</strong><span class="spacer"></span><span class="muted" id="relationSummary"></span><button class="btn" id="relTypeSetup">⚙ Kiểu quan hệ</button><button class="btn" id="relationClose">Close</button></div>
