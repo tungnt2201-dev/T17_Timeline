@@ -50,7 +50,7 @@ with sync_playwright() as p:
 
     # ---- TC01: migration schema 7 → 8
     st = pg.evaluate(f"()=>{{const D={T}.Data;return {{ids:D.notes.map(n=>n.id),ver:D.schemaVersion,t:Object.fromEntries(D.notes.map(n=>[n.id,{{...n.time,dt:n.date_tag}}])),rels:D.relations.map(r=>r.id)}}}}")
-    chk("schema 9 sau khi nạp dữ liệu schema 7 (nâng qua 8)", st["ver"] == 9, st["ver"])
+    chk("schema 10 sau khi nạp dữ liệu schema 7 (nâng qua 8)", st["ver"] == 10, st["ver"])
     chk("giữ nguyên ID và thứ tự", st["ids"] == [f"m-{i:03d}" for i in range(1, 7)], st["ids"])
     chk("giữ nguyên quan hệ", st["rels"] == ["r1", "r2"], st["rels"])
     t = st["t"]

@@ -35,6 +35,10 @@ if (!app.includes('/*@include:entity*/')) throw new Error('Thiếu điểm chèn
 app = app.replace('/*@include:entity*/', () => rd('src/js/entity.js'));
 if (!app.includes('/*@include:stage*/')) throw new Error('Thiếu điểm chèn /*@include:stage*/ trong app.js');
 app = app.replace('/*@include:stage*/', () => rd('src/js/stage.js'));
+for (const m of ['model', 'views']) {
+  if (!app.includes(`/*@include:${m}*/`)) throw new Error(`Thiếu điểm chèn /*@include:${m}*/ trong app.js`);
+  app = app.replace(`/*@include:${m}*/`, () => rd(`src/js/${m}.js`));
+}
 const blocks = [...app.matchAll(/\/\*@worker:begin\*\/\n([\s\S]*?)\n\/\*@worker:end\*\//g)].map(m => m[1]);
 if (blocks.length !== 3) throw new Error('Cần đúng 3 khối @worker trong app.js, thấy ' + blocks.length);
 const workerCore = blocks.join('\n\n') + '\n\n' + rd('src/js/worker-tail.js');

@@ -84,13 +84,24 @@ Theme chỉ đổi cách hiển thị, **không ghi đè** màu/font riêng củ
 3. Trong khung soạn thảo note có mục **Đối tượng**: chọn đối tượng, nhập/chọn vai trò rồi **Gắn**, sau đó **Lưu**. Khung chi tiết note hiện các đối tượng đã gắn và đơn vị cấp trên.
 4. Sao lưu đối tượng bằng **Export JSON** (Excel chưa mang theo đối tượng).
 
-## 3c. Giai đoạn dự án, màu hình thoi, chế độ chỉ hình thoi
+## 3c. Loại hồ sơ và màu hình thoi (theo tag)
 
-1. Bấm **Giai đoạn** để bật *Tô màu hình thoi theo giai đoạn*, chọn bộ màu, đổi từng màu đậm nhất của mỗi hàng (Tư vấn / Xây lắp, chặng Chọn thầu và Thực hiện hợp đồng), chỉnh độ nhạt nhất.
-2. **Mật độ** (cũng có trên thanh công cụ): *Chuẩn*, *Tự động* (thu nhỏ dưới ngưỡng thì chỉ còn hình thoi) hoặc *Luôn chỉ hình thoi*. Chỉnh kích thước và khoảng cách để co cụm thêm.
-3. Giai đoạn được nhận từ tiêu đề (rồi tag/nhóm). Sai hoặc chưa nhận được: chọn tay ở ô **Giai đoạn dự án** trong khung soạn thảo, hoặc sửa từ khóa trong hộp thoại.
-4. Trỏ chuột vào hình thoi để xem tiêu đề và giai đoạn; bấm để mở chi tiết. Màu chỉ áp dụng cho kiểu node Hình thoi (bật tự động khi chọn mật độ khác Chuẩn).
-5. Theme tối: màu giai đoạn đậm dần được hiểu là sáng/rực dần so với nền.
+1. Bấm **Loại hồ sơ**, bật *Tô màu hình thoi theo loại hồ sơ*.
+2. Tab **1 · Ánh xạ tag**: kiểm tra tag nhánh (mặc định TV, XL). Bảng *Tag chưa ánh xạ* liệt kê mọi tag trong dữ liệu chưa được hiểu: chọn “Nhánh”, một loại hồ sơ, hoặc “Bỏ qua” (tên đơn vị, tháng…). Chỉ cần làm một lần.
+3. Tab **2 · Loại hồ sơ & màu**: sửa tên, tag nhận diện, thứ tự (▲▼: trên nhạt, dưới đậm), đặt màu riêng cho từng loại ở cột TV/XL (⟲ để bỏ).
+4. Tab **3 · Bộ màu & mật độ**: bộ màu, độ nhạt nhất, mật độ chỉ hình thoi.
+5. Một note có tag `TV` + `TTKHTh` = Tờ trình KH lựa chọn nhà thầu của Tư vấn. Note có nhiều tag loại hồ sơ lấy loại sâu nhất. Gán tay ở ô **Loại hồ sơ** trong khung soạn thảo khi cần.
+
+## 3d. Góc nhìn (Bảng, Quan hệ, Subway, Mindmap, Tường thuật)
+
+Nút **Góc nhìn**. Mọi góc nhìn đọc cùng một dữ liệu; sửa ở đâu cũng thấy ngay ở Timeline và các góc nhìn khác.
+- **Bảng**: mỗi loại đối tượng một trang và trang *Sự kiện / văn bản*. Bấm đúp vào ô để sửa (Enter lưu, Esc hủy). Cột ⏱ là thuộc tính theo thời gian: ô **Tại ngày** cho xem giá trị ở một ngày bất kỳ; sửa ô ⏱ = thêm giá trị mới từ ngày đang xem (giá trị cũ được giữ trong lịch sử).
+- **Quan hệ**: hàng = đối tượng, cột = sự kiện theo thời gian. Bấm ô để gắn/bỏ gắn (chọn *Vai trò khi gắn* trước nếu cần).
+- **Subway**: mỗi đối tượng một tuyến, mỗi sự kiện một ga nối các đối tượng cùng tham gia; bấm ga để mở trên Timeline.
+- **Mindmap**: chọn đối tượng gốc; thấy đơn vị trực thuộc, quan hệ, thuộc tính hiện tại, sự kiện nhóm theo loại hồ sơ.
+- **Tường thuật**: câu chuyện theo thời gian của một đối tượng (sự kiện, đổi địa chỉ/người đứng đầu, bắt đầu/kết thúc quan hệ), có tùy chọn gồm cả đơn vị trực thuộc.
+
+Thuộc tính của từng loại sửa ở **Đối tượng → Loại & cấp** (thêm/bớt thuộc tính, kiểu, “theo thời gian”). Giá trị theo thời gian và quan hệ của một đối tượng sửa trong form đối tượng (tab Danh sách → Sửa).
 
 ## 4. Excel Live
 

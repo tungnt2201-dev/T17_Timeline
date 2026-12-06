@@ -54,3 +54,8 @@
   kiểm thử thủ công vì workbook nghiệp vụ không được đưa lên repo/CI.
 
 - Giai đoạn dự án (PR-02a): nhận diện bằng từ khóa tiêu đề nên có thể sai với tiêu đề lạ; chặng "Thực hiện hợp đồng" dùng dải màu riêng (giả định, chưa được người dùng xác nhận). Cài đặt giai đoạn/mật độ không đi theo file JSON hay Excel (lưu theo máy). Chưa thử trên Windows/WebView2 thật.
+
+- Schema 10 (PR-03b): sự kiện (note) và đối tượng vẫn là hai bảng riêng trong cùng một file dữ liệu; các góc nhìn đọc chung. Excel Live và nhập/xuất Excel chưa mang đối tượng, thuộc tính, quan hệ.
+- Góc nhìn Subway vẽ toàn bộ ga một lần (5.000 sự kiện ≈ 0,3 s); Quan hệ hiện tối đa 400 sự kiện gần nhất; Bảng sự kiện hiện tối đa 500 dòng (thu hẹp bằng ô tìm). Tường thuật/Mindmap chưa sắp xếp lại được bằng kéo thả.
+- Ô chọn ngày (input date) hiển thị theo định dạng ngày của Windows/trình duyệt; dữ liệu lưu yyyy-mm-dd, giao diện khác hiển thị dd/mm/yyyy.
+- Loại hồ sơ theo tag: danh mục mặc định dựa trên các tag viết tắt quan sát được (TTKHTh, QĐKHTh, TM, BBĐP, BCCĐT, QĐCĐT, CVTBTT…); cần người dùng kiểm tra lại thứ tự nghiệp vụ.

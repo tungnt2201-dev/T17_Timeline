@@ -215,7 +215,7 @@ with sync_playwright() as p:
     ctx, pg, errs, msgs = boot(b, snap); pg.wait_for_timeout(400)
     check("Schema 8 (file): mở lại không tạo thêm bản sao lưu", len([k for k in dump(pg)["files"] if k.startswith(D + "/backups/before_schema8_")]) == 1)
     pg.evaluate(f"()=>{{const {{Data}}={T};Data.upsert(Data.sanitize({{id:'s3',title:'Mới',date_tag:'18/10/2026'}}));}}"); pg.evaluate(f"{T}.Store.flushAll()")
-    check("Schema 9 (file): lần lưu sau ghi schemaVersion 9", json.loads(dump(pg)["files"][D + "/t17_data.json"])["schemaVersion"] == 9)
+    check("Schema 10 (file): lần lưu sau ghi schemaVersion 10", json.loads(dump(pg)["files"][D + "/t17_data.json"])["schemaVersion"] == 10)
     ctx.close()
     b.close()
 srv.shutdown()
