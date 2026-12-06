@@ -54,6 +54,8 @@ with sync_playwright() as p:
     chk("khoảng cách ngang lưu",pg.evaluate(f"{T}.Timeline.colGap")==2)
     if shots: pg.keyboard.press("Escape"); pg.click("#timelineStatus") if False else None; pg.screenshot(path=os.path.join(shots,"spacing_compact.png"))
     # pan 2 chiều
+    pg.mouse.click(700,300) if False else None
+    pg.evaluate("document.querySelectorAll('.menu.open,.menu.show').forEach(m=>m.classList.remove('open','show'))"); pg.keyboard.press("Escape"); pg.click("#btnDisplayMenu") if pg.evaluate("!!document.querySelector('#spRow')&&document.querySelector('#spRow').offsetParent!==null") else None
     pg.mouse.click(5,5) if False else None
     s0=pg.evaluate(f"[{T}.Timeline.panX,{T}.Timeline.vp.scrollTop]")
     box=pg.locator("#viewport").bounding_box(); x0=box["x"]+box["width"]-30; y0=box["y"]+box["height"]-40

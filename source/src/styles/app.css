@@ -381,3 +381,4 @@ body[data-density=micro] .time-bar{height:6px;opacity:.7}
 .time-bar .tb-h{position:absolute;top:-4px;bottom:-4px;width:8px;cursor:ew-resize}.time-bar .tb-l{left:-3px}.time-bar .tb-r{right:-3px}
 .time-bar:hover .tb-h{background:rgba(47,79,111,.28)}
 .time-drag-tip{position:fixed;z-index:60;pointer-events:none;background:#24313d;color:#fff;font-size:12px;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.cf-row{align-items:flex-start}.cf-ctl{display:flex;flex-wrap:wrap;gap:4px 10px;max-width:260px}.cf-ctl label{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;white-space:nowrap}

@@ -147,3 +147,18 @@ TimelineX.initDays=function(){
   d.readOnly=false;
 };
 {const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initDays();}catch(er){console.error('initDays',er);}};}
+
+/* v3.17 — bật/tắt từng trường trên thẻ */
+Timeline.cardFields={date:true,group:true,extra:true,tags:true,content:true};
+Timeline.cf=function(k){return this.cardFields[k]!==false;};
+TimelineX.initCardFields=function(){
+  const T=Timeline,box=U.$('#cardFieldsCtl');if(!box)return;
+  try{const r=JSON.parse(localStorage.getItem('t17timeline_card_fields')||'null');if(r&&typeof r==='object')for(const k of Object.keys(T.cardFields))if(typeof r[k]==='boolean')T.cardFields[k]=r[k];}catch{}
+  const inputs=[...box.querySelectorAll('input[data-cf]')],draw=()=>inputs.forEach(i=>i.checked=T.cf(i.dataset.cf));
+  const save=()=>{try{localStorage.setItem('t17timeline_card_fields',JSON.stringify(T.cardFields));}catch{}draw();T.renderVisible();};
+  inputs.forEach(i=>i.onchange=()=>{T.cardFields[i.dataset.cf]=i.checked;save();});
+  U.$('#cfTitleOnly').onclick=()=>{for(const k of Object.keys(T.cardFields))T.cardFields[k]=false;save();};
+  U.$('#cfAll').onclick=()=>{for(const k of Object.keys(T.cardFields))T.cardFields[k]=true;save();};
+  draw();
+};
+{const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initCardFields();Timeline.renderVisible();}catch(er){console.error('initCardFields',er);}};}
