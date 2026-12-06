@@ -4,6 +4,11 @@ Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng 
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
 
+## v3.16.2 (chưa phát hành) — chỉnh thời lượng trực tiếp
+- Thanh thời lượng trên Timeline kéo được: **kéo thân** dịch cả khoảng, **kéo hai đầu** đổi ngày bắt đầu/kết thúc (làm tròn theo ngày, có chú thích ngày + số ngày khi kéo). Note từ Excel và ngày chỉ có tháng/năm được chặn kèm thông báo.
+- Form note: ô **Số ngày** (tính cả ngày đầu và cuối) liên động với Ngày kết thúc.
+- Test `tests/duration_test.py` (12 ca).
+
 ## v3.16.1 (chưa phát hành) — mật độ Timeline
 - Menu *Hiển thị*: nút **Biểu tượng thư mục** Hiện/Ẩn (độc lập Theme Studio, nhớ sau khi mở lại).
 - **Khoảng cách dọc (px)** tuỳ chỉnh (tối thiểu 12; để trống = tự động) + nút *Gọn* / *Sát* / *Tự động*; **khoảng cách ngang** tối thiểu giữa hai node cùng hàng (mặc định 12).

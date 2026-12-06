@@ -83,7 +83,7 @@
     </div>
     <div class="field-row time-row">
       <div class="field"><label>Kiểu thời gian</label><select class="input" id="fTimeKind"><option value="POINT">Mốc</option><option value="DURATION">Khoảng thời gian</option><option value="DEADLINE">Hạn</option><option value="OPEN_ENDED">Đang diễn ra</option></select></div>
-      <div class="field" id="fDateEndWrap" hidden><label>Ngày kết thúc (tính cả ngày này)</label><input class="input" id="fDateEnd" placeholder="dd/mm/yyyy"></div>
+      <div class="field" id="fDateEndWrap" hidden><label>Ngày kết thúc (tính cả ngày này)</label><input class="input" id="fDateEnd" placeholder="dd/mm/yyyy"><label class="sub-label" for="fTimeDays">Số ngày (tính cả ngày đầu và cuối)</label><input class="input" id="fTimeDays" type="number" min="1" step="1" placeholder="vd 30" title="Nhập số ngày → tự tính ngày kết thúc; hoặc nhập ngày kết thúc → tự tính số ngày"></div>
     </div>
     <div class="field-note time-info" id="fTimeInfo"></div>
     <div class="field"><label>Group / Swimlane</label><input class="input" id="fGroup" list="groupOptions" placeholder="Ví dụ: Chủ trương, LCNT, Hợp đồng…"><datalist id="groupOptions"></datalist></div>

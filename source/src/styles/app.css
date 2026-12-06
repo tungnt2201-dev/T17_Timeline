@@ -375,3 +375,9 @@ body[data-density=micro] .time-bar{height:6px;opacity:.7}
 .en-colrow{display:flex;gap:8px;align-items:center}.en-colrow input[type=color]{width:44px;padding:0 2px}
 .sp-ctl{display:inline-flex;gap:4px;align-items:center}.sp-ctl input{width:72px}.viewport{touch-action:none}
 .minimap #miniSyncBtn{flex:none;white-space:nowrap}.minimap.sync{height:80px}.minimap.sync canvas{height:68px}
+
+.sub-label{display:block;margin:8px 0 3px;font-size:12px;color:var(--muted,#667)}
+.time-bar{cursor:grab}.time-bar.dragging{cursor:grabbing;opacity:1;z-index:5}.time-bar::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+.time-bar .tb-h{position:absolute;top:-4px;bottom:-4px;width:8px;cursor:ew-resize}.time-bar .tb-l{left:-3px}.time-bar .tb-r{right:-3px}
+.time-bar:hover .tb-h{background:rgba(47,79,111,.28)}
+.time-drag-tip{position:fixed;z-index:60;pointer-events:none;background:#24313d;color:#fff;font-size:12px;padding:3px 7px;border-radius:5px;white-space:nowrap}
