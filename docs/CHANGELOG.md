@@ -4,6 +4,12 @@ Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng 
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
 
+## v3.16.1 (chưa phát hành) — mật độ Timeline
+- Menu *Hiển thị*: nút **Biểu tượng thư mục** Hiện/Ẩn (độc lập Theme Studio, nhớ sau khi mở lại).
+- **Khoảng cách dọc (px)** tuỳ chỉnh (tối thiểu 12; để trống = tự động) + nút *Gọn* / *Sát* / *Tự động*; **khoảng cách ngang** tối thiểu giữa hai node cùng hàng (mặc định 12).
+- Pan: kéo nền cuộn ngang + dọc; nút giữa chuột kéo được cả khi bấm trúng node.
+- Test mới `tests/spacing_test.py` (14 ca).
+
 ## v3.16 (06/12/2026)
 
 Gồm toàn bộ PR-02b (màu theo tag loại hồ sơ) và PR-03b (mô hình đối tượng schema 10, 5 góc nhìn) bên dưới, cộng thêm theo rà soát Odyssey:

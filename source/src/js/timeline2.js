@@ -42,3 +42,26 @@ const TimelineX={
 {const rv=Timeline.renderVisible.bind(Timeline);Timeline.renderVisible=function(){const r=rv();try{TimelineX.paintBars();}catch(e){console.warn('paintBars',e);}return r;};}
 {const rf=App.refresh.bind(App);App.refresh=function(...a){const r=rf(...a);try{TimelineX.renderFilter();}catch{}return r;};}
 {const init=App.init.bind(App);App.init=function(){init();try{TimelineX.init();}catch(e){console.error('TimelineX.init',e);}};}
+
+/* v3.17 — khoảng cách node tuỳ chỉnh, ẩn/hiện biểu tượng thư mục, pan tự do 2 chiều */
+Object.assign(Timeline,{rowPx:null,colGap:12,showFolder:true});
+{const prevMin=Timeline.minLaneGap.bind(Timeline);
+ Timeline.autoRowGap=function(p=this.displayProfile()){return prevMin(p);};
+ Timeline.minLaneGap=function(p=this.displayProfile()){return Number.isFinite(this.rowPx)&&this.rowPx>0?this.rowPx:prevMin(p);};}
+TimelineX.initSpacing=function(){
+  const T=Timeline,num=(k,d)=>{const v=parseFloat(localStorage.getItem(k));return Number.isFinite(v)?v:d;};
+  T.rowPx=num('t17timeline_row_px',null);T.colGap=num('t17timeline_col_gap',12);T.showFolder=localStorage.getItem('t17timeline_show_folder')!=='0';
+  const row=U.$('#spRow'),col=U.$('#spCol'),fb=U.$('#btnToggleFolder');if(!row||!col||!fb)return;
+  const sync=()=>{row.value=T.rowPx==null?'':T.rowPx;col.value=T.colGap;fb.classList.toggle('active',T.showFolder);fb.innerHTML=`${U.icon(T.showFolder?'check':'x')}${T.showFolder?'Hiện':'Ẩn'}`;fb.setAttribute('aria-pressed',String(T.showFolder));};
+  const setRow=v=>{T.rowPx=v==null||!(v>0)?null:U.clamp(Math.round(v),12,400);try{T.rowPx==null?localStorage.removeItem('t17timeline_row_px'):localStorage.setItem('t17timeline_row_px',T.rowPx);}catch{}T.laneGap=T.rowPx??T.minLaneGap();sync();T.rebuild();};
+  row.onchange=()=>setRow(row.value===''?null:+row.value);
+  U.$('#spRowAuto').onclick=()=>setRow(null);
+  const presets=()=>{const keep=T.rowPx;T.rowPx=null;const auto=T.autoRowGap(),h=T.displayProfile().h;T.rowPx=keep;const gon=Math.min(h+4,Math.round(auto*.8));return{gon,sat:Math.min(Math.round(h*.55),Math.round(gon*.75))};};U.$('#spRowCompact').onclick=()=>setRow(presets().gon);U.$('#spRowTight').onclick=()=>setRow(presets().sat);
+  col.onchange=()=>{T.colGap=U.clamp(Math.round(+col.value||0),0,200);try{localStorage.setItem('t17timeline_col_gap',T.colGap);}catch{}sync();T.rebuild();};
+  fb.onclick=()=>{T.showFolder=!T.showFolder;try{localStorage.setItem('t17timeline_show_folder',T.showFolder?'1':'0');}catch{}sync();T.renderVisible();};
+  sync();if(T.rowPx!=null)T.laneGap=T.rowPx;
+};
+{const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initSpacing();Timeline.rebuild();}catch(e){console.error('initSpacing',e);}};}
+/* pan tự do: nút giữa chuột kéo được cả khi bấm trúng node */
+{const start=()=>{const T=Timeline;T.vp.addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();T.hideQuickbar();T.dragging=true;T.lastX=e.clientX;T.lastY=e.clientY;T.vp.classList.add('dragging');},true);};
+ const init=App.init.bind(App);App.init=function(){init();try{start();}catch(e){console.error('pan',e);}};}
