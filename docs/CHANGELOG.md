@@ -10,6 +10,7 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 - Mục **Cần soát** trong cửa sổ Excel Live: ô nguồn, giá trị gốc, lý do; nút *Sửa ngày (T17)*, *Bỏ qua*, *Hoàn lại*, *Mở note*. Nút Excel Live hiện ⚠ số mục.
 - Sửa/bỏ qua chỉ lưu trong T17 và được giữ qua các lần đồng bộ; file Excel không bao giờ bị ghi (kiểm SHA-256). Khi Excel đổi giá trị ô, mục cần soát tự cập nhật.
 - Test mới: `tests/excel_issue_test.py` (11).
+- **Bảng chọn màu mới** thay hộp thoại màu gốc của Windows cho mọi ô màu (kể cả ô tạo động): tab *Bảng màu* (10 màu chủ đề × 5 sắc độ, 10 màu chuẩn, màu dùng gần đây) và tab *Tùy chỉnh* (ô chọn sắc/độ sáng, thanh sắc độ, RGB, hex, bút lấy màu nếu trình duyệt hỗ trợ). Esc hoàn lại màu cũ. Test: `tests/colorpicker_test.py` (15).
 
 ## v3.16.2 (chưa phát hành) — chỉnh thời lượng trực tiếp
 - Thanh thời lượng trên Timeline kéo được: **kéo thân** dịch cả khoảng, **kéo hai đầu** đổi ngày bắt đầu/kết thúc (làm tròn theo ngày, có chú thích ngày + số ngày khi kéo). Note từ Excel và ngày chỉ có tháng/năm được chặn kèm thông báo.
