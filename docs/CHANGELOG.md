@@ -6,6 +6,7 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 
 ## v3.16.3 — Excel Live đọc cả ngày sai (gộp v3.16.2: kéo thanh thời lượng, cỡ giao diện, add-in v1.2)
 - Đối tượng → Loại & cấp: **thêm loại xong form ở lại** chế độ sửa loại đó (không xóa trắng) để thêm thuộc tính tiếp; bấm *Lưu thay đổi* để chốt. Test `tests/typestay_test.py` (7).
+- Sửa: xóa database / không còn dữ liệu thì minimap được xóa theo (trước đây còn lưu hình cũ). Test `minimap_clear_test.py` (3).
 - Hướng dẫn trong app (dấu ?) cập nhật tới v3.16.3: Đối tượng, Góc nhìn, thời lượng/kéo thanh, hiển thị & cỡ giao diện, theme, Excel Live và mục Cần soát, sao lưu/Workspace.
 - Bỏ khung gợi ý trắng (tooltip mặc định của trình duyệt) khi rê chuột lên node; chỉ còn khung tối đầy đủ thông tin. Test `hovertip_test.py` (3).
 

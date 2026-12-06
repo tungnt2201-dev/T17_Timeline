@@ -71,6 +71,7 @@ Object.assign(Timeline,{miniSync:true});
 {const flat=Timeline.renderMinimap.bind(Timeline);
  Timeline.miniIs2D=function(){const wh=parseFloat(this.world.style.height)||0;return !!this.miniSync&&wh>this.vp.clientHeight*1.05;};
  Timeline.renderMinimap=function(){
+  if(!this.minDate||!this.maxDate||!this.layout||!this.layout.length){const c0=U.$('#minimapCanvas');if(c0){const x=c0.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c0.width,c0.height);x.restore();}return;}
   const bar=U.$('#minimapBar');const on=this.miniIs2D();if(bar)bar.classList.toggle('sync',on);
   if(!on){const c=U.$('#minimapCanvas');if(c&&c.height>40*(window.devicePixelRatio||1)){c.height=32;}return flat();}
   const c=U.$('#minimapCanvas');if(!c||!this.minDate||!this.maxDate)return;
@@ -210,6 +211,8 @@ const ExcelReview={
 };
 {const r=ExcelSourceManager.render.bind(ExcelSourceManager);ExcelSourceManager.render=function(){r();try{ExcelReview.render();}catch(e){console.error('ExcelReview',e);}};}
 
+/* v3.16.3 — dữ liệu trống (xóa database/quên dữ liệu): rebuild thoát sớm nên minimap cũ còn nguyên → vẽ lại (xóa) minimap. */
+{const rb=Timeline.rebuild;Timeline.rebuild=function(...a){const r=rb.apply(this,a);try{if(!this.layout||!this.layout.length)this.renderMinimap();}catch(e){console.error('minimap-clear',e);}return r;};}
 /* v3.16.3 — Bảng chọn màu kiểu Office/macOS thay hộp thoại màu gốc của Windows (áp cho MỌI <input type="color">, kể cả ô tạo động).
    Giữ nguyên input làm nơi lưu giá trị: chọn màu → gán .value rồi phát 'input'/'change' như trước. */
 const ColorPicker={
