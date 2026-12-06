@@ -209,3 +209,7 @@ const ExcelReview={
   }
 };
 {const r=ExcelSourceManager.render.bind(ExcelSourceManager);ExcelSourceManager.render=function(){r();try{ExcelReview.render();}catch(e){console.error('ExcelReview',e);}};}
+
+/* v3.16.3 — bỏ khung gợi ý gốc của trình duyệt (khung trắng, ngắn) trên thẻ node: đã có khung tối đầy đủ #hoverTip.
+   Nội dung title được giữ ở data-tip; tooltip của nút con (vd. biểu tượng thư mục) không bị ảnh hưởng. */
+document.addEventListener('mouseover',e=>{const c=e.target.closest?.('.note-card');if(c&&c.hasAttribute('title')){if(c.title&&!c.dataset.tip)c.dataset.tip=c.title;c.removeAttribute('title');}},true);
