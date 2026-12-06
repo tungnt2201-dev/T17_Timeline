@@ -140,7 +140,7 @@ if ($Uninstall) {
 }
 
 # ----------------------------------------------------------------------------- CÀI
-$required = @('modPLHD_Text.bas', 'PLHD_View.bas', 'CPLHDViewEvents.cls', 'modPLHD_Addin.bas', 'ThisWorkbook.code.txt')
+$required = @('modPLHD_Text.bas', 'PLHD_View.bas', 'PLHD_Cfg.bas', 'CPLHDViewEvents.cls', 'modPLHD_Addin.bas', 'ThisWorkbook.code.txt')
 foreach ($f in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $SrcDir $f))) {
         Say "Thiếu file nguồn: src\$f. Hãy giải nén đủ thư mục addin\ rồi chạy lại." 'Red'
@@ -183,9 +183,15 @@ try {
     }
 
     Say 'Đang nhập các module VBA...'
-    foreach ($f in 'modPLHD_Text.bas', 'PLHD_View.bas', 'CPLHDViewEvents.cls', 'modPLHD_Addin.bas') {
+    foreach ($f in 'modPLHD_Text.bas', 'PLHD_View.bas', 'PLHD_Cfg.bas', 'CPLHDViewEvents.cls', 'modPLHD_Addin.bas') {
         [void]$vbp.VBComponents.Import((Join-Path $SrcDir $f))
         Write-Log "Import $f"
+    }
+    # UserForm do nguoi dung tu dung va xuat ra src\ (Export File...): co file thi nhap, khong co thi bo qua.
+    $frmFile = Join-Path $SrcDir 'frmPLHD_Cot.frm'
+    if (Test-Path -LiteralPath $frmFile) {
+        try { [void]$vbp.VBComponents.Import($frmFile); Write-Log 'Import frmPLHD_Cot.frm (UserForm cua nguoi dung)' }
+        catch { Write-Log "Khong nhap duoc frmPLHD_Cot.frm: $($_.Exception.Message)" }
     }
 
     $cm = $vbp.VBComponents.Item($wb.CodeName).CodeModule

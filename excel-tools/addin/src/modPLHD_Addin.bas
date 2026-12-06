@@ -115,6 +115,8 @@ Public Sub PLHD_BuildBar()
     cb.Visible = True
     AddButton cb, "BAR_APPLY", "TIP_APPLY", "PLHD_ApplyView", 1087, ""
     AddButton cb, "BAR_ALL", "TIP_ALL", "PLHD_ShowAll", 1016, ""
+    AddButton cb, "BAR_COLS", "TIP_COLS", "PLHD_OpenColumnConfig", 1984, ""
+    AddButton cb, "BAR_CFGSYNC", "TIP_CFGSYNC", "PLHD_SyncConfig", 459, ""
     AddButton cb, "BAR_CTX", "TIP_CTX", "PLHD_ToggleContext", 487, ""
     AddButton cb, IIf(PLHD_IsAutoViewOn(), "BAR_AUTO_ON", "BAR_AUTO_OFF"), "TIP_AUTO", "PLHD_ToggleAutoView", 37, TAG_AUTO
     AddButton cb, "BAR_DIAG", "TIP_DIAG", "PLHD_Diagnose", 984, ""

@@ -158,3 +158,10 @@ Sửa mã nguồn trong `src\` rồi cài lại bằng `Cai_dat_T17_PLHD_Addin.c
 - Add-in **không** kết nối mạng, không đọc/ghi file nghiệp vụ, không gọi Word/Excel khác, không ghi dữ liệu vào ô (trừ `B2 = "ALL"` khi bấm *Hiện tất cả cột*). Chỉ ghi: log và báo cáo trong `%TEMP%`, cài đặt `AutoView/Verbose` ở registry người dùng, và file `.xlam`.
 - Script cài đặt chỉ bật tạm `AccessVBOM` ở registry người dùng (`HKCU`) sau khi bạn đồng ý, và luôn trả lại giá trị cũ. Nếu script bị ngắt đột ngột, kiểm tra lại: Excel > Trust Center > Macro Settings > bỏ tick *Trust access to the VBA project object model*.
 - Giới hạn đã biết: chưa chạy thật trên Excel 2016/Windows; thanh nút là CommandBar kiểu cũ (nằm ở thẻ Add-ins, không phải thẻ riêng trên Ribbon); không ký số; `Chẩn đoán` ghi báo cáo ASCII không dấu; hai bản Excel cùng chạy (nhiều tiến trình) có `AutoView` độc lập.
+
+
+---
+
+## Cấu hình cột theo từng chế độ (v1.1)
+
+Add-in từ v1.1 ẩn/hiện cột theo bảng `PLHD_CFG` trong workbook (từng cột: luôn hiện hoặc hiện theo chế độ nào ở B2) thay cho vùng cột gán cứng. Xem **HUONG_DAN_USERFORM_COT.md** (cách dùng, tự dựng UserForm, bảng kiểm tra) và hình `HINH_UserForm_frmPLHD_Cot.png`.
