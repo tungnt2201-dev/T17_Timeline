@@ -77,6 +77,21 @@ Theme Studio giữ nguyên: kiểu node Soft/Solid/Outline/Flat, font, cỡ ch�
 khoảng cách làn, Global/Individual/Hybrid, tô màu theo tag/group/loại hồ sơ/custom field, preset, Import/Export theme.
 Theme chỉ đổi cách hiển thị, **không ghi đè** màu/font riêng của từng note.
 
+## 3b. Đối tượng (tổ chức, nhà thầu, đơn vị phối hợp)
+
+1. Bấm **Đối tượng** ▸ tab **Loại & cấp** để xem/sửa các cấp (Tập đoàn/Tổng công ty → Chi nhánh → Phòng/Ban → Team) và loại không phân cấp (Nhà thầu, Đơn vị phối hợp, Cá nhân). Mỗi loại có danh sách loại cấp trên được phép.
+2. Tab **Danh sách**: chọn loại, nhập tên, chọn đơn vị cấp trên (nếu có) rồi **Thêm đối tượng**. Tab **Sơ đồ cây** hiện cây tổ chức; bấm một dòng để sửa.
+3. Trong khung soạn thảo note có mục **Đối tượng**: chọn đối tượng, nhập/chọn vai trò rồi **Gắn**, sau đó **Lưu**. Khung chi tiết note hiện các đối tượng đã gắn và đơn vị cấp trên.
+4. Sao lưu đối tượng bằng **Export JSON** (Excel chưa mang theo đối tượng).
+
+## 3c. Giai đoạn dự án, màu hình thoi, chế độ chỉ hình thoi
+
+1. Bấm **Giai đoạn** để bật *Tô màu hình thoi theo giai đoạn*, chọn bộ màu, đổi từng màu đậm nhất của mỗi hàng (Tư vấn / Xây lắp, chặng Chọn thầu và Thực hiện hợp đồng), chỉnh độ nhạt nhất.
+2. **Mật độ** (cũng có trên thanh công cụ): *Chuẩn*, *Tự động* (thu nhỏ dưới ngưỡng thì chỉ còn hình thoi) hoặc *Luôn chỉ hình thoi*. Chỉnh kích thước và khoảng cách để co cụm thêm.
+3. Giai đoạn được nhận từ tiêu đề (rồi tag/nhóm). Sai hoặc chưa nhận được: chọn tay ở ô **Giai đoạn dự án** trong khung soạn thảo, hoặc sửa từ khóa trong hộp thoại.
+4. Trỏ chuột vào hình thoi để xem tiêu đề và giai đoạn; bấm để mở chi tiết. Màu chỉ áp dụng cho kiểu node Hình thoi (bật tự động khi chọn mật độ khác Chuẩn).
+5. Theme tối: màu giai đoạn đậm dần được hiểu là sáng/rực dần so với nền.
+
 ## 4. Excel Live
 
 1. **Excel Live → Liên kết / chọn lại Excel** → chọn workbook `.xlsx` hoặc `.xlsm` (hộp thoại Windows).

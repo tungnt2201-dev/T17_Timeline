@@ -18,6 +18,8 @@
 
 ## Excel
 
+- **Đối tượng (PR-03a):** file Excel (import/export, Excel Live) chưa mang theo đối tượng và liên kết đối tượng; dùng JSON để sao lưu/chuyển. Cấp trên hiện chưa có ngày hiệu lực (PR-03b). "Xóa dữ liệu Excel" không xóa đối tượng.
+
 - **SheetJS CE 0.18.5** (bản cuối trên npm) có cảnh báo CVE-2023-30533 (prototype pollution khi đọc file độc hại) và
   CVE-2024-22363 (ReDoS). Giảm thiểu hiện tại: phân tích Excel chạy trong Web Worker cô lập (kết quả trả về qua
   structured clone), có timeout và hủy; chỉ đọc workbook do người dùng chọn. Chưa nâng lên 0.20.x vì chưa kiểm thử hồi
@@ -50,3 +52,5 @@
   CI chạy EXE ở chế độ server (`--mode=cloud`) và kiểm tra Native API qua Microsoft Edge.
 - TC03/TC04/TC12 với workbook Excel Live thật chỉ chạy được trên bản HTML trong Chromium (đã đạt); trên EXE cần
   kiểm thử thủ công vì workbook nghiệp vụ không được đưa lên repo/CI.
+
+- Giai đoạn dự án (PR-02a): nhận diện bằng từ khóa tiêu đề nên có thể sai với tiêu đề lạ; chặng "Thực hiện hợp đồng" dùng dải màu riêng (giả định, chưa được người dùng xác nhận). Cài đặt giai đoạn/mật độ không đi theo file JSON hay Excel (lưu theo máy). Chưa thử trên Windows/WebView2 thật.

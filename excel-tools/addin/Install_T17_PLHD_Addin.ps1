@@ -59,6 +59,44 @@ function Release-Com($Obj) {
     if ($null -ne $Obj) { try { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($Obj) } catch { } }
 }
 
+# Đăng ký add-in vào Excel bằng COM. Excel ẩn KHÔNG có workbook nào thường báo lỗi
+# "Không thể lấy thuộc tính Add của lớp AddIns", nên giữ một workbook trống đang mở, thử lại vài lần
+# và thử cả hai kiểu gọi. Trả về $true nếu add-in đã nằm trong danh sách với Installed = True.
+function Register-AddinCom($Xl, [string]$Path) {
+    foreach ($attempt in 1..3) {
+        foreach ($withCopyArg in $true, $false) {
+            try {
+                $item = if ($withCopyArg) { $Xl.AddIns.Add($Path, $false) } else { $Xl.AddIns.Add($Path) }
+                $item.Installed = $true
+                $chk = $false
+                foreach ($a in @($Xl.AddIns)) { if ($a.FullName -ieq $Path -and $a.Installed) { $chk = $true } }
+                Write-Log "AddIns.Add lần $attempt (CopyFile=$withCopyArg): kiểm tra Installed = $chk"
+                Release-Com $item
+                if ($chk) { return $true }
+            } catch {
+                Write-Log "AddIns.Add lần $attempt (CopyFile=$withCopyArg) lỗi: $($_.Exception.Message)"
+            }
+        }
+        Start-Sleep -Milliseconds 900
+    }
+    return $false
+}
+
+# Dự phòng: ghi mục OPEN trong registry của người dùng hiện tại (Excel tự nạp add-in ở lần mở sau).
+function Register-AddinRegistry([string]$Path, [string]$Ver) {
+    $key = "HKCU:\Software\Microsoft\Office\$Ver\Excel\Options"
+    if (-not (Test-Path $key)) { [void](New-Item -Path $key -Force) }
+    $props = Get-ItemProperty -Path $key
+    $want = '/R "' + $Path + '"'
+    $names = @($props.PSObject.Properties.Name | Where-Object { $_ -match '^OPEN\d*$' })
+    foreach ($n in $names) { if ([string]$props.$n -eq $want) { Write-Log "Registry đã có $n"; return $true } }
+    $i = 0; $name = 'OPEN'
+    while ($names -contains $name) { $i++; $name = "OPEN$i" }
+    Set-ItemProperty -Path $key -Name $name -Value $want -Type String
+    Write-Log "Registry: $key\$name = $want"
+    return $true
+}
+
 Write-Log "=== Bắt đầu ($(if ($Uninstall) {'GỠ'} else {'CÀI'})) | PS $($PSVersionTable.PSVersion) ==="
 
 $ver = Get-OfficeVersionKey
@@ -127,7 +165,7 @@ if ($prevVbom -ne 1) {
     if ($ans -notmatch '^[Yy]') { Say 'Đã hủy, chưa thay đổi gì.' 'Yellow'; exit 5 }
 }
 
-$xl = $null; $wb = $null; $ai = $null; $ok = $false
+$xl = $null; $wb = $null; $ai = $null; $ok = $false; $dummy = $null; $regVia = 'COM'
 try {
     if ($prevVbom -ne 1) {
         if (-not (Test-Path $secKey)) { [void](New-Item -Path $secKey -Force) }
@@ -170,14 +208,23 @@ try {
     Release-Com $wb; $wb = $null
 
     Say 'Đang đăng ký add-in trong Excel...'
-    $ai = $xl.AddIns.Add($Target, $false)
-    $ai.Installed = $true
-    $ok = $true
+    try { Unblock-File -LiteralPath $Target -ErrorAction SilentlyContinue } catch { }
+    Write-Log "Excel $($xl.Version) build $($xl.Build) | file tồn tại: $(Test-Path -LiteralPath $Target) | Workbooks: $($xl.Workbooks.Count)"
+    Start-Sleep -Milliseconds 500   # chờ phần mềm diệt virus quét xong file vừa lưu
+    $dummy = $xl.Workbooks.Add()    # Excel ẩn không có workbook thường làm AddIns.Add báo lỗi
+    if (Register-AddinCom $xl $Target) {
+        $ok = $true
+    } else {
+        Say 'Excel từ chối đăng ký trực tiếp, thử cách dự phòng (registry)...' 'Yellow'
+        $regVia = 'REG'
+        if (Register-AddinRegistry $Target $ver) { $ok = $true }
+    }
 } catch {
     Say ("LỖI: " + $_.Exception.Message) 'Red'
     Write-Log ($_ | Out-String)
 } finally {
     if ($null -ne $wb) { try { $wb.Close($false) } catch { }; Release-Com $wb }
+    if ($null -ne $dummy) { try { $dummy.Close($false) } catch { }; Release-Com $dummy }
     Release-Com $ai
     if ($null -ne $xl) { try { $xl.Quit() } catch { }; Release-Com $xl }
     [GC]::Collect(); [GC]::WaitForPendingFinalizers()
@@ -196,9 +243,19 @@ if ($ok) {
     Say 'CÀI ĐẶT XONG.' 'Green'
     Say "  Add-in : $Target"
     Say "  Bản Setup mang sang máy khác (kích đúp là tự cài): $SetupPath"
+    if ($regVia -eq 'REG') {
+        Say '  Đăng ký bằng registry (Excel không nhận lệnh trực tiếp). Hãy MỞ EXCEL và kiểm tra thẻ "Add-ins".' 'Yellow'
+        Say "  Nếu chưa thấy thanh nút: kích đúp file Setup để Excel tự cài: $SetupPath" 'Yellow'
+    }
     Say '  Mở Excel > thẻ "Add-ins" > nhóm Custom Toolbars sẽ có thanh nút "T17 PLHĐ".'
     Say '  Nếu Excel chặn macro: Trust Center > Macro Settings > "Disable all macros with notification", rồi bấm Enable Content.'
     Say "  Nhật ký: $LogFile"
     exit 0
 }
+if (Test-Path -LiteralPath $SetupPath) {
+    Say ''
+    Say 'Cách thay thế: kích đúp file Setup bên dưới (Excel hỏi bật macro > Enable Content), add-in sẽ tự cài:' 'Yellow'
+    Say "  $SetupPath" 'Yellow'
+}
+Say "Gửi file nhật ký này để chẩn đoán: $LogFile" 'Yellow'
 exit 6

@@ -38,6 +38,23 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: python -I tests/font_test.py dist/T17_Timeline_v3_15.html
+      - name: TC02 TimeCore (3 múi giờ)
+        run: |
+          node tests/timecore_test.mjs
+          TZ=America/New_York node tests/timecore_test.mjs
+          TZ=Pacific/Kiritimati node tests/timecore_test.mjs
+      - name: Schema 8 – migration, khung soạn thảo, Chưa xếp lịch, culling
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/schema8_test.py dist/T17_Timeline_v3_15.html
+      - name: Đối tượng (schema 9) – cây, loại/cấp, gắn vào note, JSON
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/entity_test.py dist/T17_Timeline_v3_15.html
+      - name: Giai đoạn dự án – màu hình thoi, chỉ hình thoi, co cụm
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/stage_test.py dist/T17_Timeline_v3_15.html
       - name: TC01 baseline – lưu/tải không mất dữ liệu
         env:
           CHROME_PATH: /usr/bin/google-chrome
