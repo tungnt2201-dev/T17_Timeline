@@ -6,12 +6,14 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 
 ## v3.16.3 — Excel Live đọc cả ngày sai (gộp v3.16.2: kéo thanh thời lượng, cỡ giao diện, add-in v1.2)
 - Sửa: xóa database / không còn dữ liệu thì minimap được xóa theo (trước đây còn lưu hình cũ). Test `minimap_clear_test.py` (3).
+- Hướng dẫn trong app (dấu ?) cập nhật tới v3.16.3: Đối tượng, Góc nhìn, thời lượng/kéo thanh, hiển thị & cỡ giao diện, theme, Excel Live và mục Cần soát, sao lưu/Workspace.
 - Bỏ khung gợi ý trắng (tooltip mặc định của trình duyệt) khi rê chuột lên node; chỉ còn khung tối đầy đủ thông tin. Test `hovertip_test.py` (3).
 
 - Ngày viết sai/trống/ngoài 2000–2099 (HDCP và T17_EVENTS) **không còn chặn lần đọc**: dòng vẫn được nạp, gắn tag *Ngày sai*, nằm ở Danh sách/Chưa xếp lịch.
 - Mục **Cần soát** trong cửa sổ Excel Live: ô nguồn, giá trị gốc, lý do; nút *Sửa ngày (T17)*, *Bỏ qua*, *Hoàn lại*, *Mở note*. Nút Excel Live hiện ⚠ số mục.
 - Sửa/bỏ qua chỉ lưu trong T17 và được giữ qua các lần đồng bộ; file Excel không bao giờ bị ghi (kiểm SHA-256). Khi Excel đổi giá trị ô, mục cần soát tự cập nhật.
 - Test mới: `tests/excel_issue_test.py` (11).
+- **Bảng chọn màu mới** thay hộp thoại màu gốc của Windows cho mọi ô màu (kể cả ô tạo động): tab *Bảng màu* (10 màu chủ đề × 5 sắc độ, 10 màu chuẩn, màu dùng gần đây) và tab *Tùy chỉnh* (ô chọn sắc/độ sáng, thanh sắc độ, RGB, hex, bút lấy màu nếu trình duyệt hỗ trợ). Esc hoàn lại màu cũ. Test: `tests/colorpicker_test.py` (15).
 
 ## v3.16.2 (chưa phát hành) — chỉnh thời lượng trực tiếp
 - Thanh thời lượng trên Timeline kéo được: **kéo thân** dịch cả khoảng, **kéo hai đầu** đổi ngày bắt đầu/kết thúc (làm tròn theo ngày, có chú thích ngày + số ngày khi kéo). Note từ Excel và ngày chỉ có tháng/năm được chặn kèm thông báo.

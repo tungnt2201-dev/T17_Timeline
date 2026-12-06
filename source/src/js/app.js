@@ -1611,6 +1611,6 @@ const initAppearanceApp=App.init.bind(App);App.init=function(){initAppearanceApp
 /*@include:model*/
 /*@include:views*/
 /*@include:timeline2*/
- globalThis.__T17={Narrative,TimelineX,UiScale,ExcelReview,Views,Stage,Entity,TimeCore,TimeMigration,TimeUI,Portable,Appearance,Stability,ExcelWorker,EventsAdapter,ExcelText,ExcelFolder,CardSettings,HDCPAdapter,SyncPlanner,ExcelSourceManager,ExcelSnapshotReader,SyncCommitter,SyncLog,U,Data,IO,Editor,Detail,PanelUI,TagManager,RelationManager,Browse,Timeline,RuleEngine,RuleManager,Fields,FieldManager,App,Store,Instance};
+ globalThis.__T17={Narrative,TimelineX,UiScale,ExcelReview,ColorPicker,Views,Stage,Entity,TimeCore,TimeMigration,TimeUI,Portable,Appearance,Stability,ExcelWorker,EventsAdapter,ExcelText,ExcelFolder,CardSettings,HDCPAdapter,SyncPlanner,ExcelSourceManager,ExcelSnapshotReader,SyncCommitter,SyncLog,U,Data,IO,Editor,Detail,PanelUI,TagManager,RelationManager,Browse,Timeline,RuleEngine,RuleManager,Fields,FieldManager,App,Store,Instance};
 (async()=>{try{await Store.init();}catch(e){console.error("Store.init",e);Store.mode="local";}App.init();Store.afterInit();globalThis.__T17.ready=true;Instance.acquire().then(()=>ExcelSourceManager.init()).catch(e=>{console.error(e);Instance.settled=true;});})();
 })();

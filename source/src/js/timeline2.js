@@ -213,6 +213,75 @@ const ExcelReview={
 
 /* v3.16.3 — dữ liệu trống (xóa database/quên dữ liệu): rebuild thoát sớm nên minimap cũ còn nguyên → vẽ lại (xóa) minimap. */
 {const rb=Timeline.rebuild;Timeline.rebuild=function(...a){const r=rb.apply(this,a);try{if(!this.layout||!this.layout.length)this.renderMinimap();}catch(e){console.error('minimap-clear',e);}return r;};}
+/* v3.16.3 — Bảng chọn màu kiểu Office/macOS thay hộp thoại màu gốc của Windows (áp cho MỌI <input type="color">, kể cả ô tạo động).
+   Giữ nguyên input làm nơi lưu giá trị: chọn màu → gán .value rồi phát 'input'/'change' như trước. */
+const ColorPicker={
+  open:null,recentKey:'t17timeline_recent_colors',
+  theme:['#ffffff','#000000','#e7e6e6','#44546a','#4472c4','#ed7d31','#a5a5a5','#ffc000','#5b9bd5','#70ad47'],
+  std:['#c00000','#ff0000','#ffc000','#ffff00','#92d050','#00b050','#00b0f0','#0070c0','#002060','#7030a0'],
+  hex(v){v=String(v||'').trim();if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');return /^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;},
+  rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));},
+  toHex(r,g,b){return '#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');},
+  hsv(h){let [r,g,b]=this.rgb(h).map(x=>x/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H=(H*60+360)%360;}return {h:H,s:mx?d/mx:0,v:mx};},
+  fromHsv(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];return this.toHex((r+m)*255,(g+m)*255,(b+m)*255);},
+  mix(h,t,k){const a=this.rgb(h),b=this.rgb(t);return this.toHex(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k);},
+  tints(h){return h==='#ffffff'?['#f2f2f2','#d9d9d9','#bfbfbf','#a6a6a6','#7f7f7f']:h==='#000000'?['#7f7f7f','#595959','#404040','#262626','#0d0d0d']:[this.mix(h,'#ffffff',.8),this.mix(h,'#ffffff',.6),this.mix(h,'#ffffff',.4),this.mix(h,'#000000',.25),this.mix(h,'#000000',.5)];},
+  recents(){try{return JSON.parse(localStorage.getItem(this.recentKey)||'[]').filter(x=>this.hex(x)).slice(0,10);}catch{return[];}},
+  remember(h){try{const a=[h,...this.recents().filter(x=>x!==h)].slice(0,10);localStorage.setItem(this.recentKey,JSON.stringify(a));}catch{}},
+  close(){if(!this.open)return;const o=this.open;this.open=null;o.pop.remove();document.removeEventListener('mousedown',o.out,true);document.removeEventListener('keydown',o.key,true);window.removeEventListener('resize',o.rs);o.input.classList.remove('cp-active');},
+  apply(input,h,final){h=this.hex(h);if(!h)return;if(input.value!==h){input.value=h;input.dispatchEvent(new Event('input',{bubbles:true}));}if(final){input.dispatchEvent(new Event('change',{bubbles:true}));this.remember(h);}},
+  show(input){
+    this.close();const cur=this.hex(input.value)||'#000000',orig=cur;let hsv=this.hsv(cur),tab='pal';
+    const pop=document.createElement('div');pop.className='cp-pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Chọn màu');
+    const sw=(h,cls='')=>`<button type="button" class="cp-sw ${cls}${h===this.hex(input.value)?' sel':''}" data-c="${h}" title="${h.toUpperCase()}" aria-label="${h}" style="background:${h}"></button>`;
+    const render=()=>{
+      const now=this.hex(input.value)||cur,rc=this.recents();
+      const pal=`<div class="cp-sec">Màu chủ đề</div><div class="cp-grid cp-theme">${this.theme.map(h=>sw(h)).join('')}</div><div class="cp-grid cp-tints">${[0,1,2,3,4].map(r=>this.theme.map(h=>sw(this.tints(h)[r])).join('')).join('')}</div>
+        <div class="cp-sec">Màu chuẩn</div><div class="cp-grid cp-std">${this.std.map(h=>sw(h)).join('')}</div>
+        ${rc.length?`<div class="cp-sec">Gần đây</div><div class="cp-grid cp-recent">${rc.map(h=>sw(h)).join('')}</div>`:''}`;
+      const [r,g,b]=this.rgb(now),hue=this.fromHsv(hsv.h,1,1);
+      const cus=`<div class="cp-sv" style="background:${hue}"><div class="cp-sv-w"></div><div class="cp-sv-b"></div><i class="cp-knob" style="left:${hsv.s*100}%;top:${(1-hsv.v)*100}%"></i></div>
+        <div class="cp-hue"><i class="cp-hknob" style="left:${hsv.h/360*100}%"></i></div>
+        <div class="cp-rgb">${[['R',r],['G',g],['B',b]].map(([l,v])=>`<label>${l}<input type="number" min="0" max="255" value="${v}" data-ch="${l}"></label>`).join('')}</div>`;
+      pop.innerHTML=`<div class="cp-tabs" role="tablist"><button type="button" data-tab="pal" class="${tab==='pal'?'on':''}">Bảng màu</button><button type="button" data-tab="cus" class="${tab==='cus'?'on':''}">Tùy chỉnh</button></div>
+        <div class="cp-body">${tab==='pal'?pal:cus}</div>
+        <div class="cp-foot"><div class="cp-cmp"><span style="background:${orig}" title="Hiện tại"></span><span style="background:${now}" title="Mới"></span></div>
+          <input class="cp-hex" value="${now.toUpperCase()}" maxlength="7" spellcheck="false" aria-label="Mã màu hex">
+          ${window.EyeDropper?'<button type="button" class="cp-eye" title="Lấy màu trên màn hình" aria-label="Lấy màu trên màn hình">⌖</button>':''}
+          ${tab==='pal'?'<button type="button" class="cp-more">Thêm màu…</button>':'<button type="button" class="cp-done">Xong</button>'}</div>`;
+      bind();
+    };
+    const setHex=(h,final,keep)=>{h=this.hex(h);if(!h)return;if(!keep)hsv=this.hsv(h);this.apply(input,h,final);};
+    const drag=(el,fn)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);const mv=ev=>{const r=el.getBoundingClientRect();fn(Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height)),false);};mv(e);el.onpointermove=mv;el.onpointerup=ev=>{mv(ev);el.onpointermove=null;el.onpointerup=null;fn(null,null,true);};});};
+    const refreshCus=(final)=>{const h=this.fromHsv(hsv.h,hsv.s,hsv.v);this.apply(input,h,final);
+      const sv=pop.querySelector('.cp-sv');if(sv){sv.style.background=this.fromHsv(hsv.h,1,1);const k=sv.querySelector('.cp-knob');k.style.left=hsv.s*100+'%';k.style.top=(1-hsv.v)*100+'%';pop.querySelector('.cp-hknob').style.left=hsv.h/360*100+'%';}
+      const [r,g,b]=this.rgb(h);pop.querySelectorAll('.cp-rgb input').forEach(i=>{if(document.activeElement!==i)i.value={R:r,G:g,B:b}[i.dataset.ch];});
+      const hx=pop.querySelector('.cp-hex');if(hx&&document.activeElement!==hx)hx.value=h.toUpperCase();const n=pop.querySelectorAll('.cp-cmp span')[1];if(n)n.style.background=h;};
+    const bind=()=>{
+      pop.querySelectorAll('.cp-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;hsv=this.hsv(this.hex(input.value)||cur);render();place();});
+      pop.querySelectorAll('.cp-sw').forEach(b=>b.onclick=()=>{this.apply(input,b.dataset.c,true);this.close();});
+      const m=pop.querySelector('.cp-more');if(m)m.onclick=()=>{tab='cus';hsv=this.hsv(this.hex(input.value)||cur);render();place();};
+      const d=pop.querySelector('.cp-done');if(d)d.onclick=()=>{this.apply(input,this.hex(input.value)||cur,true);this.close();};
+      const hx=pop.querySelector('.cp-hex');hx.oninput=()=>{const h=this.hex(hx.value.startsWith('#')?hx.value:'#'+hx.value);if(h){hsv=this.hsv(h);this.apply(input,h,false);if(tab==='cus')refreshCus(false);else{const n=pop.querySelectorAll('.cp-cmp span')[1];n.style.background=h;}}};hx.onkeydown=e=>{if(e.key==='Enter'){const h=this.hex(hx.value.startsWith('#')?hx.value:'#'+hx.value);if(h){this.apply(input,h,true);this.close();}}};
+      const ey=pop.querySelector('.cp-eye');if(ey)ey.onclick=async()=>{try{const r=await new EyeDropper().open();this.apply(input,r.sRGBHex,true);this.close();}catch{}};
+      const sv=pop.querySelector('.cp-sv');if(sv)drag(sv,(x,y,fin)=>{if(fin){refreshCus(true);return;}hsv.s=x;hsv.v=1-y;refreshCus(false);});
+      const hu=pop.querySelector('.cp-hue');if(hu)drag(hu,(x,y,fin)=>{if(fin){refreshCus(true);return;}hsv.h=Math.min(359.9,x*360);refreshCus(false);});
+      pop.querySelectorAll('.cp-rgb input').forEach(i=>i.oninput=()=>{const v=[...pop.querySelectorAll('.cp-rgb input')].map(x=>+x.value||0);const h=this.toHex(...v);hsv=this.hsv(h);this.apply(input,h,false);refreshCus(false);});
+    };
+    document.body.appendChild(pop);render();
+    const place=()=>{const r=input.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight,vw=innerWidth,vh=innerHeight;let x=Math.min(Math.max(8,r.left),vw-pw-8),y=r.bottom+8;if(y+ph>vh-8)y=Math.max(8,r.top-ph-8);if(y+ph>vh-8)y=Math.max(8,vh-ph-8);pop.style.left=x+'px';pop.style.top=y+'px';};
+    place();
+    const out=e=>{if(!pop.contains(e.target)&&e.target!==input)this.close();},key=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();if(this.hex(input.value)!==orig){this.apply(input,orig,true);}this.close();}},rs=()=>place();
+    document.addEventListener('mousedown',out,true);document.addEventListener('keydown',key,true);window.addEventListener('resize',rs);
+    this.open={pop,input,out,key,rs};input.classList.add('cp-active');
+  },
+  init(){
+    document.addEventListener('click',e=>{const i=e.target.closest?.('input[type="color"]');if(!i||i.disabled)return;e.preventDefault();e.stopPropagation();if(this.open&&this.open.input===i){this.close();return;}this.show(i);},true);
+    document.addEventListener('keydown',e=>{const i=e.target;if(i?.matches?.('input[type="color"]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();this.show(i);}},true);
+  }
+};
+ColorPicker.init();
+
 /* v3.16.3 — bỏ khung gợi ý gốc của trình duyệt (khung trắng, ngắn) trên thẻ node: đã có khung tối đầy đủ #hoverTip.
    Nội dung title được giữ ở data-tip; tooltip của nút con (vd. biểu tượng thư mục) không bị ảnh hưởng. */
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('.note-card');if(c&&c.hasAttribute('title')){if(c.title&&!c.dataset.tip)c.dataset.tip=c.title;c.removeAttribute('title');}},true);
