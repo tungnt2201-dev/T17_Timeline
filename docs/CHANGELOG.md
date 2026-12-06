@@ -9,6 +9,7 @@ Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Sta
 - **Khoảng cách dọc (px)** tuỳ chỉnh (tối thiểu 12; để trống = tự động) + nút *Gọn* / *Sát* / *Tự động*; **khoảng cách ngang** tối thiểu giữa hai node cùng hàng (mặc định 12).
 - Pan: kéo nền cuộn ngang + dọc; nút giữa chuột kéo được cả khi bấm trúng node.
 - Test mới `tests/spacing_test.py` (14 ca).
+- **Minimap đồng bộ làn**: khi Timeline có làn/nhóm, minimap thành bản đồ 2 chiều (mật độ theo làn, khung nhìn theo cuộn dọc + ngang, bấm/kéo cuộn cả hai chiều). Nút *Làn: đồng bộ/tắt* quay về dải thời gian cũ; nhớ lựa chọn. Test `tests/minimap_test.py` (9 ca).
 
 ## v3.16 (06/12/2026)
 

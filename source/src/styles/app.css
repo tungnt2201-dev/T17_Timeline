@@ -374,3 +374,4 @@ body[data-density=micro] .time-bar{height:6px;opacity:.7}
 .vw-sdrop{font-size:11px;color:#a0abb7;padding:4px 10px}
 .en-colrow{display:flex;gap:8px;align-items:center}.en-colrow input[type=color]{width:44px;padding:0 2px}
 .sp-ctl{display:inline-flex;gap:4px;align-items:center}.sp-ctl input{width:72px}.viewport{touch-action:none}
+.minimap #miniSyncBtn{flex:none;white-space:nowrap}.minimap.sync{height:80px}.minimap.sync canvas{height:68px}

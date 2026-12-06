@@ -153,7 +153,7 @@
       <div class="drawer-foot"><span>Trong suốt</span><input type="range" id="drawerTransparency" min="0" max="100" value="0"><output id="drawerTransparencyOut">0%</output><label class="drawer-auto"><input type="checkbox" id="drawerAutoAvoid" checked> tránh node</label></div>
     </section>
   </div>
-  <div class="minimap"><canvas id="minimapCanvas" height="32" title="Click để di chuyển nhanh trên Timeline"></canvas><span class="statusbar-text" id="timelineStatus"></span></div>
+  <div class="minimap" id="minimapBar"><button class="btn small active" id="miniSyncBtn" aria-pressed="true" title="Đồng bộ làn: minimap hiện cả làn và vị trí cuộn dọc. Tắt: chỉ dải thời gian">Làn: đồng bộ</button><canvas id="minimapCanvas" height="32" title="Click / kéo để di chuyển nhanh trên Timeline"></canvas><span class="statusbar-text" id="timelineStatus"></span></div>
 </main>
 </div>
 <button class="editor-toggle" id="editorReveal" title="Hiện Edit panel"><svg class="ic"><use href="#i-panel"/></svg></button><button class="btn focus-exit" id="focusExit">Thoát Focus (Esc)</button>
