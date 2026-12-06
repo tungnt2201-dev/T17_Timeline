@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Chuẩn bị môi trường build T17 Timeline v3.15 (Windows x64, Neutralinojs 6.11.0).
+  Chuẩn bị môi trường build T17 Timeline v3.16 (Windows x64, Neutralinojs 6.11.0).
 .DESCRIPTION
   - Kiểm tra Node.js >= 18 và npm.
   - Cài công cụ build đã ghim phiên bản (npm ci): @neutralinojs/neu 11.8.0, @neutralinojs/lib 6.11.0.

@@ -103,6 +103,14 @@ Nút **Góc nhìn**. Mọi góc nhìn đọc cùng một dữ liệu; sửa ở 
 
 Thuộc tính của từng loại sửa ở **Đối tượng → Loại & cấp** (thêm/bớt thuộc tính, kiểu, “theo thời gian”). Giá trị theo thời gian và quan hệ của một đối tượng sửa trong form đối tượng (tab Danh sách → Sửa).
 
+## 3e. Thời lượng, lọc theo đối tượng, thứ tự kể (v3.16)
+
+- Sự kiện kiểu **Khoảng** hiện thanh dài từ ngày bắt đầu đến ngày kết thúc (tính cả ngày cuối); **Đang diễn ra** kéo đến hôm nay; **Hạn** có cờ ⚑.
+- Thanh công cụ: ô **Đối tượng** lọc Timeline chỉ còn sự kiện gắn với đối tượng đó (và đơn vị trực thuộc). Ô **Bố trí** có thêm *Làn theo: <loại đối tượng>*.
+- **Góc nhìn → Tường thuật → Thứ tự kể**: tạo hồi, thêm sự kiện có sẵn, kéo thả để đổi thứ tự. Đổi thứ tự không đổi ngày; xóa khỏi thứ tự kể không xóa sự kiện.
+- **Góc nhìn → Bảng → Tất cả**: mọi đối tượng và sự kiện kèm ID.
+- Kéo nền Timeline (chuột trái giữ) để cuộn cả ngang lẫn dọc.
+
 ## 4. Excel Live
 
 1. **Excel Live → Liên kết / chọn lại Excel** → chọn workbook `.xlsx` hoặc `.xlsm` (hộp thoại Windows).

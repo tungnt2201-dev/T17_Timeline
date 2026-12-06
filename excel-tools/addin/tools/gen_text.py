@@ -9,7 +9,7 @@ import os, sys, unicodedata
 
 MSG = {
  "NOT_PLHD": "Hãy mở sheet PLHĐ của workbook đích trước khi chạy lệnh này.\nNếu đã mở đúng sheet mà vẫn báo lỗi: chạy lệnh Chẩn đoán để xem ô nào không khớp cấu trúc.",
- "BAD_MODE": "Ô B2 chưa có chế độ hợp lệ.\nChọn một trong: ALL, PLHD_GH, PLHD_GT, PLHD_ND, PLHD_TONGHOP, BB_LV, CV_AB, CV_BA.",
+ "BAD_MODE": "Ô B2 chưa có chế độ hợp lệ hoặc chế độ chưa có trong bảng cấu hình PLHD_CFG.\nChọn ALL hoặc một trong: ",
  "STATUS_BAD_MODE": "PLHĐ: ô B2 chưa có chế độ hợp lệ (ALL, PLHD_GH, PLHD_GT, ...). Cột được giữ nguyên.",
  "COL_FAIL": "Không đổi được cột hiển thị; các cột đã được hiện lại để tránh mất dữ liệu.\nChi tiết: ",
  "ALL_FAIL": "Không đặt được chế độ ALL: ",
@@ -40,6 +40,27 @@ MSG = {
  "TIP_DIAG": "Tạo báo cáo kiểm tra môi trường và cấu trúc sheet",
  "TIP_ABOUT": "Thông tin phiên bản và đường dẫn file",
  "TIP_UNINST": "Gỡ kích hoạt add-in",
+ "CFG_TITLE": "PLHD_CFG | Cấu hình ẩn/hiện cột theo chế độ ở ô B2 của sheet PLHĐ",
+ "CFG_NOTE": "Mỗi dòng = 1 cột của sheet PLHĐ. Cột PERMANENT = luôn hiện ở mọi chế độ. Cột chế độ (PLHD_GH, ...) đánh x = hiện khi B2 = chế độ đó. ALL = hiện hết. Sửa xong sheet PLHĐ tự cập nhật.",
+ "CFG_H_COL": "Cột",
+ "CFG_H_TITLE": "Tiêu đề (dòng 5 của PLHĐ)",
+ "CFG_H_GROUP": "Nhóm (dòng 4 của PLHĐ)",
+ "CFG_ALWAYS": "luôn hiện",
+ "CFG_BUILT": "Đã tạo bảng cấu hình cột (sheet PLHD_CFG) từ tiêu đề thật của sheet PLHĐ.\nBạn sửa trực tiếp ở sheet này hoặc bằng form Cấu hình cột.",
+ "CFG_FAIL": "Không tạo/cập nhật được bảng cấu hình PLHD_CFG (workbook có thể đang khóa cấu trúc hoặc sheet bị Protect).\nXem log để biết chi tiết.",
+ "CFG_NOFORM": "Chưa tạo UserForm frmPLHD_Cot nên mở bảng PLHD_CFG để bạn sửa trực tiếp.\nMuốn có form: làm theo HUONG_DAN_USERFORM_COT.md.",
+ "CFG_REBUILD_ASK": "Đặt lại bảng PLHD_CFG về mặc định? Mọi chỉnh sửa của bạn trong bảng sẽ mất.",
+ "CFG_SYNC_DONE": "Đã đồng bộ bảng PLHD_CFG theo các cột hiện tại của sheet PLHĐ (giữ dấu x cũ theo tiêu đề; cột mới được đặt PERMANENT).",
+ "CFG_MISSING": "PLHĐ: một số dòng trong PLHD_CFG không còn khớp cột nào. Hãy chạy lệnh Đồng bộ cấu hình.",
+ "CFG_ADD_PROMPT": "Tên chế độ mới (không dấu, không dấu cách, ví dụ PLHD_PS):",
+ "CFG_ADD_EXISTS": "Tên không hợp lệ hoặc đã tồn tại.",
+ "CFG_SAVED": "Đã lưu cấu hình và áp dụng cho sheet PLHĐ.",
+ "CFG_ASK_SAVE": "Có thay đổi chưa lưu.\nYes: lưu rồi tiếp tục.  No: bỏ thay đổi.  Cancel: ở lại.",
+ "CFG_NEED_TARGET": "Hãy mở form bằng nút Cấu hình cột trên thanh T17 PLHĐ (khi đang ở sheet PLHĐ).",
+ "BAR_COLS": "Cấu hình cột",
+ "TIP_COLS": "Chọn cột luôn hiện / cột hiện theo từng chế độ ở ô B2",
+ "BAR_CFGSYNC": "Đồng bộ cấu hình",
+ "TIP_CFGSYNC": "Cập nhật PLHD_CFG sau khi chèn/xóa/đổi chỗ cột của sheet PLHĐ",
 }
 
 def vb_literal(text: str) -> str:

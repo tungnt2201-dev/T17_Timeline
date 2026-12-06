@@ -1,10 +1,10 @@
 ﻿<#
 .SYNOPSIS
-  Đóng gói T17 Timeline v3.15 thành thư mục portable + ZIP + SHA-256.
+  Đóng gói T17 Timeline v3.16 thành thư mục portable + ZIP + SHA-256.
 .OUTPUTS
-  out\T17Timeline_v3.15_Portable\                     (thư mục chạy trực tiếp)
-  out\T17Timeline_v3.15_Windows_x64_Portable.zip
-  out\T17Timeline_v3.15_Windows_x64_SingleExe.zip
+  out\T17Timeline_v3.16_Portable\                     (thư mục chạy trực tiếp)
+  out\T17Timeline_v3.16_Windows_x64_Portable.zip
+  out\T17Timeline_v3.16_Windows_x64_SingleExe.zip
   out\SHA256SUMS.txt
 #>
 [CmdletBinding()]
@@ -16,7 +16,7 @@ Set-Location $src
 $build = Join-Path $src 'out\build'
 if (-not (Test-Path "$build\portable\T17Timeline.exe")) { throw 'Chưa build. Chạy scripts\build.ps1 trước.' }
 
-$ver = 'v3.15'
+$ver = 'v3.16'
 $out = Join-Path $src 'out'
 $pkg = Join-Path $out "T17Timeline_${ver}_Portable"
 $single = Join-Path $out "T17Timeline_${ver}_SingleExe"
@@ -41,7 +41,7 @@ foreach ($t in @($pkg, $single)) {
   Copy-Item "$repo\templates\*.xlsx" "$t\templates"
   Copy-Item "$repo\docs\USER_GUIDE_VI.md", "$repo\docs\BUILD_GUIDE.md", "$repo\docs\CHANGELOG.md", "$repo\docs\KNOWN_LIMITATIONS.md", "$repo\docs\MIGRATION_HTML_TO_EXE.md" "$t\docs"
   Copy-Item "$repo\THIRD_PARTY_NOTICES.txt" $t
-  Copy-Item "$src\dist\T17_Timeline_v3_15.html" "$t\T17_Timeline_v3_15.html"
+  Copy-Item "$src\dist\T17_Timeline_v3_16.html" "$t\T17_Timeline_v3_16.html"
 }
 
 $zipP = Join-Path $out "T17Timeline_${ver}_Windows_x64_Portable.zip"

@@ -1,0 +1,168 @@
+Option Explicit
+'==============================================================================
+' CODE-BEHIND cua UserForm  frmPLHD_Cot   (dan NGUYEN VAN vao cua so code cua form)
+' Cach mo cua so code: trong VBE, bam chuot phai vao form > View Code.
+'
+' Form KHONG chua logic nghiep vu: moi viec doc/ghi bang PLHD_CFG nam trong module PLHD_Cfg
+' (PLHD_Cfg_FillList, PLHD_Cfg_SaveList, PLHD_Cfg_TickGroup, ...). Form chi: hien danh sach cot
+' co o tich, cho nguoi dung doi che do dang sua, luu va ap dung ngay.
+'
+' TEN DIEU KHIEN (phai dat DUNG ten o thuoc tinh (Name) cua tung dieu khien):
+'   cboMode, lstCols, lblSummary, lblStatus,
+'   btnTickGroup, btnUntickGroup, btnTickAll, btnTickNone,
+'   btnAddMode, btnOpenSheet, btnSave, btnClose
+'==============================================================================
+
+Private mWs As Worksheet          ' sheet PLHD dang chinh
+Private mCfg As Worksheet         ' sheet PLHD_CFG cua cung workbook
+Private mKey As String            ' "PERMANENT" hoac ma che do dang hien trong danh sach
+Private mLoading As Boolean       ' True khi form tu do du lieu -> bo qua su kien Change
+Private mDirty As Boolean         ' True khi nguoi dung da doi dau tich nhung chua luu
+
+Private Sub UserForm_Initialize()
+    On Error GoTo EH
+    Set mWs = PLHD_Cfg_Target()
+    If mWs Is Nothing Then
+        MsgBox PLHD_T("CFG_NEED_TARGET"), vbExclamation, "T17 PLHD View"
+        Exit Sub
+    End If
+    Set mCfg = PLHD_Cfg_Find(mWs.Parent)
+    If mCfg Is Nothing Then Exit Sub
+    LoadModes PickStartMode()
+    Exit Sub
+EH:
+    PLHD_LogErr "frmPLHD_Cot.Initialize"
+End Sub
+
+' Che do mo dau: neu o B2 dang la che do co trong bang -> dung che do do; khong thi PERMANENT.
+Private Function PickStartMode() As String
+    Dim t As String
+    t = Trim$(CStr(mWs.Range("B2").Value2))
+    If PLHD_Cfg_ModeCol(mCfg, t) > 0 Then PickStartMode = t Else PickStartMode = CFG_KEY_PERM
+End Function
+
+' Do lai ComboBox va ListBox cho che do "key".
+Private Sub LoadModes(ByVal key As String)
+    mLoading = True
+    cboMode.List = PLHD_Cfg_ModeArray(mCfg)
+    cboMode.Value = key
+    mKey = key
+    PLHD_Cfg_FillList lstCols, mCfg, mKey
+    mDirty = False
+    mLoading = False
+    ShowSummary
+End Sub
+
+Private Sub ShowSummary()
+    lblSummary.Caption = PLHD_Cfg_RangeText(lstCols, mWs)
+End Sub
+
+' Hoi luu neu co thay doi. Tra ve False neu nguoi dung bam Cancel.
+Private Function ConfirmLeave() As Boolean
+    Dim a As VbMsgBoxResult
+    ConfirmLeave = True
+    If Not mDirty Then Exit Function
+    a = MsgBox(PLHD_T("CFG_ASK_SAVE"), vbYesNoCancel + vbQuestion, "T17 PLHD View")
+    If a = vbYes Then
+        SaveNow
+    ElseIf a = vbCancel Then
+        ConfirmLeave = False
+    End If
+End Function
+
+Private Sub SaveNow()
+    PLHD_Cfg_SaveList lstCols, mCfg, mKey
+    mDirty = False
+    PLHD_ApplyViewFor mWs, True
+    lblStatus.Caption = PLHD_T("CFG_SAVED")
+End Sub
+
+Private Sub cboMode_Change()
+    If mLoading Then Exit Sub
+    If Not ConfirmLeave() Then
+        mLoading = True
+        cboMode.Value = mKey                 ' quay lai che do cu
+        mLoading = False
+        Exit Sub
+    End If
+    mKey = cboMode.Value
+    mLoading = True
+    PLHD_Cfg_FillList lstCols, mCfg, mKey
+    mDirty = False
+    mLoading = False
+    lblStatus.Caption = ""
+    ShowSummary
+End Sub
+
+Private Sub lstCols_Change()
+    If mLoading Then Exit Sub
+    mDirty = True
+    lblStatus.Caption = ""
+    ShowSummary
+End Sub
+
+Private Sub btnTickGroup_Click()
+    mLoading = True
+    PLHD_Cfg_TickGroup lstCols, True
+    mLoading = False
+    mDirty = True
+    ShowSummary
+End Sub
+
+Private Sub btnUntickGroup_Click()
+    mLoading = True
+    PLHD_Cfg_TickGroup lstCols, False
+    mLoading = False
+    mDirty = True
+    ShowSummary
+End Sub
+
+Private Sub btnTickAll_Click()
+    mLoading = True
+    PLHD_Cfg_TickAll lstCols, True
+    mLoading = False
+    mDirty = True
+    ShowSummary
+End Sub
+
+Private Sub btnTickNone_Click()
+    mLoading = True
+    PLHD_Cfg_TickAll lstCols, False
+    mLoading = False
+    mDirty = True
+    ShowSummary
+End Sub
+
+Private Sub btnAddMode_Click()
+    Dim t As String
+    If Not ConfirmLeave() Then Exit Sub
+    t = InputBox(PLHD_T("CFG_ADD_PROMPT"), "T17 PLHD View")
+    If Len(Trim$(t)) = 0 Then Exit Sub
+    If PLHD_Cfg_AddMode(mWs, mCfg, t) Then
+        LoadModes Trim$(t)
+    Else
+        MsgBox PLHD_T("CFG_ADD_EXISTS"), vbExclamation, "T17 PLHD View"
+    End If
+End Sub
+
+Private Sub btnOpenSheet_Click()
+    If Not ConfirmLeave() Then Exit Sub
+    Unload Me
+    mCfg.Activate
+End Sub
+
+Private Sub btnSave_Click()
+    SaveNow
+    ShowSummary
+End Sub
+
+Private Sub btnClose_Click()
+    If ConfirmLeave() Then Unload Me
+End Sub
+
+' Dong bang nut X cua cua so: cung hoi luu neu con thay doi.
+Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+    If CloseMode = 0 Then
+        If Not ConfirmLeave() Then Cancel = 1
+    End If
+End Sub

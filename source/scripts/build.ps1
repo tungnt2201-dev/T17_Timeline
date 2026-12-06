@@ -1,11 +1,11 @@
 ﻿<#
 .SYNOPSIS
-  Build T17 Timeline v3.15 cho Windows x64.
+  Build T17 Timeline v3.16 cho Windows x64.
 .DESCRIPTION
-  1. Lắp ráp HTML một file (tools/build.mjs) → resources\index.html + dist\T17_Timeline_v3_15.html
+  1. Lắp ráp HTML một file (tools/build.mjs) → resources\index.html + dist\T17_Timeline_v3_16.html
   2. neu build --release            → bản portable: T17Timeline.exe + resources.neu
   3. neu build --embed-resources    → bản Single Executable (tài nguyên nhúng trong EXE)
-  neu tự gắn icon + thông tin phiên bản (applicationName, version 3.15.0, applicationIcon) vào EXE Windows.
+  neu tự gắn icon + thông tin phiên bản (applicationName, version 3.16.0, applicationIcon) vào EXE Windows.
   Kết quả đặt trong out\build\portable và out\build\single.
 #>
 [CmdletBinding()]
