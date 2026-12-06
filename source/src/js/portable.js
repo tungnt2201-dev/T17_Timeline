@@ -281,7 +281,7 @@ Appearance.diamondColor=function(hex,pal){
 };
 /* Hình thoi: thẻ co theo nội dung, tag thành chấm tròn viết tắt đặt ngay dưới ngày */
 Portable.flatLayout=function(){
- const w=Timeline.world;if(!w||!Appearance.active()||Appearance.cfg.style!=='diamond')return;
+ const w=Timeline.world;if(!w||!Appearance.active()||Appearance.cfg.style!=='diamond'||Timeline.micro?.())return;
  const cards=[...w.querySelectorAll('.note-card')];if(!cards.length)return;
  for(const c of cards){c.style.height='auto';c.style.width=`${Math.max(150,parseFloat(c.style.width)||220)}px`;}
  const rows=new Map([...w.querySelectorAll('.note-tag-row')].map(r=>[r.dataset.for,r]));

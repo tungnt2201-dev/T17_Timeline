@@ -52,3 +52,5 @@
   CI chạy EXE ở chế độ server (`--mode=cloud`) và kiểm tra Native API qua Microsoft Edge.
 - TC03/TC04/TC12 với workbook Excel Live thật chỉ chạy được trên bản HTML trong Chromium (đã đạt); trên EXE cần
   kiểm thử thủ công vì workbook nghiệp vụ không được đưa lên repo/CI.
+
+- Giai đoạn dự án (PR-02a): nhận diện bằng từ khóa tiêu đề nên có thể sai với tiêu đề lạ; chặng "Thực hiện hợp đồng" dùng dải màu riêng (giả định, chưa được người dùng xác nhận). Cài đặt giai đoạn/mật độ không đi theo file JSON hay Excel (lưu theo máy). Chưa thử trên Windows/WebView2 thật.
