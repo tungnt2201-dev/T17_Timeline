@@ -2,7 +2,7 @@ Attribute VB_Name = "PLHD_View"
 Option Explicit
 '==============================================================================
 ' MODULE  : PLHD_View            (loi chinh cua add-in T17 PLHD View)
-' PHIEN BAN: 1.0.0 (goc: PLHD_View.bas cua T17 Timeline v3.15)
+' PHIEN BAN: 1.1.0 (goc: PLHD_View.bas cua T17 Timeline v3.15)
 '------------------------------------------------------------------------------
 ' MUC DICH
 '   An/hien COT cua sheet "PLHD" (ten that: "PLH" & ChrW(272)) theo che do ghi
@@ -14,7 +14,10 @@ Option Explicit
 '   - modPLHD_Text.bas    : van ban tieng Viet (ham PLHD_T)
 '   Hai file tren phai duoc import CUNG module nay neu khong dung file .xlam.
 '
-' MA TRAN CHE DO (o B2) -> VUNG CONG HIEN
+' CAU HINH TUNG COT (v1.1): sheet PLHD_CFG trong workbook (xem module PLHD_Cfg). Khi co sheet nay,
+'   ma tran vung ben duoi chi dung de TAO bang mac dinh; viec an/hien doc theo bang.
+'
+' MA TRAN CU (chi con la mac dinh khi tao PLHD_CFG; neu CHUA co PLHD_CFG van dung nhu cu)
 '   ALL=T:BL  PLHD_GH=T:AA  PLHD_GT=AB:AI  PLHD_ND=AJ:AP  PLHD_TONGHOP=T:AP
 '   BB_LV=AQ:AX  CV_AB=AY:BE  CV_BA=BF:BL      (cot A:I va S luon hien)
 '   Cot J:R (tra cuu hop dong) chi hien o che do ALL; dung PLHD_ToggleContext de bat/tat.
@@ -179,6 +182,7 @@ End Sub
 Public Sub PLHD_ApplyViewFor(ByVal ws As Worksheet, Optional ByVal silent As Boolean = False)
     Dim modeText As String, area As String, v As Variant
     Dim oldScreen As Boolean, changed As Boolean, errText As String
+    Dim cfg As Worksheet, missing As Long
 
     If Not PLHD_IsTarget(ws) Then Exit Sub
 
@@ -190,6 +194,35 @@ Public Sub PLHD_ApplyViewFor(ByVal ws As Worksheet, Optional ByVal silent As Boo
         modeText = UCase$(Trim$(CStr(v)))
     End If
 
+    ' CACH MOI (v1.1): neu workbook co sheet PLHD_CFG -> an/hien theo tung cot trong bang do.
+    Set cfg = PLHD_Cfg_Find(ws.Parent)
+    If Not cfg Is Nothing Then
+        oldScreen = Application.ScreenUpdating
+        On Error GoTo Failed
+        Application.ScreenUpdating = False
+        changed = True
+        If PLHD_Cfg_Apply(ws, cfg, modeText, missing) Then
+            Application.ScreenUpdating = oldScreen
+            If missing > 0 Then
+                PLHD_Log "ERR", "PLHD_CFG: " & missing & " dong khong tim thay cot tuong ung (hay chay Dong bo cau hinh)"
+                PLHD_StatusMsg PLHD_T("CFG_MISSING")
+            End If
+            PLHD_Log "DBG", "ApplyView(cfg) mode=" & modeText
+            Exit Sub
+        End If
+        Application.ScreenUpdating = oldScreen
+        On Error GoTo 0
+        changed = False
+        PLHD_Log "INF", "B2 khong co trong PLHD_CFG: '" & modeText & "'"
+        If silent Then
+            PLHD_StatusMsg PLHD_T("STATUS_BAD_MODE")
+        Else
+            MsgBox PLHD_T("BAD_MODE") & PLHD_Cfg_ModeText(cfg), vbExclamation, "T17 PLHD View"
+        End If
+        Exit Sub
+    End If
+
+    ' CACH CU (chua co PLHD_CFG): dung ma tran vung gan cung.
     area = PLHD_AreaForMode(modeText)
     If Len(area) = 0 Then
         PLHD_Log "INF", "B2 khong hop le: '" & modeText & "' (sheet " & ws.Parent.Name & ")"
