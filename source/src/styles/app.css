@@ -387,3 +387,5 @@ body[data-density=micro] .time-bar{height:6px;opacity:.7}
 .topbar,.editor,.timeline-toolbar{zoom:var(--uiz,1)}
 .minimap .statusbar-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:42%}
 .uiz-ctl{display:inline-flex;align-items:center;gap:4px}.uiz-ctl b{min-width:44px;text-align:center;font-weight:600}
+.xr-table{width:100%;border-collapse:collapse;font-size:12.5px}.xr-table th,.xr-table td{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}.xr-bad{color:#b34a3a}.xr-ok{color:#2f7a4f}
+.xr-act{white-space:nowrap}.xr-in{width:96px;margin-right:4px}.xr-act .btn{margin:0 2px 2px 0}
