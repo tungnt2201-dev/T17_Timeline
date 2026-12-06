@@ -1,0 +1,63 @@
+{
+ "machine": {
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 2
+ },
+ "date": "06/12/2026 21:36",
+ "theme": false,
+ "runs": [
+  {
+   "n": 1000,
+   "relations": 100,
+   "load_ms": 83.8,
+   "zoom_p50": 18.7,
+   "zoom_p95": 53.3,
+   "pan_p50": 13.1,
+   "pan_p95": 26.6,
+   "search_p50": 2.4,
+   "search_p95": 2.7,
+   "select_ms": 32.1,
+   "dom_fit": 800,
+   "dom_zoom": 1197,
+   "heap_mb": 19,
+   "lanes": 48,
+   "errors": []
+  },
+  {
+   "n": 5000,
+   "relations": 500,
+   "load_ms": 146.5,
+   "zoom_p50": 23.5,
+   "zoom_p95": 76.3,
+   "pan_p50": 12.4,
+   "pan_p95": 24.4,
+   "search_p50": 4.7,
+   "search_p95": 10.9,
+   "select_ms": 18,
+   "dom_fit": 720,
+   "dom_zoom": 1094,
+   "heap_mb": 21,
+   "lanes": 1353,
+   "errors": []
+  },
+  {
+   "n": 10000,
+   "relations": 1000,
+   "load_ms": 300.2,
+   "zoom_p50": 47.3,
+   "zoom_p95": 69.2,
+   "pan_p50": 12.4,
+   "pan_p95": 15.5,
+   "search_p50": 9.6,
+   "search_p95": 18.2,
+   "select_ms": 39.4,
+   "dom_fit": 800,
+   "dom_zoom": 861,
+   "heap_mb": 43,
+   "lanes": 1541,
+   "errors": []
+  }
+ ],
+ "browser": "158.0.8127.88"
+}

@@ -285,8 +285,8 @@ Portable.flatLayout=function(){
  const cards=[...w.querySelectorAll('.note-card')];if(!cards.length)return;
  for(const c of cards){c.style.height='auto';c.style.width=`${Math.max(150,parseFloat(c.style.width)||220)}px`;}
  const rows=new Map([...w.querySelectorAll('.note-tag-row')].map(r=>[r.dataset.for,r]));
- const hs=cards.map(c=>c.offsetTop+c.offsetHeight);
- cards.forEach((c,i)=>{const r=rows.get(c.dataset.id);if(!r)return;r.style.top=`${hs[i]+2}px`;r.style.left=`${c.offsetLeft}px`;r.style.width='auto';r.style.overflow='visible';
+ const hs=cards.map(c=>c.offsetTop+c.offsetHeight),lf=cards.map(c=>c.offsetLeft); /* đọc hết trước, ghi sau: tránh dàn trang lặp lại theo từng thẻ */
+ cards.forEach((c,i)=>{const r=rows.get(c.dataset.id);if(!r)return;r.style.top=`${hs[i]+2}px`;r.style.left=`${lf[i]}px`;r.style.width='auto';r.style.overflow='visible';
   for(const t of r.querySelectorAll('.note-tag-mini')){if(t.dataset.ini)continue;const full=t.textContent.trim(),w2=full.split(/[\s_\-·.\/]+/).filter(Boolean),ini=(w2.length>1?w2[0][0]+w2[1][0]:full.slice(0,2)).toUpperCase();t.title=full;t.dataset.ini=ini;t.textContent=ini;}});
 };
 {const rv=Timeline.renderVisible.bind(Timeline);Timeline.renderVisible=function(){const r=rv();try{Portable.flatLayout();}catch(e){console.warn('flatLayout',e);}return r;};}

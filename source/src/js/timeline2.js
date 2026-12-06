@@ -285,3 +285,7 @@ ColorPicker.init();
 /* v3.16.3 — bỏ khung gợi ý gốc của trình duyệt (khung trắng, ngắn) trên thẻ node: đã có khung tối đầy đủ #hoverTip.
    Nội dung title được giữ ở data-tip; tooltip của nút con (vd. biểu tượng thư mục) không bị ảnh hưởng. */
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('.note-card');if(c&&c.hasAttribute('title')){if(c.title&&!c.dataset.tip)c.dataset.tip=c.title;c.removeAttribute('title');}},true);
+
+/* v3.16.4 — hiệu năng: minimap đọc kích thước (buộc dàn trang lần 2) ngay giữa lúc vẽ → dồn về một lần mỗi khung hình, sau khi vẽ xong. */
+{const real=Timeline.renderMinimap.bind(Timeline);Timeline.renderMinimapNow=function(){cancelAnimationFrame(this._mmRaf);this._mmRaf=0;return real();};
+ Timeline.renderMinimap=function(){if(this._mmRaf)return;this._mmRaf=requestAnimationFrame(()=>{this._mmRaf=0;try{real();}catch(e){console.warn('minimap',e);}});};}
