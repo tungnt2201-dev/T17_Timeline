@@ -4,6 +4,13 @@ Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng 
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
 
+## v3.16.3 — Excel Live đọc cả ngày sai (gộp v3.16.2: kéo thanh thời lượng, cỡ giao diện, add-in v1.2)
+
+- Ngày viết sai/trống/ngoài 2000–2099 (HDCP và T17_EVENTS) **không còn chặn lần đọc**: dòng vẫn được nạp, gắn tag *Ngày sai*, nằm ở Danh sách/Chưa xếp lịch.
+- Mục **Cần soát** trong cửa sổ Excel Live: ô nguồn, giá trị gốc, lý do; nút *Sửa ngày (T17)*, *Bỏ qua*, *Hoàn lại*, *Mở note*. Nút Excel Live hiện ⚠ số mục.
+- Sửa/bỏ qua chỉ lưu trong T17 và được giữ qua các lần đồng bộ; file Excel không bao giờ bị ghi (kiểm SHA-256). Khi Excel đổi giá trị ô, mục cần soát tự cập nhật.
+- Test mới: `tests/excel_issue_test.py` (11).
+
 ## v3.16.2 (chưa phát hành) — chỉnh thời lượng trực tiếp
 - Thanh thời lượng trên Timeline kéo được: **kéo thân** dịch cả khoảng, **kéo hai đầu** đổi ngày bắt đầu/kết thúc (làm tròn theo ngày, có chú thích ngày + số ngày khi kéo). Note từ Excel và ngày chỉ có tháng/năm được chặn kèm thông báo.
 - Form note: ô **Số ngày** (tính cả ngày đầu và cuối) liên động với Ngày kết thúc.

@@ -181,3 +181,31 @@ const UiScale={min:.9,max:1.3,step:.05,z:1,
     try{Timeline.minDate&&Timeline.renderVisible();}catch{}});}
 };
 {const init=App.init.bind(App);App.init=function(){init();try{UiScale.init();}catch(er){console.error('UiScale',er);}};}
+
+/* v3.17 — Excel Live: ngày sai KHÔNG chặn việc đọc. Dòng vẫn được nạp đủ; ô ngày sai ghi lại nguyên văn + vị trí ô,
+   hiện ở "Cần soát". Người dùng sửa ngày (chỉ trong T17) hoặc bỏ qua (ẩn trong T17). File Excel không bao giờ bị ghi. */
+const ExcelReview={
+  showIgnored:false,
+  items(){return Data.notes.filter(n=>n.excel&&(n.excel.syncStatus==='invalid'||n.excel.syncStatus==='ignored'||(n.excel.review?.date&&n.excel.issue)));},
+  canWrite(){if(Store.readOnly||!Instance.owner){U.toast('Chỉ bản đang giữ quyền ghi mới sửa được');return false;}return true;},
+  patch(id,fn){if(!this.canWrite())return false;const i=Data.notes.findIndex(n=>n.id===id);if(i<0)return false;const n=Data.notes[i],ex={...n.excel};fn(ex,n);const next=Data.sanitize({...n,excel:ex,date_tag:ex._date??n.date_tag});delete next.excel._date;Data.notes[i]=next;Data.save();App.refresh();ExcelSourceManager.render();return true;},
+  setDate(id,text){const d=U.parseDate(String(text||'').trim());if(!d){U.toast('Ngày cần dạng dd/mm/yyyy');return false;}const iso=U.fmtDate(d);return this.patch(id,ex=>{ex.review={for:ex.issue?.raw??'',date:iso};ex.syncStatus='dated';ex._date=iso;ex.generatedTags=(ex.generatedTags||[]).filter(t=>t!=='Ngày sai');});},
+  ignore(id){return this.patch(id,ex=>{ex.review={for:ex.issue?.raw??'',ignored:true};ex.syncStatus='ignored';});},
+  restore(id){return this.patch(id,ex=>{ex.review=null;ex.syncStatus='invalid';});},
+  render(){
+    const box=U.$('#xlReview');if(!box)return;const all=this.items(),shown=all.filter(n=>this.showIgnored||n.excel.syncStatus!=='ignored');
+    const open=all.filter(n=>n.excel.syncStatus==='invalid').length,snap=ExcelSourceManager.last?.issues||[];
+    const attached=new Set(all.map(n=>n.excel.issue?.cell));const extra=snap.filter(x=>!attached.has(x.cell));
+    const nEl=U.$('#xlReviewN');if(nEl)nEl.textContent=open||extra.length?`(${open+extra.length})`:'';
+    const top=U.$('#excelLiveTop');if(top)top.textContent=open?`Excel Live ⚠${open}`:'Excel Live';
+    const row=n=>{const x=n.excel,is=x.issue||{},st=x.syncStatus;const stText=st==='invalid'?'<b class="xr-bad">Ngày sai – chưa lên Timeline</b>':st==='ignored'?'<span class="muted">Đã bỏ qua trong T17</span>':'<span class="xr-ok">Đã sửa trong T17: '+U.esc(x.review?.date?TimeCore.format(x.review.date):'')+'</span>';
+      return `<tr data-id="${U.esc(n.id)}"><td>${U.esc(n.title)}<div class="muted">${U.esc(x.values?.['Số TTr']||'')} · ${U.esc(x.values?.['Số gói thầu']||'')}</div></td><td><code>${U.esc(is.cell||x.sourceCell||'')}</code></td><td><code>${is.raw===''?'(trống)':U.esc(is.raw??'')}</code><div class="muted">${U.esc(is.msg||'')}</div></td><td>${stText}</td><td class="xr-act">${st==='ignored'||st==='dated'?'<button class="btn small" data-xr="restore">Hoàn lại</button>':`<input class="xr-in" placeholder="dd/mm/yyyy" aria-label="Ngày đúng"><button class="btn small primary" data-xr="fix">Sửa ngày (T17)</button><button class="btn small danger" data-xr="ignore" title="Chỉ ẩn trong T17, Excel không đổi">Bỏ qua</button>`}<button class="btn small" data-xr="open">Mở note</button></td></tr>`;};
+    const ex=extra.map(x=>`<tr><td>${U.esc(x.label||x.header||'')}<div class="muted">${U.esc(x.submission||'')} · ${U.esc(x.package||'')}</div></td><td><code>${U.esc(x.cell)}</code></td><td><code>${x.raw===''?'(trống)':U.esc(x.raw)}</code><div class="muted">${U.esc(x.msg||'')}</div></td><td colspan="2" class="muted">Ô sai nhưng sự kiện khác cùng nhóm đã có ngày hợp lệ; chỉ cảnh báo.</td></tr>`).join('');
+    box.innerHTML=(shown.length||ex?`<table class="xr-table"><thead><tr><th>Hồ sơ</th><th>Ô trong Excel</th><th>Giá trị đọc được / lý do</th><th>Trạng thái</th><th>Việc làm</th></tr></thead><tbody>${shown.map(row).join('')}${ex}</tbody></table>`:'<p class="muted">Không có dòng nào cần soát.</p>')
+      +`<label class="muted"><input type="checkbox" id="xrShowIgn"${this.showIgnored?' checked':''}> Hiện cả mục đã bỏ qua (${all.filter(n=>n.excel.syncStatus==='ignored').length})</label><p class="muted">Dòng có ngày sai vẫn được đọc đủ và nằm ở Danh sách / Chưa xếp lịch, gắn tag <b>Ngày sai</b>. Sửa ngày hay bỏ qua chỉ áp dụng trong T17; file Excel không bao giờ bị ghi. Khi bạn sửa ô trong Excel và lưu, lần đọc sau tự cập nhật.</p>`;
+    const ck=U.$('#xrShowIgn');if(ck)ck.onchange=()=>{this.showIgnored=ck.checked;this.render();};
+    box.onclick=e=>{const b=e.target.closest('[data-xr]');if(!b)return;const tr=b.closest('tr'),id=tr?.dataset.id;if(!id)return;const k=b.dataset.xr;
+      if(k==='fix')this.setDate(id,tr.querySelector('.xr-in').value);else if(k==='ignore')this.ignore(id);else if(k==='restore')this.restore(id);else if(k==='open'){U.$('#excelLiveOverlay').classList.remove('open');Editor.open(id,true);}};
+  }
+};
+{const r=ExcelSourceManager.render.bind(ExcelSourceManager);ExcelSourceManager.render=function(){r();try{ExcelReview.render();}catch(e){console.error('ExcelReview',e);}};}

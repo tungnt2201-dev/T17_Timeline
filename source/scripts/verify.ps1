@@ -20,7 +20,7 @@ foreach ($r in $required) { Check "có $r" (Test-Path (Join-Path $pkg $r)) }
 $exe = Join-Path $pkg 'T17Timeline.exe'
 $vi = (Get-Item $exe).VersionInfo
 Check 'ProductName = T17 Timeline' ($vi.ProductName -eq 'T17 Timeline') "($($vi.ProductName))"
-Check 'FileVersion 3.16.0' ($vi.FileVersion -like '3.16.0*') "($($vi.FileVersion))"
+Check 'FileVersion 3.16.3' ($vi.FileVersion -like '3.16.3*') "($($vi.FileVersion))"
 $size = (Get-Item $exe).Length
 Check 'EXE nhỏ gọn (< 15 MB)' ($size -lt 15MB) ("({0:N1} MB)" -f ($size / 1MB))
 $bytes = [IO.File]::ReadAllBytes($exe)
