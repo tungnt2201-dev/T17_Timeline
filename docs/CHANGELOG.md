@@ -4,6 +4,12 @@ Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng 
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
 
+## v3.16.4 (chưa phát hành) — hiệu năng zoom kiểu hình thoi (mốc M1, 5.000 event)
+
+- Kiểu **hình thoi**: dàn trang chỉ còn một lần mỗi khung hình khi zoom (trước đó buộc dàn trang lặp lại theo từng thẻ có tag, và thêm một lần do minimap). Minimap được vẽ sau khi vẽ xong, gộp một lần mỗi khung hình.
+- Đo trên máy ảo 2 nhân, dữ liệu tổng hợp, zoom p95: **5.000 note 196 → 61 ms; 10.000 note 155 → 100 ms** (kiểu hình thoi); kiểu thẻ 64 → 76 ms (nhiễu đo, vẫn ≤ 100). Chi tiết: `docs/architecture/bench_2026-12-06_*.json`. Các mốc M1 khác (tải, pan, tìm kiếm, bộ nhớ, DOM) đều đạt.
+- Số đo chỉ là tương đối trên máy ảo; cần chạy lại `tests/bench.py` trên máy Windows tham chiếu.
+
 ## v3.16.3 — Excel Live đọc cả ngày sai (gộp v3.16.2: kéo thanh thời lượng, cỡ giao diện, add-in v1.2)
 - Đối tượng → Loại & cấp: **thêm loại xong form ở lại** chế độ sửa loại đó (không xóa trắng) để thêm thuộc tính tiếp; bấm *Lưu thay đổi* để chốt. Test `tests/typestay_test.py` (7).
 - Sửa: xóa database / không còn dữ liệu thì minimap được xóa theo (trước đây còn lưu hình cũ). Test `minimap_clear_test.py` (3).
