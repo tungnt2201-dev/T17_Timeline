@@ -42,3 +42,64 @@ const TimelineX={
 {const rv=Timeline.renderVisible.bind(Timeline);Timeline.renderVisible=function(){const r=rv();try{TimelineX.paintBars();}catch(e){console.warn('paintBars',e);}return r;};}
 {const rf=App.refresh.bind(App);App.refresh=function(...a){const r=rf(...a);try{TimelineX.renderFilter();}catch{}return r;};}
 {const init=App.init.bind(App);App.init=function(){init();try{TimelineX.init();}catch(e){console.error('TimelineX.init',e);}};}
+
+/* v3.17 — khoảng cách node tuỳ chỉnh, ẩn/hiện biểu tượng thư mục, pan tự do 2 chiều */
+Object.assign(Timeline,{rowPx:null,colGap:12,showFolder:true});
+{const prevMin=Timeline.minLaneGap.bind(Timeline);
+ Timeline.autoRowGap=function(p=this.displayProfile()){return prevMin(p);};
+ Timeline.minLaneGap=function(p=this.displayProfile()){return Number.isFinite(this.rowPx)&&this.rowPx>0?this.rowPx:prevMin(p);};}
+TimelineX.initSpacing=function(){
+  const T=Timeline,num=(k,d)=>{const v=parseFloat(localStorage.getItem(k));return Number.isFinite(v)?v:d;};
+  T.rowPx=num('t17timeline_row_px',null);T.colGap=num('t17timeline_col_gap',12);T.showFolder=localStorage.getItem('t17timeline_show_folder')!=='0';
+  const row=U.$('#spRow'),col=U.$('#spCol'),fb=U.$('#btnToggleFolder');if(!row||!col||!fb)return;
+  const sync=()=>{row.value=T.rowPx==null?'':T.rowPx;col.value=T.colGap;fb.classList.toggle('active',T.showFolder);fb.innerHTML=`${U.icon(T.showFolder?'check':'x')}${T.showFolder?'Hiện':'Ẩn'}`;fb.setAttribute('aria-pressed',String(T.showFolder));};
+  const setRow=v=>{T.rowPx=v==null||!(v>0)?null:U.clamp(Math.round(v),12,400);try{T.rowPx==null?localStorage.removeItem('t17timeline_row_px'):localStorage.setItem('t17timeline_row_px',T.rowPx);}catch{}T.laneGap=T.rowPx??T.minLaneGap();sync();T.rebuild();};
+  row.onchange=()=>setRow(row.value===''?null:+row.value);
+  U.$('#spRowAuto').onclick=()=>setRow(null);
+  const presets=()=>{const keep=T.rowPx;T.rowPx=null;const auto=T.autoRowGap(),h=T.displayProfile().h;T.rowPx=keep;const gon=Math.min(h+4,Math.round(auto*.8));return{gon,sat:Math.min(Math.round(h*.55),Math.round(gon*.75))};};U.$('#spRowCompact').onclick=()=>setRow(presets().gon);U.$('#spRowTight').onclick=()=>setRow(presets().sat);
+  col.onchange=()=>{T.colGap=U.clamp(Math.round(+col.value||0),0,200);try{localStorage.setItem('t17timeline_col_gap',T.colGap);}catch{}sync();T.rebuild();};
+  fb.onclick=()=>{T.showFolder=!T.showFolder;try{localStorage.setItem('t17timeline_show_folder',T.showFolder?'1':'0');}catch{}sync();T.renderVisible();};
+  sync();if(T.rowPx!=null)T.laneGap=T.rowPx;
+};
+{const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initSpacing();Timeline.rebuild();}catch(e){console.error('initSpacing',e);}};}
+/* pan tự do: nút giữa chuột kéo được cả khi bấm trúng node */
+{const start=()=>{const T=Timeline;T.vp.addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();T.hideQuickbar();T.dragging=true;T.lastX=e.clientX;T.lastY=e.clientY;T.vp.classList.add('dragging');},true);};
+ const init=App.init.bind(App);App.init=function(){init();try{start();}catch(e){console.error('pan',e);}};}
+
+/* v3.17 — minimap đồng bộ làn (2 chiều) + công tắc */
+Object.assign(Timeline,{miniSync:true});
+{const flat=Timeline.renderMinimap.bind(Timeline);
+ Timeline.miniIs2D=function(){const wh=parseFloat(this.world.style.height)||0;return !!this.miniSync&&wh>this.vp.clientHeight*1.05;};
+ Timeline.renderMinimap=function(){
+  const bar=U.$('#minimapBar');const on=this.miniIs2D();if(bar)bar.classList.toggle('sync',on);
+  if(!on){const c=U.$('#minimapCanvas');if(c&&c.height>40*(window.devicePixelRatio||1)){c.height=32;}return flat();}
+  const c=U.$('#minimapCanvas');if(!c||!this.minDate||!this.maxDate)return;
+  const rr=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(10,Math.floor(rr.width)),h=68;
+  if(c.width!==Math.floor(w*dpr)||c.height!==Math.floor(h*dpr)){c.width=Math.floor(w*dpr);c.height=Math.floor(h*dpr);}
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const wh=parseFloat(this.world.style.height)||this.vp.scrollHeight,days=Math.max(1,U.dayDiff(this.maxDate,this.minDate));
+  (this.groupBands||[]).forEach((b,i)=>{const y=b.y/wh*h,bh=Math.max(1,b.height/wh*h);if(i%2===0){ctx.fillStyle='rgba(120,150,175,.10)';ctx.fillRect(0,y,w,bh);}ctx.fillStyle='rgba(120,150,175,.35)';ctx.fillRect(0,y,w,.5);});
+  const cw=3,ch=3,cols=Math.ceil(w/cw),rows=Math.ceil(h/ch),g=new Uint16Array(cols*rows),bad=new Uint8Array(cols*rows);
+  for(const it of this.layout){const cx=Math.min(cols-1,Math.max(0,Math.floor(U.dayDiff(it.d,this.minDate)/days*w/cw))),cy=Math.min(rows-1,Math.max(0,Math.floor((it.y||0)/wh*h/ch))),k=cy*cols+cx;g[k]++;if(RuleEngine.byNote.has(it.n.id))bad[k]=Math.max(bad[k],RuleEngine.severityOf(it.n.id)==='error'?2:1);}
+  const mx=Math.max(1,...g);
+  for(let k=0;k<g.length;k++){if(!g[k])continue;const x=(k%cols)*cw,y=Math.floor(k/cols)*ch;ctx.fillStyle=bad[k]===2?'#c9534f':bad[k]===1?'#d49a2a':`rgba(77,127,159,${.35+.65*Math.min(1,g[k]/Math.max(2,mx*.5))})`;ctx.fillRect(x,y,cw-.5,ch-.5);}
+  const L=U.clamp((-this.panX)/(days*this.pxDay),0,1),R=U.clamp((this.vp.clientWidth-this.panX)/(days*this.pxDay),0,1),T=U.clamp(this.vp.scrollTop/wh,0,1),B=U.clamp((this.vp.scrollTop+this.vp.clientHeight)/wh,0,1);
+  const bx=L*w,bw=Math.max(4,(R-L)*w),by=T*h,bh=Math.max(4,(B-T)*h);
+  ctx.fillStyle='rgba(73,126,161,.14)';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle='#4d7f9f';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+ };}
+TimelineX.initMinimap=function(){
+  const T=Timeline,c=U.$('#minimapCanvas'),btn=U.$('#miniSyncBtn');if(!c||!btn)return;
+  try{T.miniSync=localStorage.getItem('t17timeline_mini_sync')!=='0';}catch{}
+  const sync=()=>{btn.classList.toggle('active',T.miniSync);btn.setAttribute('aria-pressed',String(T.miniSync));btn.textContent=T.miniSync?'Làn: đồng bộ':'Làn: tắt';};
+  btn.onclick=()=>{T.miniSync=!T.miniSync;try{localStorage.setItem('t17timeline_mini_sync',T.miniSync?'1':'0');}catch{}sync();T.renderMinimap();};
+  const go=e=>{if(!T.minDate||!T.maxDate)return;const r=c.getBoundingClientRect(),days=U.dayDiff(T.maxDate,T.minDate),rx=U.clamp((e.clientX-r.left)/r.width,0,1);
+    T.panX=T.vp.clientWidth/2-days*rx*T.pxDay;T.world.style.transform=`translateX(${T.panX}px)`;
+    if(T.miniIs2D()){const wh=parseFloat(T.world.style.height)||T.vp.scrollHeight,ry=U.clamp((e.clientY-r.top)/r.height,0,1);T.vp.scrollTop=U.clamp(ry*wh-T.vp.clientHeight/2,0,Math.max(0,wh-T.vp.clientHeight));}
+    T.renderVisible();};
+  c.onclick=null;let drag=false;
+  c.addEventListener('pointerdown',e=>{if(e.button!==0)return;T.hideQuickbar();drag=true;try{c.setPointerCapture(e.pointerId);}catch{}go(e);});
+  c.addEventListener('pointermove',e=>{if(drag)go(e);});
+  const end=e=>{drag=false;try{c.releasePointerCapture(e.pointerId);}catch{}};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  sync();T.renderMinimap();
+};
+{const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initMinimap();}catch(e){console.error('initMinimap',e);}};}
