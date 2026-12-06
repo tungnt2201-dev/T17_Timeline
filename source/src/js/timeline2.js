@@ -103,3 +103,81 @@ TimelineX.initMinimap=function(){
   sync();T.renderMinimap();
 };
 {const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initMinimap();}catch(e){console.error('initMinimap',e);}};}
+
+/* v3.17 — kéo / giãn thanh thời lượng + ô "Số ngày" */
+TimelineX.setSpan=function(id,start,end){
+  const n=Data.notes.find(x=>x.id===id);if(!n)return false;
+  if(n.excel){U.toast('Note từ Excel: sửa ngày ở file nguồn');return false;}
+  const time=TimeCore.normalize({...n.time,kind:'DURATION',start,end});
+  if(TimeCore.validate(time).some(x=>x.severity==='error')){U.toast('Khoảng thời gian không hợp lệ');return false;}
+  Data.upsert({...n,time,date_tag:TimeCore.legacyDateTag(time),updated_at:new Date().toISOString()});App.refresh();return true;
+};
+TimelineX.bindBars=function(){
+  const w=Timeline.world;if(!w||w._barBound)return;w._barBound=true;
+  w.addEventListener('mousedown',e=>{
+    const bar=e.target.closest?.('.time-bar');if(!bar||e.button!==0||bar.classList.contains('open'))return;
+    const id=bar.dataset.id,n=Data.notes.find(x=>x.id===id);if(!n||n.time?.kind!=='DURATION')return;
+    e.stopPropagation();e.preventDefault();
+    if(n.excel){U.toast('Note từ Excel: sửa ngày ở file nguồn');return;}
+    if(TimeCore.precisionOf(n.time.start)!=='day'||TimeCore.precisionOf(n.time.end)!=='day'){U.toast('Ngày chỉ có tháng/năm: sửa trong form');return;}
+    const mode=e.target.classList.contains('tb-l')?'l':e.target.classList.contains('tb-r')?'r':'m',x0=e.clientX,s0=n.time.start,e0=n.time.end,px=Timeline.pxDay,L0=parseFloat(bar.style.left),W0=parseFloat(bar.style.width);
+    const tip=document.createElement('div');tip.className='time-drag-tip';document.body.appendChild(tip);bar.classList.add('dragging');let dd=0,ns=s0,ne=e0;
+    const calc=ev=>{dd=Math.round((ev.clientX-x0)/px);ns=s0;ne=e0;
+      if(mode==='m'){ns=TimeCore.addDays(s0,dd);ne=TimeCore.addDays(e0,dd);}
+      else if(mode==='l'){ns=TimeCore.addDays(s0,dd);if(TimeCore.toDn(ns)>TimeCore.toDn(e0))ns=e0;}
+      else{ne=TimeCore.addDays(e0,dd);if(TimeCore.toDn(ne)<TimeCore.toDn(s0))ne=s0;}
+      const days=TimeCore.toDn(ne)-TimeCore.toDn(ns)+1;
+      bar.style.left=`${L0+(TimeCore.toDn(ns)-TimeCore.toDn(s0))*px}px`;bar.style.width=`${Math.max(3,days*px)}px`;
+      tip.textContent=`${TimeCore.format(ns)} → ${TimeCore.format(ne)} · ${days} ngày`;tip.style.left=`${ev.clientX+12}px`;tip.style.top=`${ev.clientY-30}px`;};
+    const move=ev=>calc(ev),up=ev=>{document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);tip.remove();bar.classList.remove('dragging');
+      if(ns!==s0||ne!==e0)TimelineX.setSpan(id,ns,ne);else{bar.style.left=`${L0}px`;bar.style.width=`${W0}px`;}};
+    document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);calc(e);
+  },true);
+};
+{const paint=TimelineX.paintBars.bind(TimelineX);TimelineX.paintBars=function(){paint();this.bindBars();
+  for(const b of Timeline.world.querySelectorAll('.time-bar:not(.open)')){const n=Data.notes.find(x=>x.id===b.dataset.id);if(n?.time?.kind!=='DURATION'||b.querySelector('.tb-h'))continue;b.insertAdjacentHTML('beforeend','<i class="tb-h tb-l"></i><i class="tb-h tb-r"></i>');}};}
+TimelineX.initDays=function(){
+  const d=U.$('#fTimeDays'),s=U.$('#fDate'),e=U.$('#fDateEnd');if(!d||!s||!e)return;
+  const refresh=()=>{const ps=TimeCore.parse(s.value.trim()),pe=TimeCore.parse(e.value.trim());
+    if(ps&&pe&&TimeCore.precisionOf(ps.iso)==='day'&&TimeCore.precisionOf(pe.iso)==='day'){const n=TimeCore.toDn(pe.iso)-TimeCore.toDn(ps.iso)+1;if(document.activeElement!==d)d.value=n>0?n:'';}else if(document.activeElement!==d)d.value='';};
+  d.addEventListener('input',()=>{const ps=TimeCore.parse(s.value.trim()),n=Math.trunc(+d.value);if(!ps||!(n>=1)||TimeCore.precisionOf(ps.iso)!=='day')return;
+    e.value=TimeCore.format(TimeCore.addDays(ps.iso,n-1));e.dispatchEvent(new Event('input',{bubbles:true}));});
+  s.addEventListener('input',refresh);e.addEventListener('input',refresh);
+  const sy=Editor.syncTimeUI.bind(Editor);Editor.syncTimeUI=function(){sy();refresh();};
+  d.readOnly=false;
+};
+{const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initDays();}catch(er){console.error('initDays',er);}};}
+
+/* v3.17 — bật/tắt từng trường trên thẻ */
+Timeline.cardFields={date:true,group:true,extra:true,tags:true,content:true};
+Timeline.cf=function(k){return this.cardFields[k]!==false;};
+TimelineX.initCardFields=function(){
+  const T=Timeline,box=U.$('#cardFieldsCtl');if(!box)return;
+  try{const r=JSON.parse(localStorage.getItem('t17timeline_card_fields')||'null');if(r&&typeof r==='object')for(const k of Object.keys(T.cardFields))if(typeof r[k]==='boolean')T.cardFields[k]=r[k];}catch{}
+  const inputs=[...box.querySelectorAll('input[data-cf]')],draw=()=>inputs.forEach(i=>i.checked=T.cf(i.dataset.cf));
+  const save=()=>{try{localStorage.setItem('t17timeline_card_fields',JSON.stringify(T.cardFields));}catch{}draw();T.renderVisible();};
+  inputs.forEach(i=>i.onchange=()=>{T.cardFields[i.dataset.cf]=i.checked;save();});
+  U.$('#cfTitleOnly').onclick=()=>{for(const k of Object.keys(T.cardFields))T.cardFields[k]=false;save();};
+  U.$('#cfAll').onclick=()=>{for(const k of Object.keys(T.cardFields))T.cardFields[k]=true;save();};
+  draw();
+};
+{const init=App.init.bind(App);App.init=function(){init();try{TimelineX.initCardFields();Timeline.renderVisible();}catch(er){console.error('initCardFields',er);}};}
+
+/* v3.17 — Cỡ giao diện riêng. Ctrl+cuộn / Ctrl +/- ngoài Timeline KHÔNG còn phóng trang trình duyệt (làm méo/chật vùng thao tác);
+   thay bằng cỡ giao diện 90–130% chỉ áp cho thanh trên, panel soạn thảo và thanh công cụ; Timeline vẫn Ctrl+cuộn để phóng thời gian. */
+const UiScale={min:.9,max:1.3,step:.05,z:1,
+  init(){document.querySelectorAll('#dataMenu,#displayMenu,#tagFilterPop').forEach(el=>{if(el.parentElement!==document.body)document.body.appendChild(el);});let v=1;try{v=parseFloat(localStorage.getItem('t17timeline_ui_zoom'));}catch{}this.set(Number.isFinite(v)?v:1,false);
+    const $=id=>U.$(id);if($('#uizMinus')){$('#uizMinus').onclick=()=>this.nudge(-1);$('#uizPlus').onclick=()=>this.nudge(1);$('#uizReset').onclick=()=>this.set(1);}
+    window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key;
+      if(k==='0'||k==='Numpad0'){this.set(1);return;}
+      if(k==='+'||k==='='||k==='Add'){e.preventDefault();this.nudge(1);}else if(k==='-'||k==='_'||k==='Subtract'){e.preventDefault();this.nudge(-1);}},true);
+    let last=0;window.addEventListener('wheel',e=>{if(!e.ctrlKey)return;if(e.target.closest?.('#viewport'))return;e.preventDefault();const t=Date.now();if(t-last<90)return;last=t;this.nudge(e.deltaY<0?1:-1);},{passive:false,capture:true});
+    window.addEventListener('resize',()=>this.fit());},
+  nudge(d){this.set(Math.round((this.z+d*this.step)*100)/100);},
+  set(z,save=true){this.z=U.clamp(Math.round(z*100)/100,this.min,this.max);document.documentElement.style.setProperty('--uiz',String(this.z));
+    const v=U.$('#uizVal');if(v)v.textContent=Math.round(this.z*100)+'%';if(save){try{localStorage.setItem('t17timeline_ui_zoom',String(this.z));}catch{}}
+    this.fit();if(save)U.toast(`Cỡ giao diện ${Math.round(this.z*100)}% (giới hạn 90–130%)`);},
+  fit(){requestAnimationFrame(()=>{const tb=document.querySelector('.topbar');if(tb)document.documentElement.style.setProperty('--topbar-h',tb.getBoundingClientRect().height+'px');
+    try{Timeline.minDate&&Timeline.renderVisible();}catch{}});}
+};
+{const init=App.init.bind(App);App.init=function(){init();try{UiScale.init();}catch(er){console.error('UiScale',er);}};}

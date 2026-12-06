@@ -2,7 +2,7 @@ Attribute VB_Name = "PLHD_View"
 Option Explicit
 '==============================================================================
 ' MODULE  : PLHD_View            (loi chinh cua add-in T17 PLHD View)
-' PHIEN BAN: 1.1.0 (goc: PLHD_View.bas cua T17 Timeline v3.15)
+' PHIEN BAN: 1.2.0 (goc: PLHD_View.bas cua T17 Timeline v3.15)
 '------------------------------------------------------------------------------
 ' MUC DICH
 '   An/hien COT cua sheet "PLHD" (ten that: "PLH" & ChrW(272)) theo che do ghi

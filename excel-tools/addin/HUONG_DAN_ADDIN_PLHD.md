@@ -162,6 +162,15 @@ Sửa mã nguồn trong `src\` rồi cài lại bằng `Cai_dat_T17_PLHD_Addin.c
 
 ---
 
+## Rút gọn v1.2: chỉ 1 nút
+
+Từ v1.2 thanh **T17 PLHĐ** chỉ còn **một nút: Cấu hình cột**. Bấm nút để mở form; mọi việc còn lại tự chạy:
+
+- Đổi ô `B2` → cột tự ẩn/hiện (không cần nút *Áp dụng* hay *Hiện tất cả*; muốn hiện hết, chọn `B2 = ALL`).
+- Mỗi lần mở form, add-in tự khớp lại cấu hình với các cột hiện có (chèn thêm cột thì cột mới luôn hiện; xóa cột thì dòng thừa tự bỏ), nên không cần nút *Đồng bộ*.
+- Bảng cấu hình `PLHD_CFG` được **ẩn hẳn** (không thấy cả trong Unhide). Chỉ người muốn sửa tay mới bấm *Mở bảng PLHD_CFG* trong form; mở form lần sau bảng tự ẩn lại.
+- Các lệnh phụ vẫn còn nhưng không nằm trên thanh: `Alt+F8` → `PLHD_Diagnose` (chẩn đoán), `PLHD_About` (giới thiệu), `PLHD_ShowAll`, `PLHD_ToggleAutoView` (tắt/bật tự động). Gỡ cài đặt: kích đúp `Go_cai_dat_T17_PLHD_Addin.cmd`.
+
 ## Cấu hình cột theo từng chế độ (v1.1)
 
 Add-in từ v1.1 ẩn/hiện cột theo bảng `PLHD_CFG` trong workbook (từng cột: luôn hiện hoặc hiện theo chế độ nào ở B2) thay cho vùng cột gán cứng. Xem **HUONG_DAN_USERFORM_COT.md** (cách dùng, tự dựng UserForm, bảng kiểm tra) và hình `HINH_UserForm_frmPLHD_Cot.png`.

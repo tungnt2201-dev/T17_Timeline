@@ -148,6 +148,8 @@ End Sub
 Private Sub btnOpenSheet_Click()
     If Not ConfirmLeave() Then Exit Sub
     Unload Me
+    On Error Resume Next
+    mCfg.Visible = xlSheetVisible          ' v1.2: bang dang an; hien tam de sua tay, lan mo form sau tu an lai
     mCfg.Activate
 End Sub
 
