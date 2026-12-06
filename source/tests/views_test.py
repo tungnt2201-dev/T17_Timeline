@@ -137,7 +137,7 @@ with sync_playwright() as p:
     chk("bấm đối tượng → đổi gốc Mindmap", ev(f"{T}.Views.root") == d1)
 
     # ---- Tường thuật
-    ev(f"()=>{{{T}.Views.narr='{b}';{T}.Views.tab='narr';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v5_tuong_thuat")
+    ev(f"()=>{{{T}.Views.narr='{b}';{T}.Views.narrMode='entity';{T}.Views.tab='narr';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v5_tuong_thuat")
     nt = pg.inner_text("#vwBody")
     chk("Tường thuật: có sự kiện, thay đổi địa chỉ, người đứng đầu, quan hệ nhà thầu", all(k in nt for k in ("Ký HĐ", "Địa chỉ: Số 9 đường Mới", "Người đứng đầu: Trần Thị B", "có nhà thầu")), [k for k in ("Ký HĐ", "Địa chỉ: Số 9 đường Mới", "Người đứng đầu: Trần Thị B", "có nhà thầu") if k not in nt])
     pg.click("[data-opt=withDesc]"); pg.wait_for_timeout(200)

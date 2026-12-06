@@ -9,7 +9,7 @@
    • Theme: thêm bộ theme tối giản / hiện đại, nhận diện nền tối theo độ sáng, sửa các vùng chưa theo theme.
 */
 const Portable={
- version:'3.15',
+ version:'3.16',
  /* ---------- Atomic write ---------- */
  async writeAtomic(path,text,{json=true,keepPrev=false}={}){
   const fs=Store.fs(),tmp=`${path}.tmp-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
@@ -127,7 +127,7 @@ const Portable={
  fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';},
  buildDataPanel(){
   const ov=document.createElement('div');ov.id='dataCenterOverlay';ov.className='modal-overlay';
-  ov.innerHTML=`<div class="modal ta-modal dc-modal"><div class="modal-head"><strong>Dữ liệu &amp; sao lưu · T17 Timeline v3.15</strong><span class="spacer"></span><button class="btn" id="dcClose">Đóng</button></div><div class="ta-body" id="dcBody"></div></div>`;
+  ov.innerHTML=`<div class="modal ta-modal dc-modal"><div class="modal-head"><strong>Dữ liệu &amp; sao lưu · T17 Timeline v3.16</strong><span class="spacer"></span><button class="btn" id="dcClose">Đóng</button></div><div class="ta-body" id="dcBody"></div></div>`;
   document.body.append(ov);U.$('#dcClose').onclick=()=>ov.classList.remove('open');ov.onclick=e=>{if(e.target===ov)ov.classList.remove('open');};
   ov.addEventListener('click',async e=>{const b=e.target.closest('button[data-dc]');if(!b)return;const a=b.dataset.dc;
    if(a==='open')Store.openDataFolder();if(a==='openBackups')U.openNative(Store.displayPath(Store.backupDir));
@@ -152,7 +152,7 @@ const Portable={
    <div class="ta-actions"><button class="btn primary" data-dc="backup">Sao lưu ngay</button><button class="btn" data-dc="openBackups">Mở thư mục backups</button></div>
    <table class="dc-table"><thead><tr><th>Bản sao lưu</th><th>Thời điểm</th><th>Dung lượng</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td>${U.esc(x.name)}</td><td>${x.mtime?new Date(x.mtime).toLocaleString('vi-VN'):''}</td><td>${this.fmtSize(x.size)}</td><td>${/corrupt/.test(x.name)?'<span class="muted">bản hỏng</span>':`<button class="btn small" data-dc="restore" data-name="${U.esc(x.name)}">Khôi phục</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Chưa có bản sao lưu.</td></tr>'}</tbody></table>`;
   }
-  html+=`<h3>Thông tin</h3><div class="dc-kv"><span>Phiên bản</span><b>T17 Timeline v3.15${document.querySelector('meta[name=t17-build]')?' · '+U.esc(document.querySelector('meta[name=t17-build]').content):''}</b><span>Runtime</span><b>${Store.native?`Neutralino ${U.esc(globalThis.NL_VERSION||'')} · client ${U.esc(globalThis.NL_CVERSION||'')} · ${U.esc(globalThis.NL_OS||'')}`:'Trình duyệt'}</b><span>SheetJS</span><b>${U.esc(globalThis.XLSX?.version||'—')}</b></div>`;
+  html+=`<h3>Thông tin</h3><div class="dc-kv"><span>Phiên bản</span><b>T17 Timeline v3.16${document.querySelector('meta[name=t17-build]')?' · '+U.esc(document.querySelector('meta[name=t17-build]').content):''}</b><span>Runtime</span><b>${Store.native?`Neutralino ${U.esc(globalThis.NL_VERSION||'')} · client ${U.esc(globalThis.NL_CVERSION||'')} · ${U.esc(globalThis.NL_OS||'')}`:'Trình duyệt'}</b><span>SheetJS</span><b>${U.esc(globalThis.XLSX?.version||'—')}</b></div>`;
   body.innerHTML=html;
  },
  showDataPanel(){U.$('#dataCenterOverlay').classList.add('open');this.renderDataPanel();},
@@ -241,7 +241,7 @@ Instance.procState=async function(pid){
 };
 {const writeLock=Instance.writeLock.bind(Instance);Instance.writeLock=async function(){
  if(Store.mode!=='file')return writeLock();
- const o={id:this.id,ts:Date.now(),pid:globalThis.NL_PID??null,machine:this.machine||'',app:'T17 Timeline v3.15'};
+ const o={id:this.id,ts:Date.now(),pid:globalThis.NL_PID??null,machine:this.machine||'',app:'T17 Timeline v3.16'};
  try{await Store.fs().writeFile(Store.lockFile,JSON.stringify(o));}catch(e){console.warn('lock',e);}
 };}
 {const otherAlive=Instance.otherAlive.bind(Instance);Instance.otherAlive=async function(o){

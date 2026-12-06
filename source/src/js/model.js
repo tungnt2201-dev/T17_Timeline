@@ -12,6 +12,7 @@
 Object.assign(Entity,{
   fmt(iso){try{return iso?TimeCore.format(iso):'';}catch{return iso||'';}},
   commit(){Data.save();try{App.refresh();}catch(e){console.warn('App.refresh',e);}},
+  colorOf(e){return e?.color||this.type(e?.typeId)?.color||'#888';},
   propsOf(typeId){return this.type(typeId)?.props||[];},
   propDef(typeId,key){return this.propsOf(typeId).find(p=>p.key===key)||null;},
   /* hiển thị giá trị: thuộc tính kiểu "entity" lưu ID → hiện tên */
@@ -62,6 +63,7 @@ Object.assign(Entity,{
     const keep=this._draft||{};
     const plain=defs.filter(d=>!d.timed),timed=defs.filter(d=>d.timed);
     let h=`<div class="en-pgrid">${plain.map(d=>`<label>${U.esc(d.label)}${this.propInput(d,keep[d.key]??e?.props?.[d.key]??'',`data-prop="${d.key}"`)}</label>`).join('')}
+      <label>Màu riêng<span class="en-colrow"><input type="color" data-life="color" value="${U.esc(e?.color||this.type(typeId)?.color||'#6489a7')}"><label class="st-check"><input type="checkbox" data-life="usecolor"${e?.color?' checked':''}> dùng</label></span></label>
       <label>Tồn tại từ<input type="date" data-life="from" value="${U.esc(e?.from||'')}"></label><label>đến<input type="date" data-life="to" value="${U.esc(e?.to||'')}"></label></div>`;
     if(timed.length){
       h+=`<div class="en-timed"><b>Thuộc tính theo thời gian</b> <span class="muted">(mỗi giá trị có từ ngày – đến ngày; để trống “đến” = đến nay)</span>`;
@@ -79,7 +81,8 @@ Object.assign(Entity,{
     const props={...(this.editing?this.get(this.editing)?.props:{})};
     for(const el of box.querySelectorAll('[data-prop]')){const v=String(el.value||'').trim();if(v)props[el.dataset.prop]=v;else delete props[el.dataset.prop];}
     const from=box.querySelector('[data-life=from]')?.value||null,to=box.querySelector('[data-life=to]')?.value||null;
-    return{props,from,to};
+    const color=box.querySelector('[data-life=usecolor]')?.checked?box.querySelector('[data-life=color]').value:'';
+    return{props,from,to,color};
   },
   renderRels(){
     const box=U.$('#enRels');if(!box)return;const e=this.editing?this.get(this.editing):null;
@@ -89,7 +92,7 @@ Object.assign(Entity,{
     const others=Data.entities.filter(x=>x.id!==e.id).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
     box.innerHTML=`<b>Quan hệ với đối tượng khác (${rels.length})</b>
       <div class="en-rlist">${rels.map(r=>`<div class="en-rel"><i class="en-dot" style="background:${U.esc(this.type(r.other.typeId)?.color||'#888')}"></i><span class="muted">${U.esc(e.name)}</span> <em>${U.esc(lab(r))}</em> <b>${U.esc(r.other.name)}</b> <span class="muted">${r.edge.from||r.edge.to?`${this.fmt(r.edge.from)||'…'} → ${this.fmt(r.edge.to)||'nay'}`:''}${r.edge.note?' · '+U.esc(r.edge.note):''}</span><button class="btn small" data-rdel="${r.edge.id}" title="Xóa quan hệ">×</button></div>`).join('')||'<span class="muted">chưa có</span>'}</div>
-      <div class="en-radd"><span class="muted">${U.esc(e.name)}</span><select id="enRelKind">${kinds.map(k=>`<option>${U.esc(k.name)}</option>`).join('')}</select><select id="enRelTo"><option value="">— đối tượng —</option>${others.map(x=>`<option value="${U.esc(x.id)}">${U.esc(this.label(x))}</option>`).join('')}</select><input type="date" id="enRelFrom" title="Từ ngày"><input type="date" id="enRelTo2" title="Đến ngày"><button class="btn small" id="enRelAdd">＋ Thêm quan hệ</button></div>`;
+      <div class="en-radd"><span class="muted">${U.esc(e.name)}</span><input id="enRelKind" list="enRelKinds" placeholder="kiểu quan hệ (chọn hoặc gõ mới)" value="${U.esc(kinds[1]?.name||'')}"><datalist id="enRelKinds">${kinds.map(k=>`<option value="${U.esc(k.name)}">`).join('')}</datalist><select id="enRelTo"><option value="">— đối tượng —</option>${others.map(x=>`<option value="${U.esc(x.id)}">${U.esc(this.label(x))}</option>`).join('')}</select><input type="date" id="enRelFrom" title="Từ ngày"><input type="date" id="enRelTo2" title="Đến ngày"><button class="btn small" id="enRelAdd">＋ Thêm quan hệ</button></div>`;
   },
   initModelUI(){
     const ov=U.$('#entityOverlay');if(!ov||this._modelUI)return;this._modelUI=true;
@@ -102,7 +105,7 @@ Object.assign(Entity,{
     U.$('#enRels').addEventListener('click',e=>{
       const id=this.editing;if(!id)return;
       const del=e.target.closest('[data-rdel]');if(del){if(confirm('Xóa quan hệ này?')){this.removeRelation(del.dataset.rdel);this.renderRels();this.fillParents(this.parentId(id)||'');}return;}
-      if(e.target.id==='enRelAdd'){const r=this.addRelation(id,U.$('#enRelKind').value,U.$('#enRelTo').value,U.$('#enRelFrom').value,U.$('#enRelTo2').value);if(r.error){alert(r.error);return;}this.renderRels();this.fillParents(this.parentId(id)||'');}
+      if(e.target.id==='enRelAdd'){const kind=U.$('#enRelKind').value.trim();if(kind&&!this.relTypes().some(x=>x.name===kind)){const inv=prompt(`Kiểu quan hệ mới “${kind}”. Tên chiều ngược (vd “là con của” cho “là cha/mẹ của”); để trống nếu đối xứng (vd “vợ/chồng của”):`,'');if(inv===null)return;Data.entityRelTypes.push({name:kind.slice(0,40),inverse:(inv.trim()||kind).slice(0,40),color:'#6489a7'});}const r=this.addRelation(id,kind,U.$('#enRelTo').value,U.$('#enRelFrom').value,U.$('#enRelTo2').value);if(r.error){alert(r.error);return;}this.renderRels();this.fillParents(this.parentId(id)||'');}
     });
     U.$('#etProps').addEventListener('click',e=>{
       if(e.target.id==='etPropAdd'){const rows=this.readTypeProps()||[];rows.push({label:'',type:'text',timed:false});this.renderTypeProps(rows);}

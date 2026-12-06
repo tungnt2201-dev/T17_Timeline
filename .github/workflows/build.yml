@@ -33,11 +33,11 @@ jobs:
       - name: Smoke / regression (không kèm workbook nghiệp vụ)
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/smoke.py dist/T17_Timeline_v3_15.html - out/shots
+        run: python -I tests/smoke.py dist/T17_Timeline_v3_16.html - out/shots
       - name: Chỉnh font (Theme Studio + cỡ chữ riêng note)
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/font_test.py dist/T17_Timeline_v3_15.html
+        run: python -I tests/font_test.py dist/T17_Timeline_v3_16.html
       - name: TC02 TimeCore (3 múi giờ)
         run: |
           node tests/timecore_test.mjs
@@ -46,32 +46,36 @@ jobs:
       - name: Schema 8 – migration, khung soạn thảo, Chưa xếp lịch, culling
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/schema8_test.py dist/T17_Timeline_v3_15.html
+        run: python -I tests/schema8_test.py dist/T17_Timeline_v3_16.html
       - name: Đối tượng (schema 9) – cây, loại/cấp, gắn vào note, JSON
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/entity_test.py dist/T17_Timeline_v3_15.html
+        run: python -I tests/entity_test.py dist/T17_Timeline_v3_16.html
       - name: Loại hồ sơ theo tag – màu hình thoi, chỉ hình thoi, co cụm
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/stage_test.py dist/T17_Timeline_v3_15.html
+        run: python -I tests/stage_test.py dist/T17_Timeline_v3_16.html
       - name: Mô hình đối tượng (schema 10) + góc nhìn Bảng/Quan hệ/Subway/Mindmap/Tường thuật
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/views_test.py dist/T17_Timeline_v3_15.html
+        run: python -I tests/views_test.py dist/T17_Timeline_v3_16.html
+      - name: Nghiệm thu Odyssey (báo cáo, không chặn build)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python -I tests/odyssey_test.py dist/T17_Timeline_v3_16.html out/shots/odyssey || true
       - name: TC01 baseline – lưu/tải không mất dữ liệu
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/roundtrip_test.py dist/T17_Timeline_v3_15.html
+        run: python -I tests/roundtrip_test.py dist/T17_Timeline_v3_16.html
       - name: Benchmark 5.000 / 10.000 note (tham khảo, không chặn build)
         continue-on-error: true
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/bench.py dist/T17_Timeline_v3_15.html 5000,10000 --json out/shots/bench.json
+        run: python -I tests/bench.py dist/T17_Timeline_v3_16.html 5000,10000 --json out/shots/bench.json
       - name: Logic lưu trữ Native (Neutralino giả lập)
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: python -I tests/mock_native_test.py dist/T17_Timeline_v3_15.html
+        run: python -I tests/mock_native_test.py dist/T17_Timeline_v3_16.html
       - name: Add-in Excel - lint VBA và kiểm tra văn bản sinh tự động
         working-directory: .
         run: |
@@ -84,7 +88,7 @@ jobs:
         with:
           name: html-and-screenshots
           path: |
-            source/dist/T17_Timeline_v3_15.html
+            source/dist/T17_Timeline_v3_16.html
             source/out/shots/
           if-no-files-found: ignore
 
@@ -124,16 +128,20 @@ jobs:
       - name: Kiểm thử Native API với EXE thật (Edge + --mode=cloud)
         run: |
           pip install playwright==1.49.1
-          python -X utf8 -I tests/native_win_test.py out/T17Timeline_v3.15_Portable
+          python -X utf8 -I tests/native_win_test.py out/T17Timeline_v3.16_Portable
       - name: Thông tin EXE
         if: always()
         run: |
           if (Test-Path out) { Get-ChildItem out -Recurse -Include *.exe,*.zip,*.neu | ForEach-Object { '{0} {1:N0}' -f $_.FullName, $_.Length } }
-          if (Test-Path out/T17Timeline_v3.15_Portable/T17Timeline.exe) { (Get-Item out/T17Timeline_v3.15_Portable/T17Timeline.exe).VersionInfo | Format-List ProductName,FileDescription,FileVersion,ProductVersion }
+          if (Test-Path out/T17Timeline_v3.16_Portable/T17Timeline.exe) { (Get-Item out/T17Timeline_v3.16_Portable/T17Timeline.exe).VersionInfo | Format-List ProductName,FileDescription,FileVersion,ProductVersion }
           if (Test-Path out/SHA256SUMS.txt) { Get-Content out/SHA256SUMS.txt }
+      - name: Đóng gói add-in Excel PLHD
+        run: |
+          Compress-Archive -Path ../excel-tools/addin/* -DestinationPath out/T17_PLHD_Addin_v1.1.zip -Force
+          ((Get-FileHash out/T17_PLHD_Addin_v1.1.zip -Algorithm SHA256).Hash.ToLower() + '  T17_PLHD_Addin_v1.1.zip') | Add-Content out/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: T17Timeline_v3.15_Windows_x64
+          name: T17Timeline_v3.16_Windows_x64
           path: |
             source/out/*.zip
             source/out/SHA256SUMS.txt
@@ -148,11 +156,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: T17Timeline_v3.15_Windows_x64
+          name: T17Timeline_v3.16_Windows_x64
           path: release
       - uses: softprops/action-gh-release@v2
         with:
-          name: T17 Timeline v3.15 – Windows x64 Portable
+          name: T17 Timeline v3.16 – Windows x64 Portable
           files: |
             release/*.zip
             release/SHA256SUMS.txt

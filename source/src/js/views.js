@@ -3,6 +3,32 @@
    Không view nào giữ bản sao dữ liệu: mỗi lần vẽ đều đọc Data.notes / Data.entities / Data.entityEdges; mọi sửa đổi gọi
    Entity.* hoặc Data.upsert rồi App.refresh() → Timeline và các view khác vẽ lại ngay.
 */
+/* ========================= Narrative – thứ tự kể độc lập với thời gian =========================
+   Data.narrative = {sections:[{id,name,items:[noteId]}]}. Chỉ lưu THAM CHIẾU tới sự kiện (không tạo bản sao);
+   mỗi sự kiện xuất hiện tối đa một lần. Đổi thứ tự kể không đổi ngày; đổi ngày không đổi thứ tự kể.
+*/
+const Narrative={
+  sanitize(x){const out={sections:[]},seen=new Set();
+    for(const s of Array.isArray(x?.sections)?x.sections:[]){const name=String(s?.name??'').trim().slice(0,80)||'Hồi';const items=[];for(const id of Array.isArray(s?.items)?s.items:[]){const k=String(id);if(!k||seen.has(k))continue;seen.add(k);items.push(k);}out.sections.push({id:String(s?.id||U.uuid()),name,items});}
+    return out;},
+  merge(a,b){if(!b?.sections?.length)return a;return this.sanitize({sections:[...(a?.sections||[]),...b.sections]});},
+  data(){if(!Data.narrative)Data.narrative={sections:[]};return Data.narrative;},
+  all(){return this.data().sections.flatMap(s=>s.items);},
+  has(id){return this.all().includes(id);},
+  commit(){Data.save();App.refresh();},
+  addSection(name){const s={id:U.uuid(),name:String(name||'').trim()||`Hồi ${this.data().sections.length+1}`,items:[]};this.data().sections.push(s);this.commit();return s;},
+  renameSection(id,name){const s=this.data().sections.find(x=>x.id===id);if(s){s.name=String(name||'').trim().slice(0,80)||s.name;this.commit();}},
+  removeSection(id){const d=this.data();d.sections=d.sections.filter(x=>x.id!==id);this.commit();},
+  moveSection(id,dir){const a=this.data().sections,i=a.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];this.commit();},
+  add(noteId,sectionId){if(!Data.notes.some(n=>n.id===noteId)||this.has(noteId))return false;const d=this.data();let s=d.sections.find(x=>x.id===sectionId)||d.sections[d.sections.length-1];if(!s){s={id:U.uuid(),name:'Hồi 1',items:[]};d.sections.push(s);}s.items.push(noteId);this.commit();return true;},
+  remove(noteId){for(const s of this.data().sections)s.items=s.items.filter(x=>x!==noteId);this.commit();},
+  /* đặt noteId vào section, trước beforeId (null = cuối) */
+  place(noteId,sectionId,beforeId){const d=this.data(),to=d.sections.find(x=>x.id===sectionId);if(!to)return;for(const s of d.sections)s.items=s.items.filter(x=>x!==noteId);const i=beforeId?to.items.indexOf(beforeId):-1;if(i<0)to.items.push(noteId);else to.items.splice(i,0,noteId);this.commit();},
+  move(noteId,dir){const flat=[];for(const s of this.data().sections)for(const id of s.items)flat.push([s,id]);const i=flat.findIndex(x=>x[1]===noteId),j=i+dir;if(i<0||j<0||j>=flat.length)return;const [sa]=flat[i],[sb,idb]=flat[j];
+    if(sa===sb){const a=sa.items,x=a.indexOf(noteId),y=a.indexOf(idb);[a[x],a[y]]=[a[y],a[x]];this.commit();}else this.place(noteId,sb.id,dir<0?idb:(sb.items[sb.items.indexOf(idb)+1]||null));},
+  order(){return this.all().filter(id=>Data.notes.some(n=>n.id===id));}
+};
+{const rm=Data.remove.bind(Data);Data.remove=function(id){const r=rm(id);try{for(const s of Narrative.data().sections)s.items=s.items.filter(x=>x!==id);}catch{}return r;};}
 const Views={
   tab:'sheet',sheet:'',filterType:'',q:'',asOf:'',root:'',narr:'',role:'',onlyLinked:true,withDesc:false,
   TABS:[['sheet','Bảng'],['rel','Quan hệ'],['subway','Subway'],['mind','Mindmap'],['narr','Tường thuật']],
@@ -34,7 +60,7 @@ const Views={
   dated(notes){return notes.map(n=>({n,d:this.dn(n)})).filter(x=>x.d!==null).sort((a,b)=>a.d-b.d||a.n.title.localeCompare(b.n.title,'vi'));},
   dateLabel(d){return d===null?'':TimeCore.format(TimeCore.fromDn(d));},
   stageColor(n){try{return Stage.of(n).color;}catch{return '#9aa5b1';}},
-  typeColor(e){return Entity.type(e?.typeId)?.color||'#888';},
+  typeColor(e){return Entity.colorOf(e);},
   render(){
     if(!this.isOpen())return;
     for(const b of this.el('vwTabs').querySelectorAll('[data-vtab]'))b.classList.toggle('active',b.dataset.vtab===this.tab);
@@ -46,10 +72,11 @@ const Views={
   empty(msg){this.el('vwBody').innerHTML=`<div class="vw-empty">${msg}</div>`;},
   /* =================== BẢNG =================== */
   renderSheet(){
-    const sheets=[...Data.entityTypes.map(t=>[t.id,t.name,Entity.usageOfType(t.id)]),['@notes','Sự kiện / văn bản',Data.notes.length]];
+    const sheets=[['@all','Tất cả',Data.entities.length+Data.notes.length],...Data.entityTypes.map(t=>[t.id,t.name,Entity.usageOfType(t.id)]),['@notes','Sự kiện / văn bản',Data.notes.length]];
     if(!sheets.some(s=>s[0]===this.sheet))this.sheet=sheets[0][0];
     let h=`<div class="vw-sheets">${sheets.map(([k,l,n])=>`<button class="btn small${k===this.sheet?' active':''}" data-sheet="${k}">${U.esc(l)} <span class="muted">${n}</span></button>`).join('')}</div>`;
     if(this.sheet==='@notes'){this.el('vwBody').innerHTML=h+this.notesSheet();return;}
+    if(this.sheet==='@all'){this.el('vwBody').innerHTML=h+this.allSheet();return;}
     const t=Entity.type(this.sheet),defs=t?.props||[],d=this.day();
     const q=Entity.fold(this.q);
     const rows=Entity.ordered(e=>e.typeId===this.sheet&&(!q||Entity.fold([e.name,e.shortName,e.code,...Object.values(e.props||{})].join(' ')).includes(q)));
@@ -63,11 +90,19 @@ const Views={
       `</tbody></table></div><div class="vw-foot"><button class="btn small" data-add-entity="${U.esc(this.sheet)}">＋ Thêm ${U.esc(t?.name||'đối tượng')}</button><span class="muted">Bấm đúp vào ô để sửa (Enter lưu, Esc hủy). Cột ⏱ theo thời gian: hiện giá trị tại ngày đang xem; sửa = thêm giá trị mới từ ngày đó.</span></div>`;
     this.el('vwBody').innerHTML=h;
   },
+  sid(id){return `<code class="vw-id" title="${U.esc(id)}">${U.esc(String(id).slice(0,8))}</code>`;},
+  allSheet(){
+    const q=Entity.fold(this.q);
+    const ents=Entity.ordered(e=>!q||Entity.fold(e.name+' '+e.shortName).includes(q)).map(({e})=>`<tr><td>${this.sid(e.id)}</td><td><i class="en-dot" style="background:${this.typeColor(e)}"></i>${U.esc(Entity.type(e.typeId)?.name||'')}</td><td><b>${U.esc(e.name)}</b></td><td class="muted">${e.from||e.to?U.esc(Entity.fmt(e.from)+' → '+(Entity.fmt(e.to)||'nay')):'không ngày'}</td><td class="vw-num">${Entity.noteCount(e.id)||''}</td></tr>`);
+    const evs=this.dated(Data.notes.filter(n=>!q||Entity.fold(n.title).includes(q))).map(({n,d})=>`<tr><td>${this.sid(n.id)}</td><td><i class="vw-dia" style="background:${this.stageColor(n)}"></i>Sự kiện${n.time?.kind==='DURATION'?' (khoảng)':''}</td><td><b>${U.esc(n.title)}</b></td><td class="muted">${U.esc(this.dateLabel(d))}${n.time?.kind==='DURATION'&&n.time.end?' → '+U.esc(TimeCore.format(n.time.end)):''}</td><td class="vw-num">${(n.entityLinks||[]).length||''}</td></tr>`);
+    return `<div class="vw-scroll"><table class="vw-table"><thead><tr><th>ID</th><th>Loại</th><th>Tên</th><th>Thời gian</th><th>Liên kết</th></tr></thead><tbody>${ents.join('')}${evs.join('')}</tbody></table></div><div class="vw-foot"><span class="muted">${ents.length} đối tượng · ${evs.length} sự kiện có ngày · cùng một dữ liệu với Timeline.</span></div>`;
+  },
   notesSheet(){
     const q=this.q.trim().toLowerCase(),list=Data.notes.filter(n=>!q||Data.searchText(n).includes(q));
     const rows=this.dated(list).concat(list.filter(n=>this.dn(n)===null).map(n=>({n,d:null}))).slice(0,500);
-    return `<div class="vw-scroll"><table class="vw-table"><thead><tr><th></th><th>Tiêu đề</th><th>Ngày</th><th>Group</th><th>Tags</th><th>Loại hồ sơ</th><th>Đối tượng</th></tr></thead><tbody>`+
-      rows.map(({n})=>{const st=Stage.of(n);return `<tr><td><i class="vw-dia" style="background:${st.color}"></i></td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="title">${U.esc(n.title)}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="date_tag">${U.esc(n.date_tag||'')}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="group">${U.esc(n.group||'')}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="tags">${U.esc(n.tags.join(', '))}</td><td class="muted">${st.stage?U.esc(st.label):''}</td><td>${(n.entityLinks||[]).map(l=>{const e=Entity.get(l.entityId);return e?`<span class="vw-chip" style="--c:${this.typeColor(e)}">${U.esc(e.shortName||e.name)}${l.role?` <em>${U.esc(l.role)}</em>`:''}</span>`:'';}).join('')}</td></tr>`;}).join('')+
+    const fd=Data.fieldDefs.filter(f=>f.type!=='longtext');
+    return `<div class="vw-scroll"><table class="vw-table"><thead><tr><th></th><th>ID</th><th>Tiêu đề</th><th>Ngày</th><th>Đến ngày</th><th>Group</th><th>Tags</th>${fd.map(f=>`<th>${U.esc(f.label)}</th>`).join('')}<th>Loại hồ sơ</th><th>Đối tượng</th></tr></thead><tbody>`+
+      rows.map(({n})=>{const st=Stage.of(n);return `<tr><td><i class="vw-dia" style="background:${st.color}"></i></td><td>${this.sid(n.id)}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="title">${U.esc(n.title)}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="date_tag">${U.esc(n.date_tag||'')}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="end">${n.time?.kind==='DURATION'&&n.time.end?U.esc(TimeCore.format(n.time.end)):''}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="group">${U.esc(n.group||'')}</td><td class="vw-cell" data-n="${U.esc(n.id)}" data-k="tags">${U.esc(n.tags.join(', '))}</td>${fd.map(f=>`<td class="vw-cell" data-n="${U.esc(n.id)}" data-k="f:${f.key}">${U.esc(n.fields?.[f.key]||'')}</td>`).join('')}<td class="muted">${st.stage?U.esc(st.label):''}</td><td>${(n.entityLinks||[]).map(l=>{const e=Entity.get(l.entityId);return e?`<span class="vw-chip" style="--c:${this.typeColor(e)}">${U.esc(e.shortName||e.name)}${l.role?` <em>${U.esc(l.role)}</em>`:''}</span>`:'';}).join('')}</td></tr>`;}).join('')+
       `</tbody></table></div><div class="vw-foot"><span class="muted">${rows.length<list.length?`Hiện 500/${list.length} – thu hẹp bằng ô tìm. `:''}Bấm đúp để sửa tiêu đề, ngày (dd/mm/yyyy), group, tags. Gắn đối tượng: dùng tab Quan hệ.</span></div>`;
   },
   onDbl(e){
@@ -89,12 +124,14 @@ const Views={
   },
   editNoteCell(c){
     const n=Data.notes.find(x=>x.id===c.dataset.n),k=c.dataset.k;if(!n)return;
-    const cur=k==='tags'?n.tags.join(', '):(n[k]||'');
+    const cur=k==='tags'?n.tags.join(', '):k==='end'?(n.time?.kind==='DURATION'&&n.time.end?TimeCore.format(n.time.end):''):k.startsWith('f:')?(n.fields?.[k.slice(2)]||''):(n[k]||'');
     this.inlineEdit(c,`<input type="text" value="${U.esc(cur)}">`,v=>{
       const x={...n};
       if(k==='title'){if(!v.trim()){alert('Tiêu đề là bắt buộc.');return this.render();}x.title=v.trim();}
       else if(k==='tags')x.tags=U.splitTags(v);
       else if(k==='date_tag'){if(v&&!TimeCore.parse(v)){alert('Ngày không hợp lệ (dd/mm/yyyy, mm/yyyy hoặc yyyy).');return this.render();}x.date_tag=v.trim();}
+      else if(k==='end'){if(!v.trim()){x.time={...n.time,kind:'POINT',end:null};}else{const pe=TimeCore.parse(v);if(!pe){alert('Ngày kết thúc không hợp lệ.');return this.render();}if(pe.iso<n.time.start){alert('Ngày kết thúc phải sau ngày bắt đầu.');return this.render();}x.time={...n.time,kind:'DURATION',end:pe.iso,endPrecision:pe.precision};}}
+      else if(k.startsWith('f:'))x.fields={...(n.fields||{}),[k.slice(2)]:v.trim()};
       else x[k]=v.trim();
       Data.upsert(x);App.refresh();
     });
@@ -113,6 +150,13 @@ const Views={
     const nr=e.target.closest('[data-narr]');if(nr){e.preventDefault();this.narr=nr.dataset.narr;this.tab='narr';this.render();return;}
     const go=e.target.closest('[data-goto]');if(go){e.preventDefault();this.close();Timeline.focusNote(go.dataset.goto,true);return;}
     const tg=e.target.closest('[data-toggle]');if(tg){const [nid,eid]=tg.dataset.toggle.split('|');Entity.toggleLink(nid,eid,this.el('vwRole')?.value||'');return;}
+    const nm=e.target.closest('[data-narrmode]');if(nm){this.narrMode=nm.dataset.narrmode;this.render();return;}
+    if(e.target.closest('[data-nsec-add]')){Narrative.addSection();return;}
+    if(e.target.closest('[data-nadd]')){const id=this.el('vwNarrAdd')?.value;if(!id){alert('Chọn một sự kiện.');return;}Narrative.add(id,this.el('vwNarrSec')?.value);return;}
+    const nmv=e.target.closest('[data-nmv]');if(nmv){const [id,dir]=nmv.dataset.nmv.split('|');Narrative.move(id,+dir);return;}
+    const nd=e.target.closest('[data-ndel]');if(nd){Narrative.remove(nd.dataset.ndel);return;}
+    const sm=e.target.closest('[data-secmv]');if(sm){const [id,dir]=sm.dataset.secmv.split('|');Narrative.moveSection(id,+dir);return;}
+    const sd=e.target.closest('[data-secdel]');if(sd){if(confirm('Xóa hồi này? Các sự kiện trong hồi chỉ bị bỏ khỏi thứ tự kể, không bị xóa.'))Narrative.removeSection(sd.dataset.secdel);return;}
     const opt=e.target.closest('[data-opt]');if(opt){this[opt.dataset.opt]=!this[opt.dataset.opt];this.render();return;}
   },
   onChange(e){
@@ -197,7 +241,23 @@ const Views={
   textW(s){return Math.round(String(s).length*6.6);},
   clip(s,w){const n=Math.floor(w/6.6);return s.length>n?s.slice(0,n-1)+'…':s;},
   /* =================== TƯỜNG THUẬT: câu chuyện theo thời gian của một đối tượng =================== */
+  narrSwitch(){return `<span class="vw-seg"><button class="btn small${this.narrMode==='order'?' active':''}" data-narrmode="order">Thứ tự kể</button><button class="btn small${this.narrMode==='entity'?' active':''}" data-narrmode="entity">Theo đối tượng</button></span>`;},
+  renderStory(){
+    const d=Narrative.data(),byId=new Map(Data.notes.map(n=>[n.id,n]));let k=0;
+    const q=this.q.trim().toLowerCase(),cand=this.dated(Data.notes.filter(n=>!Narrative.has(n.id)&&(!q||Data.searchText(n).includes(q)))).slice(0,400);
+    let h=`<div class="vw-bar">${this.narrSwitch()}<span class="muted">Thứ tự kể độc lập với ngày: kéo thả hoặc ▲▼ để đổi; chỉ lưu tham chiếu, không tạo sự kiện mới.</span><button class="btn small" data-nsec-add="1">＋ Thêm hồi</button></div>`;
+    h+=`<div class="vw-bar"><label>Thêm sự kiện có sẵn <select id="vwNarrAdd"><option value="">— chọn sự kiện (${cand.length}) —</option>${cand.map(({n,d})=>`<option value="${U.esc(n.id)}">${U.esc(this.dateLabel(d))} · ${U.esc(n.title.slice(0,80))}</option>`).join('')}</select></label><label>vào <select id="vwNarrSec">${d.sections.map(s=>`<option value="${s.id}">${U.esc(s.name)}</option>`).join('')||'<option value="">Hồi 1 (tạo mới)</option>'}</select></label><button class="btn small" data-nadd="1">＋ Thêm</button></div>`;
+    h+=`<div class="vw-scroll vw-pad vw-story">`+(d.sections.length?d.sections.map((s,si)=>`<div class="vw-sec" data-sec="${s.id}"><div class="vw-sech"><input class="vw-secname" data-secname="${s.id}" value="${U.esc(s.name)}"><span class="muted">${s.items.length} sự kiện</span><button class="btn small" data-secmv="${s.id}|-1" title="Lên">▲</button><button class="btn small" data-secmv="${s.id}|1" title="Xuống">▼</button><button class="btn small" data-secdel="${s.id}" title="Xóa hồi (sự kiện không bị xóa)">✕</button></div>`+
+      s.items.map(id=>{const n=byId.get(id);if(!n)return'';k++;const dn=this.dn(n),st=Stage.of(n);return `<div class="vw-sitem" draggable="true" data-nid="${U.esc(id)}" data-sec="${s.id}"><span class="vw-sno">${k}</span><i class="vw-dia" style="background:${st.color}"></i><span class="vw-date">${dn===null?'chưa có ngày':U.esc(this.dateLabel(dn))}</span><a href="#" data-goto="${U.esc(id)}"><b>${U.esc(n.title)}</b></a><span class="spacer"></span><button class="btn small" data-nmv="${U.esc(id)}|-1">▲</button><button class="btn small" data-nmv="${U.esc(id)}|1">▼</button><button class="btn small" data-ndel="${U.esc(id)}" title="Bỏ khỏi thứ tự kể (không xóa sự kiện)">✕</button></div>`;}).join('')+`<div class="vw-sdrop" data-sec="${s.id}">thả vào cuối “${U.esc(s.name)}”</div></div>`).join(''):'<div class="vw-empty">Chưa có hồi nào. Bấm “＋ Thêm hồi” hoặc thêm trực tiếp một sự kiện (tự tạo Hồi 1).</div>')+`</div>`;
+    this.el('vwBody').innerHTML=h;
+    const body=this.el('vwBody');
+    body.querySelectorAll('[data-secname]').forEach(i=>i.addEventListener('change',()=>Narrative.renameSection(i.dataset.secname,i.value)));
+    body.querySelectorAll('.vw-sitem').forEach(r=>{r.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',r.dataset.nid);r.classList.add('dragging');});r.addEventListener('dragend',()=>r.classList.remove('dragging'));});
+    body.querySelectorAll('.vw-sitem,.vw-sdrop').forEach(t=>{t.addEventListener('dragover',e=>{e.preventDefault();t.classList.add('over');});t.addEventListener('dragleave',()=>t.classList.remove('over'));t.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id&&id!==t.dataset.nid)Narrative.place(id,t.dataset.sec,t.dataset.nid||null);});});
+  },
+  narrMode:'order',
   renderNarr(){
+    if(this.narrMode==='order')return this.renderStory();
     if(!Data.entities.length)return this.empty('Chưa có đối tượng.');
     if(!Entity.get(this.narr))this.narr=(this.shownEntities()[0]?.e||Data.entities[0]).id;
     const e=Entity.get(this.narr),ids=new Set([e.id,...(this.withDesc?Entity.descendants(e.id):[])]);
@@ -215,7 +275,7 @@ const Views={
       if(it.kind==='note'){const n=it.n,st=Stage.of(n),roles=n.entityLinks.filter(l=>ids.has(l.entityId)).map(l=>(l.entityId!==e.id?Entity.get(l.entityId)?.shortName||Entity.get(l.entityId)?.name:'')+(l.role?` ${l.role}`:'')).filter(s=>s.trim()),others=n.entityLinks.filter(l=>!ids.has(l.entityId)).map(l=>Entity.get(l.entityId)).filter(Boolean);
         h+=`<div class="vw-step">${gap}<span class="vw-date">${U.esc(lbl)}</span><i class="vw-dia" style="background:${st.color}"></i><a href="#" data-goto="${U.esc(n.id)}"><b>${U.esc(n.title)}</b></a>${st.stage?` <span class="muted">${U.esc(st.label)}</span>`:''}${roles.length?` <em>${U.esc(roles.join(', '))}</em>`:''}${others.length?`<div class="vw-with">cùng: ${others.map(o=>`<span class="vw-chip" style="--c:${this.typeColor(o)}">${U.esc(o.shortName||o.name)}</span>`).join('')}</div>`:''}</div>`;}
       else h+=`<div class="vw-step vw-${it.kind}">${gap}<span class="vw-date">${U.esc(lbl)}</span><i class="vw-mark">●</i>${U.esc(it.text)}</div>`;}
-    this.el('vwBody').innerHTML=`<div class="vw-bar"><label>Đối tượng <select id="vwNarr">${opts}</select></label><label class="st-check"><input type="checkbox" data-opt="withDesc"${this.withDesc?' checked':''}> Gồm cả đơn vị trực thuộc</label><span class="muted">${items.length} mốc: sự kiện, thay đổi thuộc tính, quan hệ.</span></div><div class="vw-scroll vw-pad vw-narr">${h||'<div class="vw-empty">Chưa có mốc nào.</div>'}</div>`;
+    this.el('vwBody').innerHTML=`<div class="vw-bar">${this.narrSwitch()}<label>Đối tượng <select id="vwNarr">${opts}</select></label><label class="st-check"><input type="checkbox" data-opt="withDesc"${this.withDesc?' checked':''}> Gồm cả đơn vị trực thuộc</label><span class="muted">${items.length} mốc: sự kiện, thay đổi thuộc tính, quan hệ.</span></div><div class="vw-scroll vw-pad vw-narr">${h||'<div class="vw-empty">Chưa có mốc nào.</div>'}</div>`;
   },
   /* ---------- tooltip ---------- */
   showTip(t,e){let el=this._tip;if(!el){el=this._tip=document.createElement('div');el.className='stage-tip';document.body.appendChild(el);}el.textContent=t;el.style.display='block';this.moveTip(e);},

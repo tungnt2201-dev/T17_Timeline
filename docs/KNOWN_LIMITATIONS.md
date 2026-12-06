@@ -59,3 +59,5 @@
 - Góc nhìn Subway vẽ toàn bộ ga một lần (5.000 sự kiện ≈ 0,3 s); Quan hệ hiện tối đa 400 sự kiện gần nhất; Bảng sự kiện hiện tối đa 500 dòng (thu hẹp bằng ô tìm). Tường thuật/Mindmap chưa sắp xếp lại được bằng kéo thả.
 - Ô chọn ngày (input date) hiển thị theo định dạng ngày của Windows/trình duyệt; dữ liệu lưu yyyy-mm-dd, giao diện khác hiển thị dd/mm/yyyy.
 - Loại hồ sơ theo tag: danh mục mặc định dựa trên các tag viết tắt quan sát được (TTKHTh, QĐKHTh, TM, BBĐP, BCCĐT, QĐCĐT, CVTBTT…); cần người dùng kiểm tra lại thứ tự nghiệp vụ.
+
+- v3.16 (rà soát Odyssey): chưa có lịch tương đối (Day count); chưa kéo/giãn thanh thời lượng trên Timeline; thời lượng tính CẢ ngày kết thúc (khác quy ước End − Start của bộ Odyssey 1 ngày); Làn theo đối tượng đặt sự kiện ở làn của đối tượng đầu tiên (chưa nhân nhiều làn); chưa có Dependency Engine (dời lịch dự báo); chưa có nhiều tab/Split View; Mindmap dựng theo đối tượng gốc, chưa có canvas tự chọn.

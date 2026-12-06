@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Build T17 Timeline v3.15 into one self-contained HTML file.
-// Output: dist/T17_Timeline_v3_15.html (bản HTML độc lập) và resources/index.html (Neutralino).
+// Build T17 Timeline v3.16 into one self-contained HTML file.
+// Output: dist/T17_Timeline_v3_16.html (bản HTML độc lập) và resources/index.html (Neutralino).
 // Không cần thư viện ngoài; chỉ dùng Node.js >= 18.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -35,7 +35,7 @@ if (!app.includes('/*@include:entity*/')) throw new Error('Thiếu điểm chèn
 app = app.replace('/*@include:entity*/', () => rd('src/js/entity.js'));
 if (!app.includes('/*@include:stage*/')) throw new Error('Thiếu điểm chèn /*@include:stage*/ trong app.js');
 app = app.replace('/*@include:stage*/', () => rd('src/js/stage.js'));
-for (const m of ['model', 'views']) {
+for (const m of ['model', 'views', 'timeline2']) {
   if (!app.includes(`/*@include:${m}*/`)) throw new Error(`Thiếu điểm chèn /*@include:${m}*/ trong app.js`);
   app = app.replace(`/*@include:${m}*/`, () => rd(`src/js/${m}.js`));
 }
@@ -49,7 +49,7 @@ const appSafe = app.replace(/<\/script/gi, '<\\/script');
 // 4) Lắp ráp
 const body = rd('src/body.html');
 const hash = createHash('sha256').update(css + sheetjs + body + appSafe).digest('hex').slice(0, 12);
-const info = `v3.15 · build ${new Date().toISOString().slice(0, 10)} · ${hash}`;
+const info = `v3.16 · build ${new Date().toISOString().slice(0, 10)} · ${hash}`;
 const html = rd('src/index.template.html')
   .replace('{{BUILD_INFO}}', () => info)
   .replace('{{SHEETJS_VERSION}}', () => SHEETJS_VERSION)
@@ -60,7 +60,7 @@ const html = rd('src/index.template.html')
 
 mkdirSync(join(root, 'dist'), { recursive: true });
 mkdirSync(join(root, 'resources/js'), { recursive: true });
-writeFileSync(join(root, 'dist/T17_Timeline_v3_15.html'), html);
+writeFileSync(join(root, 'dist/T17_Timeline_v3_16.html'), html);
 writeFileSync(join(root, 'resources/index.html'), html);
 
 // 5) Thư viện client Neutralino (đã ghim phiên bản trong package.json / setup)

@@ -3,6 +3,19 @@
 Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng v3.15 HTML được giữ (Timeline core, Rule Engine, Theme
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
+
+## v3.16 (06/12/2026)
+
+Gồm toàn bộ PR-02b (màu theo tag loại hồ sơ) và PR-03b (mô hình đối tượng schema 10, 5 góc nhìn) bên dưới, cộng thêm theo rà soát Odyssey:
+- **Thanh thời lượng** trên Timeline: sự kiện Khoảng vẽ thanh đúng Start→End của dữ liệu; Đang diễn ra vẽ đến hôm nay; Hạn có cờ ⚑.
+- **Thứ tự kể (Narrative)** độc lập với ngày: chia hồi, thêm sự kiện có sẵn (không tạo bản sao, không thêm trùng), kéo thả / ▲▼; lưu cùng dữ liệu.
+- **Lọc Timeline theo đối tượng** (gồm đơn vị trực thuộc) và **Làn theo đối tượng** của một loại.
+- Bảng: trang **Tất cả** (đối tượng + sự kiện, có ID), cột ID, cột Đến ngày, cột Trường dữ liệu tùy chỉnh sửa tại chỗ.
+- **Màu riêng từng đối tượng**; kiểu quan hệ tự nhập kèm tên chiều ngược (vd Parent of / Child of, Spouse of đối xứng).
+- Kéo nền Timeline cuộn cả hai chiều; nhãn tháng trên trục bằng tiếng Việt (Th1…Th12).
+- Add-in Excel PLHD v1.1 (bảng cấu hình cột PLHD_CFG, hướng dẫn UserForm) đóng gói kèm bản phát hành.
+- Bộ nghiệm thu `tests/odyssey_test.py`, báo cáo `docs/ODYSSEY_REVIEW.md`.
+
 ## Mô hình đối tượng – schema 10 và các góc nhìn (PR-03b)
 
 - Đối tượng thuộc một **Loại** có **thuộc tính tùy chỉnh** (chữ, số, ngày, danh sách chọn, tham chiếu đối tượng khác, có/không). Thuộc tính **theo thời gian** lưu nhiều giá trị kèm từ ngày – đến ngày (địa chỉ, người đứng đầu, chức vụ…); thêm giá trị mới tự đóng giá trị trước. Đối tượng không bắt buộc có ngày; có thể có khoảng tồn tại.
