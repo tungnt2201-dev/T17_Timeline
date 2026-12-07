@@ -1,0 +1,85 @@
+add(new Paragraph({spacing:{before:600,after:80},children:[new TextRun({text:'HƯỚNG DẪN THEO KỊCH BẢN ODYSSEY · PHẦN 5',font:FONT,size:24,bold:true,color:'2E75B6'})]}));
+add(new Paragraph({spacing:{after:120},children:[new TextRun({text:'Luật của hành trình',font:FONT,size:48,bold:true,color:'1F4E79'})]}));
+add(P('Chương 10 · bản T17 Timeline v3.16.x · tiếp nối phần 4 (cần đã làm xong chương 0 – 9)',{color:'555555',after:240}));
+add(NOTE('**Trước khi bắt đầu.** Chương này bắt đầu từ trạng thái cuối chương 9: **8 đối tượng**, **5 sự kiện** (E04 ngày 18/01/2010, E05 ngày 20/01/2010, tên Penelope, Odysseus màu xanh lá), **18 liên kết** sự kiện – đối tượng, **3 quan hệ** giữa đối tượng. Nếu chưa chắc, mở file sao lưu `odyssey_sau_chuong_9.json` bằng **Dữ liệu ▾ → Khôi phục từ JSON**.'));
+add(H2('Mục lục chương 10'));
+add(...BL(['**10.1** Nối E04 với E05 bằng quan hệ “Dẫn tới”','**10.2** Viết quy tắc ngày: gặp con trước, gặp vợ sau','**10.3** Cố tình vi phạm quy tắc và đọc cảnh báo','**10.4** Hai cách làm nổi vi phạm trên Timeline','**10.5** Sửa lại cho đúng','**10.6** Mở rộng: ngày làm việc, mức Cảnh báo, quan hệ ngược']));
+add(H2('Trạng thái đầu và cuối chương 10'));
+add(TBL(['','Đối tượng','Sự kiện','Liên kết sự kiện – đối tượng','Quan hệ đối tượng','Quan hệ giữa sự kiện','Quy tắc ngày'],[['Đầu chương 10','8','5','18','3','0','6 (4 bật)'],['Cuối chương 10','8','5','18','3','1','7 (5 bật)']],[1800,1200,1100,1900,1400,1400,1100]));
+add(sp());
+
+add(H1('CHƯƠNG 10 – Luật của hành trình'));
+add(P('Mọi câu chuyện đều có luật không viết ra: người cha phải gặp con trước khi gặp vợ thì cảnh “đoàn tụ” mới đáng nhớ; Odysseus không thể rời đảo trước khi bị giữ trên đảo. T17 cho bạn **viết những luật ấy thành quy tắc**: app tự canh, và báo ngay khi một ngày bị sửa sai.',{italics:true}));
+add(P('Công cụ này là **Quy tắc ngày (Rule Engine)**. Một quy tắc luôn so sánh ngày của hai sự kiện **đã được nối với nhau bằng một quan hệ**. Vì vậy bài này có hai bước nối nhau: (1) nối E04 với E05, (2) viết quy tắc cho kiểu nối đó.'));
+add(P('Công thức cần nhớ: **Δ = Ngày(A) − Ngày(B)**. A là sự kiện đứng đầu mũi tên của quan hệ, B là sự kiện ở cuối. Nếu A phải xảy ra **trước** B thì Δ là số âm.'));
+
+add(H2('10.1 Nối E04 với E05 bằng quan hệ “Dẫn tới”'));
+add(P('Trong app đã có sẵn các kiểu quan hệ cho văn bản hành chính (Căn cứ, Phê duyệt, Thay thế…). Truyện của ta cần một kiểu mới: **Dẫn tới**.'));
+add(H3('Tạo kiểu quan hệ'));
+add(...NL(['Bấm **Quan hệ** trên thanh trên cùng. Hộp **Quan hệ giữa văn bản** mở ra, ghi `0 relations · 12 types`.','Bấm **⚙ Kiểu quan hệ** (góc phải trên). Phần thiết lập hiện ra bên dưới, gồm các ô **Tên loại**, **Cụm từ hiển thị**, **Màu**, **Kiểu đường**.','**Tên loại**: gõ `Dẫn tới`. **Cụm từ hiển thị**: gõ `dẫn tới` (dùng để đọc thành câu “A — dẫn tới → B”). Để màu và kiểu đường mặc định.','Bấm **＋ Thêm**. Thông báo “Đã thêm loại Dẫn tới” hiện ra; số loại thành **13**.']));
+add(...IMG('c10_reltype_form','Điền tên loại Dẫn tới và cụm từ hiển thị','K'));
+add(...IMG('c10_reltype_saved','Loại Dẫn tới đã được thêm (13 loại)','K'));
+add(H3('Nối hai sự kiện'));
+add(...NL(['Ở hàng trên cùng của hộp có ba ô chọn nối nhau bằng mũi tên: **văn bản A**, **kiểu quan hệ**, **văn bản B**. Ô đầu chọn `4. Father and Son Reunite`.','Ô giữa chọn `Dẫn tới`.','Ô cuối chọn `5. Odysseus and Penelope Reunite`. Dòng xem trước ghi: `Father and Son Reunite — dẫn tới → Odysseus and Penelope Reunite`.','Bấm **＋ Add relation**. Dòng quan hệ xuất hiện ở bảng phía dưới; góc phải trên ghi `1 relations`.']));
+add(...IMG('c10_rel_filled','Ba ô chọn: E04, Dẫn tới, E05, trước khi bấm Add relation','K'));
+add(...IMG('c10_rel_added','Quan hệ đã được thêm: 1 relations · 13 types','K'));
+add(NOTE('Nếu thấy mũi tên ngược nghĩa, bấm **⇄ Đổi chiều** trước khi thêm. Chiều của quan hệ quyết định đâu là A, đâu là B trong quy tắc ở 10.2.','w'));
+add(P('Bấm **Close**. Thanh trạng thái cuối màn hình giờ ghi `1 rel`.'));
+
+add(H2('10.2 Viết quy tắc ngày: gặp con trước, gặp vợ sau'));
+add(P('Bây giờ nói với app: “mỗi khi hai sự kiện được nối bằng **Dẫn tới**, sự kiện đầu mũi tên phải xảy ra **trước** sự kiện cuối mũi tên ít nhất một ngày”.'));
+add(...NL(['Bấm **Quy tắc** trên thanh trên cùng. Hộp **Quy tắc ngày (Rule Engine)** có hai tab: **Quy tắc** và **Vi phạm**. Góc phải ghi `4/6 quy tắc bật · 0 vi phạm`. Đang ở tab **Quy tắc**.','Ô **Tên quy tắc**: gõ `Gặp con trước, gặp vợ sau`.','**Phạm vi Excel** để `Mọi văn bản`; **Loại quy tắc** để `Ràng buộc ngày theo quan hệ`; **Mức độ** để `Lỗi`.','Khung **Văn bản A (nguồn · cần kiểm tra)** để `Bất kỳ văn bản`. Khung **Văn bản B (đích · tham chiếu)** cũng để `Bất kỳ văn bản`.','Khung giữa **Loại quan hệ A → B**: tích đúng ô **Dẫn tới**. (Không tích ô nào nghĩa là áp dụng cho mọi loại.)','Ô **Mẫu nhanh** chọn `A trước B (khác ngày)`. Hai ô số bên cạnh tự điền: **Δ tối thiểu** để trống, **Δ tối đa** là `-1`. **Đơn vị** để `Ngày lịch`.','Ô **Ghi chú / căn cứ quy định**: gõ `Odysseus gặp con trai trước, rồi mới đoàn tụ với Penelope.`','Đọc dòng giải thích màu đỏ nhạt ngay dưới: “Nếu A = bất kỳ văn bản —[Dẫn tới]→ B = bất kỳ văn bản thì: A phải trước B ít nhất 1 ngày”. Dòng sau là kết quả chạy thử: **1 cặp quan hệ khớp · 0 vi phạm**.','Bấm **＋ Thêm quy tắc**. Góc phải ghi `5/7 quy tắc bật`.']));
+add(...IMG('c10_rule_form','Form quy tắc đã điền xong, kèm dòng chạy thử trên dữ liệu','K'));
+add(P('Cuộn xuống bảng quy tắc: dòng mới nằm cuối, cột **Bật** đã được tích, **Mức độ** là **Lỗi**, **Vi phạm** là **0**. Bốn quy tắc mẫu đầu bảng là quy tắc có sẵn của app cho văn bản hành chính; hai quy tắc “Ví dụ” đang tắt.'));
+add(...IMG('c10_rules_list2','Bảng quy tắc: quy tắc mới ở cuối, Vi phạm = 0','K'));
+add(TBL(['Việc kiểm','Kết quả đúng'],[['Số quan hệ giữa sự kiện','1 (E04 → E05, Dẫn tới)'],['Dòng xem trước của quy tắc','A phải trước B ít nhất 1 ngày'],['Chạy thử','1 cặp quan hệ khớp · 0 vi phạm'],['Header hộp Quy tắc','5/7 quy tắc bật · 0 vi phạm']],[4500,5400]));
+add(sp());
+add(NOTE('**Ngày không có thật bị bỏ qua.** Một note chưa nhập ngày dùng ngày tạo mặc định 01/01/1990. Ngày này **không phải** ngày thật, nên quy tắc bỏ qua note đó thay vì báo sai.'));
+
+add(H2('10.3 Cố tình vi phạm quy tắc và đọc cảnh báo'));
+add(P('Một quy tắc chỉ có giá trị khi bạn đã thấy nó báo. Ta sẽ sửa E05 hai lần để thấy hai trường hợp.'));
+add(H3('Trường hợp 1: cùng ngày'));
+add(...NL(['Bấm **Danh sách**, nhấp **đúp** vào dòng **Odysseus and Penelope Reunite**.','Ở ô **Ngày văn bản / bắt đầu** gõ `18/01/2010` (trùng ngày với E04), bấm Tab, rồi **Lưu thay đổi**.','Nhìn thanh Timeline: nút hình thoi của **E04 (Father and Son…)** đã **đổi sang màu đỏ**. Thanh trạng thái cuối màn hình ghi `⚠ 1 vi phạm`.','Bấm **Quy tắc**, tab **Vi phạm (1)**. Có một dòng: mức độ **Lỗi**, quy tắc **Gặp con trước, gặp vợ sau**, văn bản A là Father and Son Reunite (18/01/2010), văn bản B là Odysseus and Penelope Reunite (18/01/2010). Cột **Chi tiết**: “A phải trước B ít nhất 1 ngày. Thực tế: A cùng ngày với B.”']));
+add(...IMG('c10_same_day','Nút E04 màu đỏ khi E05 trùng ngày với E04','K'));
+add(...IMG('c10_violations_tab','Tab Vi phạm: A cùng ngày với B','K'));
+add(H3('Trường hợp 2: E05 xảy ra trước E04'));
+add(...NL(['Đóng hộp Quy tắc. Mở lại E05 như trên và gõ `17/01/2010`, Tab, **Lưu thay đổi**.','Tab **Vi phạm (1)** giờ ghi: “Thực tế: A sau B 1 ngày”. Hai nút **A** và **B** ở cột **Xem** nhảy tới từng node trên Timeline.']));
+add(...IMG('c10_violations_17','Tab Vi phạm: A sau B 1 ngày; nút A, B ở cột Xem','K'));
+add(...IMG('c10_timeline_violation','Timeline khi E05 (17/01/2010) đứng trước E04: node E04 đỏ','K'));
+add(P('Ghi chú: chỉ **node A** (nguồn cần kiểm tra) bị tô đỏ, vì quy tắc nói “A phải trước B”. B là mốc tham chiếu.'));
+add(TBL(['E05','Δ = Ngày(E04) − Ngày(E05)','Kết quả'],[['20/01/2010','−2','Đạt'],['19/01/2010','−1','Đạt (đúng 1 ngày trước)'],['18/01/2010','0','Vi phạm: cùng ngày'],['17/01/2010','+1','Vi phạm: A sau B 1 ngày']],[2400,4000,3500]));
+add(sp());
+
+add(H2('10.4 Hai cách làm nổi vi phạm trên Timeline'));
+add(P('Khi dữ liệu có hàng nghìn sự kiện, việc tìm node đỏ bằng mắt rất khó. App có hai cách giúp.'));
+add(H3('Cách 1: chỉ làm nổi node vi phạm'));
+add(...NL(['Giữ E05 ở `17/01/2010`. Bấm **Toàn bộ** trên thanh công cụ Timeline.','Bấm nút **Lọc**. Hộp **Filter Tags** có dòng đầu: **⚠ Chỉ làm nổi node vi phạm quy tắc**. Tích vào đó.','Mọi node không vi phạm mờ đi; node đỏ nổi bật. Nút **Lọc** hiện số `1`. Bỏ tích để trở lại bình thường.']));
+add(...IMG('c10_filter_pop','Hộp Filter Tags với công tắc làm nổi vi phạm','K'));
+add(...IMG('c10_only_viol','Đã tích: chỉ node vi phạm rõ nét, các node khác mờ','K'));
+add(H3('Cách 2: vẽ đường nối quy tắc và quan hệ'));
+add(P('Ở thanh công cụ Timeline có hai ô chọn: **Quy tắc: …** và **Quan hệ: …**, mỗi ô có ba lựa chọn: **node chọn** (mặc định, chỉ vẽ cho node đang chọn), **tất cả**, **ẩn**. Bỏ tích “Chỉ làm nổi”, đóng hộp Lọc, rồi:'));
+add(...BL(['**Quy tắc: tất cả**: vẽ đường đứt đỏ giữa hai node của mỗi cặp vi phạm.','**Quan hệ: tất cả**: vẽ mũi tên có nhãn **Dẫn tới** giữa E04 và E05.']));
+add(...IMG('c10_rulemode1','Quy tắc: tất cả: đường đỏ giữa E04 và E05','K'));
+add(...IMG('c10_relmode1','Quan hệ: tất cả: mũi tên “Dẫn tới”','K'));
+add(P('Trả hai ô chọn về **node chọn** sau khi xem xong.'));
+
+add(H2('10.5 Sửa lại cho đúng'));
+add(...NL(['Mở lại **Odysseus and Penelope Reunite** từ **Danh sách**.','Ngày bắt đầu gõ `20/01/2010`, Tab, **Lưu thay đổi**.','Node E04 trở lại màu thường. Mở **Quy tắc → Vi phạm**: dòng “✓ Không có vi phạm”, header ghi `0 vi phạm · 0 node`.']));
+add(...IMG('c10_fixed','Đã sửa: E05 ngày 20/01/2010, không còn node đỏ','K'));
+add(...IMG('c10_violations_0','Tab Vi phạm: Không có vi phạm','K'));
+add(TBL(['Việc kiểm','Kết quả đúng'],[['Ngày E05','20/01/2010'],['Header hộp Quy tắc','5/7 quy tắc bật · 0 vi phạm · 0 node'],['Số quan hệ giữa sự kiện','1'],['Số quy tắc','7, trong đó 5 bật']],[4500,5400]));
+add(sp());
+
+add(H2('10.6 Mở rộng'));
+add(...BL(['**Mức Cảnh báo thay vì Lỗi.** Ở ô **Mức độ** chọn `Cảnh báo`: vẫn báo, nhưng nhẹ hơn. Bản mẫu “Triển khai / Nghiệm thu sau văn bản gốc” của app dùng mức này.','**Ngày làm việc.** Ô **Đơn vị** có lựa chọn `Ngày làm việc (T2–T6, trừ ngày nghỉ)`. Danh sách ngày nghỉ nhập ở ô **Ngày nghỉ** cuối bảng quy tắc (dd/mm/yyyy, cách nhau dấu phẩy) rồi bấm **Lưu**. Dùng cho quy tắc kiểu “phê duyệt trong 15 ngày làm việc”.','**Giới hạn khoảng cách.** Mẫu `A sau B, trong vòng N ngày` đặt cả Δ tối thiểu lẫn Δ tối đa. Ví dụ: “E05 xảy ra trong vòng 5 ngày sau E04”.','**Nhân bản và tắt.** Nút **Nhân bản** ở mỗi dòng sao chép quy tắc để chỉnh tiếp. Bỏ tích cột **Bật** để tạm tắt mà không xóa; dòng chuyển sang xám.','**Phạm vi theo Tag, Group, tiêu đề.** Ở khung Văn bản A hoặc B đổi `Bất kỳ văn bản` thành `Theo Tag`, `Theo Group` hoặc `Tiêu đề chứa` để quy tắc chỉ áp cho một nhóm sự kiện.']));
+add(NOTE('**Hãy sao lưu ra JSON** sau chương này: `odyssey_sau_chuong_10.json`. Chương 11 xuất và nhập đúng bộ dữ liệu này, nên file sao lưu sẽ chứa cả quan hệ Dẫn tới và quy tắc mới.','w'));
+add(H3('Thẻ nhớ chương 10'));
+add(...BL(['Quy tắc so sánh ngày của **hai sự kiện được nối bằng một quan hệ**; chưa nối thì chưa có gì để kiểm.','**Δ = Ngày(A) − Ngày(B)**. “A trước B” nghĩa là Δ âm: dùng mẫu `A trước B (khác ngày)`, Δ tối đa −1.','Vi phạm hiện ở ba nơi: node đỏ trên Timeline, thanh trạng thái `⚠ n vi phạm`, và tab **Vi phạm** (có nút A, B để nhảy tới node).','**Lọc → Chỉ làm nổi node vi phạm** làm mờ mọi node khác.','Ngày tạo mặc định 01/01/1990 không phải ngày thật, quy tắc bỏ qua.']));
+add(H3('Tự kiểm tra'));
+add(...NL(['Muốn quy tắc “E05 phải xảy ra trong vòng 5 ngày sau E04”, bạn chọn mẫu nhanh nào và các ô Δ ra sao?','Nối nhầm E05 → E04 (ngược chiều) thì quy tắc ở 10.2 sẽ báo gì, và bạn sửa bằng nút nào?','Vì sao khi E05 trùng ngày 18/01/2010 với E04, app vẫn báo Lỗi dù hai ngày không đảo ngược?']));
+add(H1('PHỤ LỤC PHẦN 5'));
+add(H2('P1. Bảng đối chiếu'));
+add(TBL(['Sau','Đối tượng','Sự kiện','Liên kết','Quan hệ đối tượng','Quan hệ sự kiện','Quy tắc'],[['Chương 9','8','5','18','3','0','6 (4 bật)'],['Chương 10','8','5','18','3','1','7 (5 bật)']],[1800,1300,1100,1200,1700,1500,1300]));
+add(sp());
+add(H2('P2. Sự cố nhanh'));
+add(TBL(['Hiện tượng','Cách xử lý'],[['Chạy thử ghi 0 cặp quan hệ khớp','Chưa tích đúng loại quan hệ **Dẫn tới**, hoặc chưa thêm quan hệ ở 10.1.'],['Quy tắc báo vi phạm ngay cả khi ngày đúng','Quan hệ bị nối ngược. Xóa dòng quan hệ rồi nối lại E04 → E05, hoặc dùng ⇄ Đổi chiều trước khi thêm.'],['Không thấy node đỏ trên Timeline','Ô **Quy tắc** trên thanh công cụ đang ở `ẩn`; chọn `node chọn` hoặc `tất cả`. Tab Vi phạm vẫn liệt kê.'],['Note không bị quy tắc kiểm','Note đó chưa nhập ngày thật (đang là 01/01/1990).'],['Mẫu nhanh không điền ô nào','Chưa chọn mẫu; chọn lại ở ô **Mẫu nhanh** hoặc nhập tay hai ô Δ.']],[3600,6300]));
