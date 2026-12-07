@@ -1,0 +1,67 @@
+import io,contextlib
+with contextlib.redirect_stdout(io.StringIO()):
+    exec(open('/tmp/g/od2.py').read())
+S='/tmp/g/od3'
+def sh(n): pg.wait_for_timeout(300); pg.screenshot(path=f'{S}/{n}.png')
+def vbtn(n): pg.evaluate("(n)=>{const bs=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()===n&&b.offsetParent);bs[bs.length-1].click()}",n); pg.wait_for_timeout(350)
+pg.click('#btnViews'); pg.wait_for_timeout(400); vbtn('Tường thuật'); sh('c6_empty')
+
+for _ in range(3): vbtn('＋ Thêm hồi')
+sh('c6_3hoi')
+for i,nm in enumerate(['Ra đi','Mười năm xa cách','Đoàn tụ']):
+    pg.locator('.vw-secname').nth(i).fill(nm); pg.keyboard.press('Tab'); pg.wait_for_timeout(250)
+sh('c6_renamed')
+def addev(sec,ev):
+    pg.select_option('#vwNarrSec',label=sec); pg.select_option('#vwNarrAdd',label=ev); vbtn('＋ Thêm')
+addev('Ra đi','01/01/2000 · The Fall of Troy')
+addev('Mười năm xa cách','01/01/2000 · Penelope waits in Ithaca')
+addev('Mười năm xa cách','31/12/2002 · Odysseus on Ogygia'); sh('c6_wrongorder')
+pg.evaluate("()=>{const it=[...document.querySelectorAll('.vw-sitem')].find(e=>e.textContent.includes('Odysseus on Ogygia'));it.querySelector('[data-nmv$=\"|-1\"]').click()}"); pg.wait_for_timeout(350); sh('c6_ordered')
+addev('Đoàn tụ','18/01/2010 · Father and Son Reunite')
+addev('Đoàn tụ','20/01/2010 · Odysseus and Penelope Reunite'); sh('c6_done')
+vbtn('Theo đối tượng'); sh('c6_byentity')
+vbtn('Thứ tự kể')
+print(pg.evaluate("JSON.stringify(__T17.Data.narrative)").__len__())
+pg.evaluate("document.querySelector('#viewsClose').click()"); pg.wait_for_timeout(300)
+pg.evaluate("__T17.Timeline.fitAll()"); sh('c6_timeline')
+print(pg.evaluate("__T17.Data.notes.map(n=>n.title.slice(0,8)+':'+n.time.start)"))
+# ---- ch7
+pg.click('#btnViews'); pg.wait_for_timeout(400); vbtn('Tường thuật'); vbtn('Theo đối tượng')
+vbtn('Subway'); sh('c7_subway')
+vbtn('Quan hệ'); sh('c7_matrix')
+
+def cell(ent,evt): return pg.locator(f'tr:has(th:text-is("{ent}")) td[data-tip$="{evt}"]')
+sh('c7_matrix')
+pg.hover('tr:has(th:text-is("TE")) td[data-tip$="Penelope waits in Ithaca"]'); pg.wait_for_timeout(500); sh('c7_hover')
+pg.select_option('#vwType',label='Character'); pg.wait_for_timeout(300); sh('c7_type_char')
+pg.select_option('#vwType',index=0); pg.fill('#vwSearch','Penelope'); pg.wait_for_timeout(400); sh('c7_search'); pg.fill('#vwSearch',''); pg.wait_for_timeout(300)
+pg.select_option('#vwRole',label='Participant')
+cell('TE','Penelope waits in Ithaca').click(); pg.wait_for_timeout(400); sh('c7_toggle_on')
+print('links after on',sum(len(n.get('entityLinks') or []) for n in pg.evaluate("__T17.Data.notes")))
+cell('TE','Penelope waits in Ithaca').click(); pg.wait_for_timeout(400); sh('c7_toggle_off')
+print('links after off',sum(len(n.get('entityLinks') or []) for n in pg.evaluate("__T17.Data.notes")))
+vbtn('Subway'); pg.wait_for_timeout(500); sh('c7_subway_start')
+for nm,x in (('2002',8500),('2010',28200)):
+    pg.evaluate("(x)=>{document.querySelector('.vw-scroll').scrollLeft=x}",x); pg.wait_for_timeout(400); sh('c7_subway_'+nm)
+pg.evaluate("document.querySelector('.vw-scroll').scrollLeft=0")
+# ---- ch8
+pg.evaluate("document.querySelector('#viewsClose').click()"); pg.wait_for_timeout(300)
+import builtins; builtins.DLG=lambda m:(print('DIALOG:',m[:140]),'Child of' if 'Parent of' in m else '')[1]
+def addrel(frm,kind,to,shot=None):
+    open_ent(); ent_tab('Danh sách')
+    pg.evaluate("(n)=>{const r=[...document.querySelectorAll('#entityListBody tr')].find(r=>r.textContent.includes(n));[...r.querySelectorAll('button')].find(b=>b.textContent.trim()==='Sửa').click()}",frm); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('#enRels').scrollIntoView({block:'center'})"); pg.fill('#enRelKind',kind)
+    pg.select_option('#enRelTo',value=pg.evaluate("(n)=>__T17.Data.entities.find(e=>e.name===n).id",to))
+    if shot: sh(shot)
+    pg.click('#enRelAdd'); pg.wait_for_timeout(400)
+    if shot: sh(shot+'_done')
+    close_all()
+addrel('Odysseus','Spouse of','Penelope','c8_rel1')
+addrel('Odysseus','Parent of','Telemachus','c8_rel2')
+addrel('Penelope','Parent of','Telemachus','c8_rel3')
+print(pg.evaluate("JSON.stringify(__T17.Data.entityEdges)")[:400], pg.evaluate("JSON.stringify(__T17.Data.entityRelTypes.slice(-2))"))
+pg.click('#btnViews'); pg.wait_for_timeout(400); vbtn('Mindmap'); sh('c8_mind_first')
+pg.select_option('#vwRoot',label=pg.evaluate("[...document.querySelector('#vwRoot').options].find(o=>o.text.includes('Odysseus')).text")); pg.wait_for_timeout(500); sh('c8_mind_od')
+pg.select_option('#vwRoot',label=pg.evaluate("[...document.querySelector('#vwRoot').options].find(o=>o.text.includes('Telemachus')).text")); pg.wait_for_timeout(500); sh('c8_mind_te')
+vbtn('Tường thuật'); vbtn('Theo đối tượng'); pg.select_option('#vwNarr',label='Odysseus'); pg.wait_for_timeout(400); sh('c6_byentity_od')
+pg.evaluate("document.querySelector('#viewsClose').click()")
