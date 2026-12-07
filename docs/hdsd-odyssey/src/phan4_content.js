@@ -1,0 +1,107 @@
+add(new Paragraph({spacing:{before:600,after:80},children:[new TextRun({text:'HƯỚNG DẪN THEO KỊCH BẢN ODYSSEY · PHẦN 4',font:FONT,size:24,bold:true,color:'2E75B6'})]}));
+add(new Paragraph({spacing:{after:120},children:[new TextRun({text:'Đổi ý giữa đường',font:FONT,size:48,bold:true,color:'1F4E79'})]}));
+add(P('Chương 9 · bản T17 Timeline v3.16.x · tiếp nối phần 3 (cần đã làm xong chương 0 – 8)',{color:'555555',after:240}));
+add(NOTE('**Trước khi bắt đầu.** Chương này bắt đầu từ trạng thái cuối chương 8: **8 đối tượng**, **5 sự kiện**, **18 liên kết** sự kiện – đối tượng, **3 quan hệ** giữa các đối tượng, **3 hồi** tường thuật. Hãy **Dữ liệu ▾ → Sao lưu ra JSON** ngay bây giờ và đặt tên `odyssey_truoc_chuong_9.json`: chương này sửa nhiều chỗ, sao lưu giúp bạn quay lại được nếu lỡ tay.'));
+add(H2('Mục lục chương 9'));
+add(...BL(['**9.1** Đổi tên Penelope thành Queen Penelope','**9.2** Dời ngày của E04 một ngày','**9.3** Thêm Telemachus vào E03','**9.4** Đổi màu Odysseus','**9.5** Thêm thuộc tính Costume Description cho loại Character','**9.6** Sửa Số ngày và dời cả thanh của E02','**9.7** Tắt rồi mở lại: dữ liệu còn nguyên','**9.8** Trả mọi thứ về như cũ']));
+add(H2('Trạng thái đầu và cuối chương 9'));
+add(TBL(['','Đối tượng','Sự kiện','Liên kết sự kiện – đối tượng','Quan hệ đối tượng – đối tượng','Hồi'],[['Đầu chương 9','8','5','18','3','3'],['Giữa chương (sau 9.3)','8','5','19','3','3'],['Cuối chương 9','8','5','18','3','3']],[2400,1300,1200,2000,1900,1100]));
+add(sp());
+add(P('Cuối chương, mọi tên, ngày, màu được trả lại như cũ; chỉ còn **một thay đổi giữ lại**: thuộc tính mới Costume Description của loại Character (9.5), vì nó không ảnh hưởng đến các chương sau.'));
+
+add(H1('CHƯƠNG 9 – Đổi ý giữa đường'));
+add(P('Người viết truyện luôn đổi ý. Hôm nay Penelope là “Penelope”, mai bà là “Nữ hoàng Penelope”. Cuộc gặp cha con lùi một ngày. Telemachus hóa ra cũng ở Ithaca suốt mười năm. Một người dùng app thông thường sẽ sợ: “sửa chỗ này thì chỗ kia có sai không?” Chương này trả lời bằng cách làm thật từng thay đổi rồi mở **mọi góc nhìn** để xem chúng đổi theo.',{italics:true}));
+add(P('Nguyên tắc cần nhớ trước: T17 lưu mỗi đối tượng, mỗi sự kiện bằng một **mã định danh (ID)** không bao giờ đổi. Tên, ngày, màu chỉ là **thuộc tính của mã đó**. Mọi bảng, ma trận, sơ đồ đều đọc lại từ cùng một nơi, nên sửa một chỗ là đủ.'));
+
+add(H2('9.1 Đổi tên Penelope thành Queen Penelope'));
+add(...NL(['Bấm **Đối tượng**, chọn tab **Danh sách**, ở dòng **Penelope (PE)** bấm **Sửa**.','Ở ô **Tên đối tượng**, xóa chữ cũ và gõ `Queen Penelope`. **Không** đổi ô **Tên viết tắt** (vẫn là `PE`).','Bấm **Lưu thay đổi**. Form trở về trống; trong danh sách dòng ấy giờ ghi **Queen Penelope (PE)**.']));
+add(...IMG('c9_rename_form','Form sửa đối tượng: chỉ đổi Tên đối tượng, giữ nguyên PE','J'));
+add(...IMG('c9_rename_saved','Sau khi lưu: danh sách ghi Queen Penelope (PE)','J'));
+add(P('**Xem các nơi khác đổi theo.** Bấm **Đóng**, rồi:'));
+add(...BL(['**Góc nhìn → Mindmap**, ô **Góc** chọn `Queen Penelope`: nút gốc **PE** có nhánh Quan hệ (Spouse of → OD, Parent of → TE), Thuộc tính, Sự kiện (2).','Mở sự kiện **Penelope waits in Ithaca** (nhấp đúp vào dòng của nó trong **Danh sách**): ở khung **Đối tượng**, chip vai trò đã ghi `Participant Queen Penelope (PE)`.','Ma trận Quan hệ và Subway vẫn hiện nhãn ngắn **PE**, nên bạn sẽ không thấy gì đổi ở đó; đó là chủ ý của tên viết tắt.']));
+add(...IMG('c9_mind_queen','Mindmap gốc Queen Penelope','J'));
+add(...IMG('c9_editor_e03_chips','Khung sự kiện E03: chip đối tượng đã đổi tên','J'));
+add(NOTE('**Tên sự kiện không tự đổi.** Tiêu đề **Penelope waits in Ithaca** và **Odysseus and Penelope Reunite** là chữ do **bạn** gõ; app không sửa chữ của bạn. Nếu muốn, hãy sửa tiêu đề từng sự kiện bằng tay (xem 9.2 để biết cách mở và lưu một sự kiện). Ở chương này ta giữ nguyên.','w'));
+
+add(H2('9.2 Dời ngày của E04 một ngày'));
+add(P('Người kể quyết định cuộc gặp cha con xảy ra ngày 19/01/2010 chứ không phải 18/01/2010. Trước khi sửa, hãy ghi lại khoảng cách giữa các mốc của Odysseus để so sánh sau.'));
+add(...NL(['Mở **Góc nhìn → Tường thuật → Theo đối tượng**, ô **Đối tượng** chọn `Odysseus`. Hai dòng cuối ghi `18/01/2010 Father and Son Reunite +2575 ngày` và `20/01/2010 Odysseus and Penelope Reunite +2 ngày`. Bấm **Đóng**.']));
+add(...IMG('c9_byod_before','Trước khi đổi: E04 ngày 18/01/2010, các khoảng +2575 và +2','J'));
+add(...NL(['Bấm **Danh sách** (nút trên thanh trên cùng). Nhấp **đúp** vào dòng **Father and Son Reunite**. Hộp đóng lại và sự kiện hiện ở khung soạn thảo bên trái.','Ở ô **Ngày văn bản / bắt đầu** xóa `18/01/2010`, gõ `19/01/2010`, bấm Tab. Dòng nhỏ dưới ô kiểu thời gian đổi theo.','Bấm **Lưu thay đổi**. Một thông báo nhỏ “Đã lưu thay đổi” hiện ở góc dưới.']));
+add(...IMG('c9_e04_edit','Sửa ngày E04 thành 19/01/2010 trước khi lưu','J'));
+add(P('**Kiểm lại:** mở lại **Tường thuật → Theo đối tượng → Odysseus**. Mốc đã ghi `19/01/2010`, khoảng cách là **+2576 ngày** và **+1 ngày**: app tự tính lại từ ngày thật. Chuyển sang **Thứ tự kể**: E04 vẫn đứng ở vị trí **4** trong hồi **Đoàn tụ**, thứ tự kể không đổi.'));
+add(...IMG('c9_byod_after','Sau khi đổi: 19/01/2010, khoảng cách +2576 và +1','J'));
+add(...IMG('c9_narr_after','Thứ tự kể không đổi: E04 vẫn là mục 4, nhưng ngày ghi 19/01/2010','J'));
+add(TBL(['Việc kiểm','Kết quả đúng'],[['Ngày E04 trong ô soạn thảo','19/01/2010'],['Khoảng cách Theo đối tượng (Odysseus)','+2576 ngày rồi +1 ngày'],['Vị trí E04 trong Tường thuật','4, hồi Đoàn tụ'],['Số liên kết của E04','4 (OD, TE, IT, AR), không đổi']],[4500,5400]));
+add(sp());
+
+add(H2('9.3 Thêm Telemachus vào E03'));
+add(P('Telemachus còn bé và ở Ithaca suốt mười năm cha vắng mặt, vậy anh cũng nên có mặt ở sự kiện **Penelope waits in Ithaca**. Chương 7 bạn đã gắn thử bằng ma trận; lần này gắn bằng **khung soạn thảo** để biết cả hai cách.'));
+add(...NL(['Bấm **Danh sách**, nhấp đúp dòng **Penelope waits in Ithaca**.','Cuộn khung soạn thảo tới mục **Đối tượng**. Có ba chip: Participant Queen Penelope, Location Ithaca, Story Arc The Journey Home. Phía dưới là ô chọn **Chọn đối tượng…**, ô vai trò và nút **＋ Gắn**.','Chọn `Telemachus (TE)` ở ô chọn đối tượng, gõ `Participant` vào ô vai trò, bấm **＋ Gắn**. Chip `Participant Telemachus (TE)` xuất hiện.','Bấm **Lưu thay đổi**.']));
+add(...IMG('c9_e03_te','Chip Participant Telemachus (TE) vừa gắn vào E03','J'));
+add(P('**Xem các góc nhìn đổi theo:**'));
+add(...BL(['**Quan hệ**: hàng **TE** có thêm một chấm ở cột **Penelope waits in Ithaca** (cột đầu). Tổng số chấm là **19**.','**Mindmap** gốc Telemachus: nhánh **Sự kiện** giờ có 2 sự kiện (E03 và E04), thay vì 1.','**Tường thuật → Theo đối tượng → Telemachus**: ghi hai mốc.']));
+add(...IMG('c9_matrix_te','Ma trận Quan hệ: hàng TE có hai chấm','J'));
+add(...IMG('c9_mind_te2','Mindmap gốc Telemachus: hai sự kiện','J'));
+add(TBL(['Việc kiểm','Kết quả đúng'],[['Tổng liên kết sự kiện – đối tượng','19 (tăng 1)'],['Số sự kiện','5 (không đổi)'],['Hàng TE trong ma trận','2 chấm: E03 và E04']],[4500,5400]));
+add(sp());
+
+add(H2('9.4 Đổi màu Odysseus'));
+add(...NL(['**Đối tượng → Danh sách**, dòng **Odysseus (OD)** bấm **Sửa**.','Ở ô **Màu riêng** (ô vuông màu xanh lá, bên cạnh ô tích **dùng**) bấm vào, chọn một màu cam đậm, ví dụ mã `#D9480F`. Giữ ô **dùng** được tích.','Bấm **Lưu thay đổi**, rồi **Close**.']));
+add(...IMG('c9_od_color','Ô Màu riêng của Odysseus vừa đổi sang cam','J'));
+add(P('**Kiểm lại:** mở **Góc nhìn → Quan hệ**. Các chấm của hàng **OD** đã thành màu cam; mở **Subway**, tuyến **OD** cũng thành cam, các tuyến khác không đổi. ID của Odysseus không đổi nên 4 liên kết cũ vẫn nguyên.'));
+add(...IMG('c9_matrix_color','Ma trận: hàng OD màu cam','J'));
+add(...IMG('c9_subway_color','Subway: tuyến OD màu cam','J'));
+add(NOTE('Màu **riêng của từng sự kiện** (nếu bạn đã đặt) được giữ nguyên: đổi màu đối tượng chỉ đổi những nơi dùng màu của đối tượng đó.'));
+
+add(H2('9.5 Thêm thuộc tính Costume Description cho loại Character'));
+add(P('Người kể muốn ghi thêm “áo quần” của mỗi nhân vật. Đây là một thuộc tính **chung cho cả loại** Character, nên khai báo ở tab **Loại & cấp**, không phải ở từng đối tượng.'));
+add(...NL(['**Đối tượng → Loại & cấp**. Trong bảng loại (cuộn xuống), tìm dòng **Character** (cấp “Không phân cấp”, đang dùng 4) và bấm **Sửa**.','Ở bảng **Thuộc tính của loại**, bấm **＋ Thêm thuộc tính**. Dòng mới hiện ra; gõ tên `Costume Description`, kiểu để mặc định **Chữ**, để trống ô **Theo thời gian**.','Bấm **Lưu thay đổi**.']));
+add(...IMG('c9_type_prop','Dòng thuộc tính thứ ba: Costume Description, kiểu Chữ','J'));
+add(P('Bây giờ nhập giá trị cho Odysseus:'));
+add(...NL(['Về tab **Danh sách**, dòng **Odysseus** bấm **Sửa**. Giữa các ô thuộc tính (Background, Motivation) đã có thêm ô **Costume Description**.','Gõ `Áo choàng đi biển` vào ô đó, bấm **Lưu thay đổi**.','Mở **Góc nhìn → Mindmap**, ô **Góc** chọn `Odysseus`: nhánh **Thuộc tính** giờ có ba mục, mục thứ ba là `Costume Description: Áo choàng…`.']));
+add(...IMG('c9_od_costume','Ô Costume Description trong form Odysseus','J'));
+add(...IMG('c9_mind_od_costume','Mindmap Odysseus: thuộc tính thứ ba','J'));
+add(NOTE('Các nhân vật khác (Calypso, Penelope, Telemachus) cũng có ô mới nhưng **để trống**; ô trống không hiện trên Mindmap. Thuộc tính này chỉ thuộc loại Character; Location và Story Arc không có.'));
+add(NOTE('**Giới hạn hiện tại:** Mindmap hiện mọi thuộc tính đã có giá trị; chưa có công tắc ẩn từng thuộc tính riêng. Muốn bỏ một thuộc tính khỏi Mindmap, hãy để trống giá trị của nó hoặc xóa thuộc tính khỏi loại (lệnh này xóa cả giá trị đã nhập, hãy sao lưu trước).','w'));
+
+add(H2('9.6 Sửa Số ngày và dời cả thanh của E02'));
+add(P('Khi E02 là một **Khoảng thời gian**, ba ô **Ngày bắt đầu**, **Ngày kết thúc** và **Số ngày** liên quan với nhau. Hãy xem chúng ràng buộc thế nào.'));
+add(H3('Sửa Số ngày'));
+add(...NL(['Mở **Odysseus on Ogygia** từ **Danh sách**. Hiện tại: bắt đầu `31/12/2002`, kết thúc `29/12/2009`, Số ngày `2556`.','Ở ô **Số ngày** gõ `2190`, bấm Tab. **Ngày kết thúc** tự đổi thành `28/12/2008`.','Bấm **Lưu thay đổi**, rồi bấm **Toàn bộ** ở thanh công cụ Timeline. Thanh E02 ngắn lại 366 ngày; thanh E03 phía dưới **không đổi**.']));
+add(...IMG('c9_e02_2190','E02 sau khi gõ Số ngày 2190: ngày kết thúc 28/12/2008','J'));
+add(...IMG('c9_timeline_2190','Timeline: thanh E02 ngắn lại, thanh E03 giữ nguyên','J'));
+add(NOTE('Số ngày của T17 **tính cả ngày đầu và ngày cuối**. Vì vậy 2190 ngày từ 31/12/2002 kết thúc ngày 28/12/2008. Bản truyện gốc ghi “6 năm = 2190 ngày” và kết thúc 29/12/2008; chênh một ngày đó là do cách đếm, không phải lỗi.','w'));
+add(H3('Dời cả thanh'));
+add(P('Đổi **Ngày bắt đầu** một mình **không** dời thanh, mà **kéo dài hoặc rút ngắn** nó vì ngày kết thúc được giữ. Muốn dời **cả** thanh mà độ dài không đổi, sửa ngày bắt đầu rồi **gõ lại Số ngày**.'));
+add(...NL(['Mở lại E02. Ở **Ngày bắt đầu** gõ `10/01/2003`, bấm Tab. Ngày kết thúc vẫn `28/12/2008` và Số ngày tự tụt xuống `2180` (thanh ngắn đi).','Ở ô **Số ngày** gõ lại `2190`, bấm Tab. Ngày kết thúc nhảy tới `07/01/2009`: cả thanh đã dời 10 ngày mà độ dài vẫn 2190 ngày.','Bấm **Lưu thay đổi**. E03 vẫn từ 01/01/2000 đến 20/01/2010, không bị đụng tới.']));
+add(...IMG('c9_e02_shift2','E02 dời cả thanh: 10/01/2003 → 07/01/2009, vẫn 2190 ngày','J'));
+add(H3('Khôi phục E02'));
+add(...NL(['Mở lại E02. Ở **Ngày bắt đầu** gõ `31/12/2002`, bấm Tab.','Ở **Ngày kết thúc** gõ `29/12/2009`, bấm Tab. Số ngày tự về `2556`.','Bấm **Lưu thay đổi**.']));
+add(...IMG('c9_e02_restored','E02 đã khôi phục: 31/12/2002 → 29/12/2009, 2556 ngày','J'));
+add(TBL(['Việc kiểm','Kết quả đúng'],[['Số ngày 2190 từ 31/12/2002','Kết thúc 28/12/2008'],['Dời bắt đầu sang 10/01/2003, rồi gõ lại 2190','Kết thúc 07/01/2009'],['E03 sau mọi thao tác trên E02','01/01/2000 → 20/01/2010, 3673 ngày'],['Sau khôi phục','31/12/2002 → 29/12/2009, 2556 ngày']],[4500,5400]));
+add(sp());
+
+add(H2('9.7 Tắt rồi mở lại: dữ liệu còn nguyên'));
+add(P('Trên bản HTML, dữ liệu được lưu tự động trong trình duyệt mỗi khi bạn bấm **Lưu thay đổi**. Hãy kiểm chứng: nhấn **F5** (hoặc đóng và mở lại trang). Timeline hiện lại đủ năm sự kiện; tên **Queen Penelope**, ngày **19/01/2010**, màu cam của Odysseus, chip Telemachus ở E03 đều còn nguyên.'));
+add(...IMG('c9_reload','Sau khi nhấn F5: dữ liệu còn đủ','J'));
+add(NOTE('Dù dùng bản nào, vẫn nên **Dữ liệu ▾ → Sao lưu ra JSON** trước mỗi lần thử nghiệm lớn: file JSON giữ cả ID, kiểu, trường, quan hệ và thứ tự tường thuật; mở lại bằng **Khôi phục từ JSON**, chương 11 sẽ làm kỹ.','w'));
+
+add(H2('9.8 Trả mọi thứ về như cũ'));
+add(P('Các chương sau dùng đúng bộ dữ liệu gốc, nên hãy hoàn lại từng thay đổi. Đây cũng là bài tập: mỗi bước dùng lại thao tác đã học.'));
+add(TBL(['Thay đổi','Cách hoàn lại'],[['Tên Queen Penelope (9.1)','Đối tượng → Sửa ở dòng đó → Tên đối tượng gõ `Penelope` → Lưu thay đổi.'],['Ngày E04 19/01/2010 (9.2)','Mở E04 → Ngày bắt đầu `18/01/2010` → Lưu thay đổi.'],['Telemachus trong E03 (9.3)','Mở E03 → bấm × cạnh chip `Participant Telemachus (TE)` → Lưu thay đổi.'],['Màu cam của Odysseus (9.4)','Sửa Odysseus → ô Màu riêng đặt lại `#2E9E4F` → Lưu thay đổi.'],['E02 đã dời (9.6)','Đã khôi phục ở 9.6.'],['Costume Description (9.5)','Giữ lại, không cần hoàn.']],[3800,6100]));
+add(sp());
+add(...IMG('c9_unlink_te','Gỡ chip Telemachus khỏi E03 (bấm ×), rồi lưu','J'));
+add(P('**Kiểm lại cuối chương:** 8 đối tượng, 5 sự kiện, **18** liên kết, 3 quan hệ giữa đối tượng; E02 `31/12/2002 → 29/12/2009`, E04 `18/01/2010`, tên **Penelope**, Odysseus màu xanh lá.'));
+add(...IMG('c9_final','Timeline sau khi hoàn lại: 5 sự kiện như cũ','J'));
+add(NOTE('**Hãy sao lưu ra JSON** lần nữa: `odyssey_sau_chuong_9.json`. Chương 10 (quy tắc ngày) dùng đúng trạng thái này.','w'));
+add(H3('Thẻ nhớ chương 9'));
+add(...BL(['Mỗi đối tượng, sự kiện có **ID bất biến**; tên, ngày, màu chỉ là thuộc tính. Sửa một chỗ, mọi góc nhìn đổi theo.','Đổi **tên đối tượng** không đổi **tiêu đề sự kiện** do bạn gõ.','Đổi **ngày** tự cập nhật khoảng cách trong Tường thuật; thứ tự kể không đổi.','Thêm thuộc tính cho **loại** ở **Loại & cấp**; nhập giá trị ở từng đối tượng.','Sửa ngày bắt đầu một mình làm thanh dài ra hoặc ngắn đi; muốn dời cả thanh, gõ lại Số ngày.','Số ngày tính **cả đầu lẫn cuối**.']));
+add(H3('Tự kiểm tra'));
+add(...NL(['Đổi tên Penelope xong, vì sao ma trận Quan hệ vẫn ghi “PE”?','Muốn dời cả thanh E02 sang phải 10 ngày mà độ dài không đổi, bạn nhập những ô nào, theo thứ tự nào?','Đổi màu Odysseus có làm đổi màu riêng của một sự kiện đã đặt màu không?']));
+add(H1('PHỤ LỤC PHẦN 4'));
+add(H2('P1. Bảng ngày thật của các sự kiện sau chương 9'));
+add(TBL(['Mã','Sự kiện','Bắt đầu','Kết thúc','Số ngày'],[['E01','The Fall of Troy','01/01/2000','—','1'],['E02','Odysseus on Ogygia','31/12/2002','29/12/2009','2556'],['E03','Penelope waits in Ithaca','01/01/2000','20/01/2010','3673'],['E04','Father and Son Reunite','18/01/2010','—','1'],['E05','Odysseus and Penelope Reunite','20/01/2010','—','1']],[900,3700,1700,1700,1900]));
+add(sp());
+add(H2('P2. Sự cố nhanh'));
+add(TBL(['Hiện tượng','Cách xử lý'],[['Nhấp một dòng trong Danh sách mà sự kiện không mở','Phải nhấp **đúp** vào dòng.'],['Sửa ngày bắt đầu xong, Số ngày tụt xuống','Đúng thiết kế: ngày kết thúc được giữ. Gõ lại Số ngày để dời cả thanh.'],['Không thấy ô Costume Description','Chưa Lưu thay đổi ở tab Loại & cấp, hoặc đang xem đối tượng thuộc loại khác Character.'],['Sai ngày E04 sau khi hoàn lại','Mở lại E04, gõ `18/01/2010`, Tab, Lưu thay đổi; kiểm bằng Tường thuật → Theo đối tượng → Odysseus (+2575, +2).'],['Muốn quay về hẳn trước chương 9','Dữ liệu ▾ → Khôi phục từ JSON, chọn `odyssey_truoc_chuong_9.json`.']],[3600,6300]));
