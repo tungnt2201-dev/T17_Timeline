@@ -1,6 +1,6 @@
 # HDSD theo kịch bản Odyssey — dàn bài (07/12/2026)
 
-Nhánh `hdsd-odyssey`. Mục tiêu: người dùng **đọc truyện và dựng lại truyện trong app**, qua đó nhớ cách dùng T17 Timeline. Mỗi chương là một đoạn truyện; mỗi đoạn truyện buộc người đọc làm một nhóm thao tác. Nguồn kịch bản: `T17_Odyssey_Huong_dan_va_kiem_thu.docx` (13 đối tượng, 5 sự kiện, 18 liên kết). Kịch bản giả định, không phải niên đại lịch sử.
+Nhánh `hdsd-odyssey`. Mục tiêu: người dùng **đọc truyện và dựng lại truyện trong app**, qua đó nhớ cách dùng T17 Timeline. Mỗi chương là một đoạn truyện; mỗi đoạn truyện buộc người đọc làm một nhóm thao tác. Nguồn kịch bản: `T17_Odyssey_Huong_dan_va_kiem_thu.docx` (8 đối tượng + 5 sự kiện = 13 mục trong Bảng, 18 liên kết). Kịch bản giả định, không phải niên đại lịch sử.
 
 ## Nguyên tắc
 - Truyện dẫn thao tác: mở chương bằng 3–5 câu truyện, rồi "Bây giờ hãy ghi lại điều đó vào app".
@@ -33,7 +33,7 @@ Nhánh `hdsd-odyssey`. Mục tiêu: người dùng **đọc truyện và dựng 
 | 9 | Đổi ý giữa đường | Đổi tên PE, đổi ngày E04, thêm TE vào E03, đổi màu OD | Sửa một chỗ — mọi góc nhìn đổi theo (TC18–TC26) |
 | 10 | Luật của hành trình | Quy tắc ngày: E05 phải sau E04 | Quy tắc ngày, cảnh báo, Chỉ làm nổi node vi phạm |
 | 11 | Mang truyện đi xa | Xuất/nhập JSON, Excel, bản Windows portable | Dữ liệu ▾, nhập lại không nhân đôi, Excel Live (giới thiệu) |
-| P | Phụ lục | Bảng đối chiếu 13/5/18, giới hạn, sự cố | Dependency chưa có, kéo thanh, nhiều tab chưa có |
+| P | Phụ lục | Bảng đối chiếu 8 đối tượng, 5 sự kiện, 18 liên kết, giới hạn, sự cố | Dependency chưa có, kéo thanh, nhiều tab chưa có |
 
 Không đưa vào hướng dẫn chính: Dependency Engine (chưa có), Split View/nhiều tab (chưa có), Excel Live trên workbook thật (cần máy Windows).
 
