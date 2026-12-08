@@ -210,7 +210,7 @@ const Views={
     this.el('vwBody').innerHTML=`<div class="vw-bar"><span class="muted">Mỗi đối tượng là một tuyến; mỗi sự kiện là một ga, nối các tuyến cùng tham gia. Viền ga = màu loại hồ sơ. Bấm ga để mở trên Timeline, bấm tên tuyến để mở Mindmap.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
   },
   /* =================== MINDMAP: đối tượng gốc → cấp dưới, quan hệ, thuộc tính, sự kiện =================== */
-  renderMind(){return this.mindMode==='tree'?this.renderMindTree():this.renderOrbit();},
+  renderMind(){return this.mindMode==='tree'?this.renderMindTree():this.mindMode==='doll'?this.renderDoll():this.renderOrbit();},
   renderMindTree(){
     if(!Data.entities.length)return this.empty('Chưa có đối tượng.');
     if(!Entity.get(this.root))this.root=(this.shownEntities()[0]?.e||Data.entities[0]).id;
@@ -244,7 +244,7 @@ const Views={
     this.el('vwBody').innerHTML=`<div class="vw-bar"><label>Gốc <select id="vwRoot">${opts}</select></label>${pr?`<button class="btn small" data-mindgo2="${U.esc(pr.id)}">↑ ${U.esc(pr.name)}</button>`:''}${this.mindSwitch()}<span class="muted">Bấm một đối tượng để lấy làm gốc; bấm sự kiện để mở trên Timeline.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
     this.el('vwBody').querySelectorAll('[data-mindgo],[data-mindgo2]').forEach(g=>g.addEventListener('click',()=>{this.root=g.dataset.mindgo||g.dataset.mindgo2;this.setRoots([this.root]);this.render();}));
   },
-  mindSwitch(){return `<span class="vw-seg"><button class="btn small${this.mindMode!=='tree'?' active':''}" data-mindmode="orbit">Quỹ đạo</button><button class="btn small${this.mindMode==='tree'?' active':''}" data-mindmode="tree">Cây</button></span>`;},
+  mindSwitch(){return `<span class="vw-seg"><button class="btn small${this.mindMode!=='tree'&&this.mindMode!=='doll'?' active':''}" data-mindmode="orbit">Quỹ đạo</button><button class="btn small${this.mindMode==='doll'?' active':''}" data-mindmode="doll">Lồng nhau</button><button class="btn small${this.mindMode==='tree'?' active':''}" data-mindmode="tree">Cây</button></span>`;},
   /* ---- Đồ thị quỹ đạo (PR đồ thị bước 1): nhiều gốc, độ sâu 1–3; bố cục xác định (không ngẫu nhiên), không ghi dữ liệu ---- */
   orbitRoots(){const ok=id=>!!Entity.get(id);let r=String(this.rootIds||'').split(',').filter(ok);if(!r.length){const id=ok(this.root)?this.root:(this.shownEntities()[0]?.e||Data.entities[0]).id;r=[id];}r=[...new Set(r)];this.setRoots(r);return r;},
   setRoots(a){this.rootIds=a.join(',');this.root=a[0]||this.root;},
@@ -293,6 +293,46 @@ const Views={
     const dbtn=[1,2,3].map(k=>`<button class="btn small${depth===k?' active':''}" data-orbitdepth="${k}">${k}</button>`).join('');
     this.el('vwBody').innerHTML=`<div class="vw-bar">${this.mindSwitch()}<span>Gốc: ${chips}</span><label>Thêm gốc <select id="vwOrbitAdd"><option value="">—</option>${opts}</select></label><span class="vw-seg">Độ sâu ${dbtn}</span><label class="st-check"><input type="checkbox" data-opt="withEvents"${this.withEvents?' checked':''}> Sự kiện</label><span class="muted">${nodes.size} đối tượng · bấm nút để lấy làm gốc duy nhất, Shift+bấm để thêm/bỏ gốc.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
     const sc=this.el('vwBody').querySelector('.vw-scroll');if(sc){sc.scrollLeft=Math.max(0,C-sc.clientWidth/2);sc.scrollTop=Math.max(0,C-sc.clientHeight/2);}
+  },
+  /* ---- Búp bê lồng nhau (bước 2): "Trực thuộc" = vòng tròn chứa vòng tròn; quan hệ chéo = sợi chỉ đứt nét. Bố cục xác định, không ghi dữ liệu ---- */
+  renderDoll(){
+    if(!Data.entities.length)return this.empty('Chưa có đối tượng.');
+    const roots=this.orbitRoots(),d=this.day(),MAXD=4;
+    const seen=new Set(),build=(e,lv)=>{seen.add(e.id);const n={e,lv,kids:[],r:0,x:0,y:0};
+      if(lv<MAXD)for(const c of Entity.childrenOf(e.id,d).slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi')||a.id.localeCompare(b.id)))if(!seen.has(c.id))n.kids.push(build(c,lv+1));return n;};
+    const forest=roots.map(id=>build(Entity.get(id),0));
+    /* đối tượng ngoài nhánh nhưng có quan hệ chéo còn hiệu lực với nhánh → vòng nhỏ đứng riêng */
+    const liveE=g=>(!g.from||g.from<=d)&&(!g.to||d<=g.to),extIds=new Set();
+    for(const g of Data.entityEdges){if(g.kind===Entity.KIND_CHILD||!liveE(g))continue;const a=seen.has(g.parentId),b=seen.has(g.childId);if(a&&!b&&Entity.get(g.childId))extIds.add(g.childId);else if(b&&!a&&Entity.get(g.parentId))extIds.add(g.parentId);}
+    const ext=[...extIds].map(id=>Entity.get(id)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi')||a.id.localeCompare(b.id)).slice(0,24).map(e=>({e,lv:0,kids:[],r:0,x:0,y:0,ext:true}));
+    forest.push(...ext);
+    const leafR=n=>Math.min(30,16+3.2*Math.sqrt(Entity.noteCount(n.e.id)));
+    /* xếp các vòng tròn con theo xoắn ốc cố định, lấy vị trí đầu tiên không chạm */
+    const pack=list=>{const pl=[];const sorted=list.slice().sort((a,b)=>b.r-a.r);
+      for(const c of sorted){if(!pl.length){c.x=0;c.y=0;pl.push(c);continue;}
+        for(let t=0;;t++){const ang=t*2.399963,rr=4*Math.sqrt(t)*8+ (sorted[0].r),x=Math.cos(ang)*rr,y=Math.sin(ang)*rr;if(pl.every(o=>Math.hypot(o.x-x,o.y-y)>=o.r+c.r+6)){c.x=x;c.y=y;pl.push(c);break;}}}
+      const cx=pl.reduce((s,c)=>s+c.x*c.r,0)/pl.reduce((s,c)=>s+c.r,0),cy=pl.reduce((s,c)=>s+c.y*c.r,0)/pl.reduce((s,c)=>s+c.r,0);
+      for(const c of pl){c.x-=cx;c.y-=cy;}return Math.max(...pl.map(c=>Math.hypot(c.x,c.y)+c.r));};
+    const size=n=>{if(!n.kids.length){n.r=leafR(n);return;}n.kids.forEach(size);n.r=pack(n.kids)+10+(n.kids.length?18:0);};
+    forest.forEach(size);
+    const top={kids:forest};let TR=0;if(forest.length>1){TR=pack(forest);}else{forest[0].x=0;forest[0].y=0;TR=forest[0].r;}
+    const S=Math.max(320,2*(TR+30)),C=S/2,abs=new Map();
+    const place=(n,ox,oy)=>{n.ax=ox+n.x;n.ay=oy+n.y;abs.set(n.e.id,n);n.kids.forEach(k=>place(k,n.ax,n.ay));};forest.forEach(n=>place(n,0,0));
+    let s=`<svg class="vw-svg vw-doll" width="${S}" height="${S}" viewBox="${-C} ${-C} ${S} ${S}">`;
+    const draw=n=>{const col=this.typeColor(n.e),cont=n.kids.length>0,tip=`${n.e.name}${Entity.type(n.e.typeId)?` · ${Entity.type(n.e.typeId).name}`:''}\n${Entity.noteCount(n.e.id)} sự kiện`;
+      s+=`<g class="vw-dl${cont?' cont':''}${n.lv===0&&!n.ext?' vw-root':''}${n.ext?' ext':''}" data-orbit="${U.esc(n.e.id)}" data-tip="${U.esc(tip)}"><circle cx="${n.ax}" cy="${n.ay}" r="${n.r}" style="--c:${col};--o:${.16+.1*Math.min(n.lv,3)}"/>`+
+        (cont?`<text x="${n.ax}" y="${n.ay-n.r+14}" text-anchor="middle">${U.esc(this.clip(n.e.shortName||n.e.name,n.r*1.7))}</text>`:`<text x="${n.ax}" y="${n.ay+4}" text-anchor="middle">${U.esc(this.clip(n.e.shortName||n.e.name,n.r*1.9))}</text>`)+`</g>`;n.kids.forEach(draw);};
+    forest.forEach(draw);
+    /* sợi chỉ: quan hệ không phải trực thuộc, còn hiệu lực tại ngày xem, hai đầu đều đang hiện */
+    const live=g=>(!g.from||g.from<=d)&&(!g.to||d<=g.to),drawn=new Set();let nthreads=0;
+    for(const g of Data.entityEdges){if(g.kind===Entity.KIND_CHILD||!live(g))continue;const a=abs.get(g.parentId),b=abs.get(g.childId);if(!a||!b)continue;const k=[g.parentId,g.childId].sort().join('|');if(drawn.has(k))continue;drawn.add(k);nthreads++;
+      const mx=(a.ax+b.ax)/2,my=(a.ay+b.ay)/2,dx=b.ax-a.ax,dy=b.ay-a.ay,len=Math.hypot(dx,dy)||1,bend=Math.min(60,len*.25);
+      s+=`<path d="M${a.ax} ${a.ay} Q${mx-dy/len*bend} ${my+dx/len*bend} ${b.ax} ${b.ay}" class="vw-thread" data-tip="${U.esc(`${a.e.name} — ${Entity.relLabel(g.kind,'out')} — ${b.e.name}`)}"/>`;}
+    s+='</svg>';
+    const opts=Entity.ordered().map(({e,depth:dp})=>`<option value="${U.esc(e.id)}">${'· '.repeat(dp)}${U.esc(e.name)}</option>`).join('');
+    const chips=roots.map(id=>`<span class="vw-chip">${U.esc(Entity.get(id).shortName||Entity.get(id).name)}${roots.length>1?` <a href="#" data-orbitdel="${U.esc(id)}" title="Bỏ gốc này">×</a>`:''}</span>`).join('');
+    this.el('vwBody').innerHTML=`<div class="vw-bar">${this.mindSwitch()}<span>Gốc: ${chips}</span><label>Thêm gốc <select id="vwOrbitAdd"><option value="">—</option>${opts}</select></label><span class="muted">${abs.size} đối tượng · vòng lớn chứa đơn vị trực thuộc; sợi đứt nét = quan hệ khác. Bấm để lấy làm gốc, Shift+bấm để thêm/bỏ.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
+    this.dollStat={nodes:abs.size,threads:nthreads};
   },
   textW(s){return Math.round(String(s).length*6.6);},
   clip(s,w){const n=Math.floor(w/6.6);return s.length>n?s.slice(0,n-1)+'…':s;},
