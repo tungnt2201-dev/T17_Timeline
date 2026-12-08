@@ -70,7 +70,7 @@ with sync_playwright() as p:
     # ---- mô hình
     chk("schema 10", ev(f"{T}.Data.schemaVersion") == 10)
     chk("loại mặc định có thuộc tính (Địa chỉ theo thời gian)", ev(f"{T}.Entity.propDef('et_branch','p_dia_chi')?.timed") is True)
-    b = ids["b"]
+    b = ids["b"]; d1 = ids["d1"]; xl = ids["xl"]
     chk("giá trị theo thời gian: hôm nay = địa chỉ mới", ev(f"{T}.Entity.valueAt({T}.Entity.get('{b}'),'p_dia_chi')") == "Số 9 đường Mới, Hà Nội")
     chk("giá trị theo thời gian: năm 2019 = địa chỉ cũ", ev(f"{T}.Entity.valueAt({T}.Entity.get('{b}'),'p_dia_chi','2019-05-01')") == "Số 1 phố Cũ, Hà Nội")
     chk("thêm giá trị mới tự đóng giá trị trước (đến 30/06/2021)", ev(f"{T}.Entity.get('{b}').timed.p_dia_chi[0].to") == "2021-06-30")
@@ -130,11 +130,34 @@ with sync_playwright() as p:
     chk("đổi tên ở nơi khác → Subway đang mở vẽ lại ngay", "BM mới" in ev("document.querySelector('#vwBody').textContent"))
 
     # ---- Mindmap
-    ev(f"()=>{{{T}.Views.root='{b}';{T}.Views.tab='mind';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v4_mindmap")
+    ev(f"()=>{{{T}.Views.root='{b}';{T}.Views.mindMode='tree';{T}.Views.tab='mind';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v4_mindmap")
     txt = ev("document.querySelector('#vwBody svg').textContent")
     chk("Mindmap: có nhánh Trực thuộc, Quan hệ, Thuộc tính, Sự kiện", all(k in txt for k in ("Trực thuộc", "Quan hệ", "Thuộc tính", "Sự kiện")), txt[:300])
     pg.click(f"[data-mindgo='{d1}']"); pg.wait_for_timeout(300)
     chk("bấm đối tượng → đổi gốc Mindmap", ev(f"{T}.Views.root") == d1)
+
+
+    # ---- Đồ thị quỹ đạo (PR đồ thị bước 1)
+    before = ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])")
+    ev(f"()=>{{{T}.Views.mindMode='orbit';{T}.Views.rootIds='{b}';{T}.Views.depth=1;{T}.Views.withEvents=false;{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v4_orbit_d1")
+    n1 = ev("document.querySelectorAll('.vw-on').length")
+    chk("Quỹ đạo: gốc + hàng xóm trực tiếp, mặc định không có nút sự kiện", n1 >= 4 and ev("document.querySelectorAll('.vw-oev').length") == 0, n1)
+    pg.click("[data-orbitdepth='3']"); pg.wait_for_timeout(300); shot("v4_orbit_d3")
+    n3 = ev("document.querySelectorAll('.vw-on').length")
+    chk("Quỹ đạo: độ sâu 3 ≥ độ sâu 1", n3 >= n1, (n1, n3))
+    pg.click(f"[data-orbit='{d1}']", modifiers=["Shift"]); pg.wait_for_timeout(300)
+    chk("Quỹ đạo: Shift+bấm thêm gốc thứ hai", ev(f"{T}.Views.rootIds.split(',').length") == 2, ev(f"{T}.Views.rootIds"))
+    shot("v4_orbit_multi"); chk("Quỹ đạo: 2 gốc có 2 nút gốc", ev("document.querySelectorAll('.vw-on.vw-root').length") == 2)
+    pg.click("[data-opt='withEvents']"); pg.wait_for_timeout(300); shot("v4_orbit_events")
+    chk("Quỹ đạo: bật Sự kiện → có nút sự kiện", ev("document.querySelectorAll('.vw-oev').length") > 0)
+    pg.click(f"[data-orbit='{xl}']"); pg.wait_for_timeout(300)
+    chk("Quỹ đạo: bấm nút → gốc duy nhất", ev(f"{T}.Views.rootIds") == xl)
+    a = ev("document.querySelector('#vwBody .vw-scroll').innerHTML"); ev(f"()=>{{{T}.Views.render();}}"); pg.wait_for_timeout(200)
+    chk("Quỹ đạo: bố cục xác định (vẽ lại cho cùng kết quả)", a == ev("document.querySelector('#vwBody .vw-scroll').innerHTML"))
+    ev(f"()=>{{{T}.Views.asOf='2026-06-01';{T}.Views.rootIds='{b}';{T}.Views.depth=1;{T}.Views.render();}}"); pg.wait_for_timeout(300)
+    chk("Quỹ đạo: ngày xem 01/06/2026 → chưa có nhà thầu Bình Minh/Sao Mai", ev("[...document.querySelectorAll('.vw-on text')].map(t=>t.textContent).join('|')").count("Bình Minh") == 0)
+    ev(f"()=>{{{T}.Views.asOf='';}}")
+    chk("Quỹ đạo: không đổi dữ liệu", before == ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])"))
 
     # ---- Tường thuật
     ev(f"()=>{{{T}.Views.narr='{b}';{T}.Views.narrMode='entity';{T}.Views.tab='narr';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v5_tuong_thuat")

@@ -30,7 +30,7 @@ const Narrative={
 };
 {const rm=Data.remove.bind(Data);Data.remove=function(id){const r=rm(id);try{for(const s of Narrative.data().sections)s.items=s.items.filter(x=>x!==id);}catch{}return r;};}
 const Views={
-  tab:'sheet',sheet:'',filterType:'',q:'',asOf:'',root:'',narr:'',role:'',onlyLinked:true,withDesc:false,
+  tab:'sheet',sheet:'',filterType:'',q:'',asOf:'',root:'',rootIds:'',depth:2,withEvents:false,mindMode:'orbit',narr:'',role:'',onlyLinked:true,withDesc:false,
   TABS:[['sheet','Bảng'],['rel','Quan hệ'],['subway','Subway'],['mind','Mindmap'],['narr','Tường thuật']],
   el(id){return U.$('#'+id);},
   open(tab){if(tab)this.tab=tab;Timeline.hideQuickbar?.();this.el('viewsOverlay').classList.add('open');this.render();},
@@ -146,7 +146,7 @@ const Views={
   onClick(e){
     const sh=e.target.closest('[data-sheet]');if(sh){this.sheet=sh.dataset.sheet;this.render();return;}
     const add=e.target.closest('[data-add-entity]');if(add){const t=add.dataset.addEntity;let i=1,name;do name=`${Entity.type(t)?.name.split('/')[0].trim()||'Đối tượng'} mới ${i++}`;while(Entity.duplicate(t,name));const r=Entity.save({typeId:t,name,shortName:'',code:'',tags:[],note:'',parentId:null});if(r.error)alert(r.error);else Entity.commit();return;}
-    const m=e.target.closest('[data-mind]');if(m){this.root=m.dataset.mind;this.tab='mind';this.render();return;}
+    const m=e.target.closest('[data-mind]');if(m){this.root=m.dataset.mind;this.setRoots([m.dataset.mind]);this.tab='mind';this.render();return;}
     const nr=e.target.closest('[data-narr]');if(nr){e.preventDefault();this.narr=nr.dataset.narr;this.tab='narr';this.render();return;}
     const go=e.target.closest('[data-goto]');if(go){e.preventDefault();this.close();Timeline.focusNote(go.dataset.goto,true);return;}
     const tg=e.target.closest('[data-toggle]');if(tg){const [nid,eid]=tg.dataset.toggle.split('|');Entity.toggleLink(nid,eid,this.el('vwRole')?.value||'');return;}
@@ -157,11 +157,16 @@ const Views={
     const nd=e.target.closest('[data-ndel]');if(nd){Narrative.remove(nd.dataset.ndel);return;}
     const sm=e.target.closest('[data-secmv]');if(sm){const [id,dir]=sm.dataset.secmv.split('|');Narrative.moveSection(id,+dir);return;}
     const sd=e.target.closest('[data-secdel]');if(sd){if(confirm('Xóa hồi này? Các sự kiện trong hồi chỉ bị bỏ khỏi thứ tự kể, không bị xóa.'))Narrative.removeSection(sd.dataset.secdel);return;}
+    const mm=e.target.closest('[data-mindmode]');if(mm){this.mindMode=mm.dataset.mindmode;this.render();return;}
+    const od=e.target.closest('[data-orbitdepth]');if(od){this.depth=+od.dataset.orbitdepth;this.render();return;}
+    const ox=e.target.closest('[data-orbitdel]');if(ox){e.preventDefault();this.setRoots(this.orbitRoots().filter(x=>x!==ox.dataset.orbitdel));this.render();return;}
+    const on=e.target.closest('[data-orbit]');if(on){const id=on.dataset.orbit,cur=this.orbitRoots();this.setRoots(e.shiftKey?(cur.includes(id)?(cur.length>1?cur.filter(x=>x!==id):cur):[...cur,id]):[id]);this.render();return;}
     const opt=e.target.closest('[data-opt]');if(opt){this[opt.dataset.opt]=!this[opt.dataset.opt];this.render();return;}
   },
   onChange(e){
     if(e.target.id==='vwRole')this.role=e.target.value;
-    if(e.target.id==='vwRoot'){this.root=e.target.value;this.render();}
+    if(e.target.id==='vwRoot'){this.root=e.target.value;this.setRoots([e.target.value]);this.render();}
+    if(e.target.id==='vwOrbitAdd'&&e.target.value){this.setRoots([...this.orbitRoots(),e.target.value]);this.render();}
     if(e.target.id==='vwNarr'){this.narr=e.target.value;this.render();}
   },
   /* =================== QUAN HỆ (ma trận đối tượng × sự kiện theo thời gian) =================== */
@@ -205,7 +210,8 @@ const Views={
     this.el('vwBody').innerHTML=`<div class="vw-bar"><span class="muted">Mỗi đối tượng là một tuyến; mỗi sự kiện là một ga, nối các tuyến cùng tham gia. Viền ga = màu loại hồ sơ. Bấm ga để mở trên Timeline, bấm tên tuyến để mở Mindmap.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
   },
   /* =================== MINDMAP: đối tượng gốc → cấp dưới, quan hệ, thuộc tính, sự kiện =================== */
-  renderMind(){
+  renderMind(){return this.mindMode==='tree'?this.renderMindTree():this.renderOrbit();},
+  renderMindTree(){
     if(!Data.entities.length)return this.empty('Chưa có đối tượng.');
     if(!Entity.get(this.root))this.root=(this.shownEntities()[0]?.e||Data.entities[0]).id;
     const root=Entity.get(this.root),d=this.day();
@@ -235,8 +241,58 @@ const Views={
       s+=`<g class="vw-mn vw-mn-${n.kind}${root?' vw-root':''}" ${attr}><rect x="${n.x-4}" y="${n.y-11}" width="${w}" height="22" rx="${n.kind==='entity'?11:5}" style="${n.color?`--c:${n.color}`:''}"/><text x="${n.x+2}" y="${n.y+4}">${U.esc(this.clip(n.label,200))}</text></g>`;}
     s+='</svg>';
     const opts=Entity.ordered().map(({e,depth})=>`<option value="${U.esc(e.id)}"${e.id===root.id?' selected':''}>${'· '.repeat(depth)}${U.esc(e.name)}</option>`).join('');
-    this.el('vwBody').innerHTML=`<div class="vw-bar"><label>Gốc <select id="vwRoot">${opts}</select></label>${pr?`<button class="btn small" data-mindgo2="${U.esc(pr.id)}">↑ ${U.esc(pr.name)}</button>`:''}<span class="muted">Bấm một đối tượng để lấy làm gốc; bấm sự kiện để mở trên Timeline.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
-    this.el('vwBody').querySelectorAll('[data-mindgo],[data-mindgo2]').forEach(g=>g.addEventListener('click',()=>{this.root=g.dataset.mindgo||g.dataset.mindgo2;this.render();}));
+    this.el('vwBody').innerHTML=`<div class="vw-bar"><label>Gốc <select id="vwRoot">${opts}</select></label>${pr?`<button class="btn small" data-mindgo2="${U.esc(pr.id)}">↑ ${U.esc(pr.name)}</button>`:''}${this.mindSwitch()}<span class="muted">Bấm một đối tượng để lấy làm gốc; bấm sự kiện để mở trên Timeline.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
+    this.el('vwBody').querySelectorAll('[data-mindgo],[data-mindgo2]').forEach(g=>g.addEventListener('click',()=>{this.root=g.dataset.mindgo||g.dataset.mindgo2;this.setRoots([this.root]);this.render();}));
+  },
+  mindSwitch(){return `<span class="vw-seg"><button class="btn small${this.mindMode!=='tree'?' active':''}" data-mindmode="orbit">Quỹ đạo</button><button class="btn small${this.mindMode==='tree'?' active':''}" data-mindmode="tree">Cây</button></span>`;},
+  /* ---- Đồ thị quỹ đạo (PR đồ thị bước 1): nhiều gốc, độ sâu 1–3; bố cục xác định (không ngẫu nhiên), không ghi dữ liệu ---- */
+  orbitRoots(){const ok=id=>!!Entity.get(id);let r=String(this.rootIds||'').split(',').filter(ok);if(!r.length){const id=ok(this.root)?this.root:(this.shownEntities()[0]?.e||Data.entities[0]).id;r=[id];}r=[...new Set(r)];this.setRoots(r);return r;},
+  setRoots(a){this.rootIds=a.join(',');this.root=a[0]||this.root;},
+  /* BFS từ các gốc: trả {nodes:Map id→{e,ring,parent}, edges:[{a,b,hier}]} – chỉ quan hệ còn hiệu lực tại ngày xem */
+  orbitGraph(roots,depth,d){
+    const live=g=>(!g.from||g.from<=d)&&(!g.to||d<=g.to);
+    const nb=id=>{const out=[];for(const r of Entity.relationsOf(id)){if(!r.other)continue;if(r.edge.kind!==Entity.KIND_CHILD&&!live(r.edge))continue;out.push({o:r.other,hier:r.edge.kind===Entity.KIND_CHILD});}
+      return out.sort((x,y)=>(x.o.name||'').localeCompare(y.o.name||'','vi')||x.o.id.localeCompare(y.o.id));};
+    const nodes=new Map();roots.forEach((id,i)=>nodes.set(id,{e:Entity.get(id),ring:0,parent:null,root:i}));
+    let front=[...roots];for(let k=1;k<=depth;k++){const nx=[];for(const id of front)for(const {o} of nb(id))if(!nodes.has(o.id)){nodes.set(o.id,{e:o,ring:k,parent:id,root:nodes.get(id).root});nx.push(o.id);}front=nx;}
+    const edges=[],seen=new Set();for(const id of nodes.keys())for(const {o,hier} of nb(id)){if(!nodes.has(o.id))continue;const k=[id,o.id].sort().join('|');if(seen.has(k))continue;seen.add(k);edges.push({a:id,b:o.id,hier});}
+    return {nodes,edges};
+  },
+  renderOrbit(){
+    if(!Data.entities.length)return this.empty('Chưa có đối tượng.');
+    const roots=this.orbitRoots(),depth=Math.min(3,Math.max(1,this.depth|0||2)),d=this.day();
+    const {nodes,edges}=this.orbitGraph(roots,depth,d);
+    /* trọng lượng nút = số sự kiện gắn với đối tượng */
+    const wt=id=>Entity.noteCount(id),rad=(id,ring)=>Math.min(26,(ring===0?12:6)+3.2*Math.sqrt(wt(id)));
+    /* cây khung (parent) → số lá để chia cung góc theo tỷ lệ */
+    const kids=new Map();for(const [id,n] of nodes)if(n.parent){if(!kids.has(n.parent))kids.set(n.parent,[]);kids.get(n.parent).push(id);}
+    const key=id=>(nodes.get(id).e.name||'');for(const a of kids.values())a.sort((x,y)=>key(x).localeCompare(key(y),'vi')||x.localeCompare(y));
+    const leaves=id=>{const k=kids.get(id);return k?k.reduce((s,c)=>s+leaves(c),0):1;};
+    const RING=96,multi=roots.length>1,R0=multi?Math.max(56,roots.length*22):0;
+    const pos=new Map(),span=(id,a0,a1)=>{const n=nodes.get(id);const k=kids.get(id)||[];const tot=k.reduce((s,c)=>s+leaves(c),0)||1;let a=a0;
+      for(const c of k){const w=(a1-a0)*leaves(c)/tot,mid=a+w/2,r=R0+nodes.get(c).ring*RING;pos.set(c,{a:mid,r,x:0,y:0,a0:a,a1:a+w});span(c,a,a+w);a+=w;}};
+    if(!multi){pos.set(roots[0],{a:0,r:0,x:0,y:0,a0:0,a1:2*Math.PI});span(roots[0],-Math.PI/2,1.5*Math.PI);}
+    else{const tot=roots.reduce((s,id)=>s+leaves(id),0);let a=-Math.PI/2;for(const id of roots){const w=2*Math.PI*leaves(id)/tot;pos.set(id,{a:a+w/2,r:R0,x:0,y:0,a0:a,a1:a+w});span(id,a,a+w);a+=w;}}
+    let maxR=0;for(const [id,p] of pos){p.x=Math.cos(p.a)*p.r;p.y=Math.sin(p.a)*p.r;maxR=Math.max(maxR,p.r+rad(id,nodes.get(id).ring)+70);}
+    const ev=this.withEvents?new Map([...nodes.keys()].map(id=>[id,this.dated(Entity.notesOf(id)).slice(0,5)])):new Map();
+    const used=Math.max(...[...nodes.values()].map(n=>n.ring)),ringR=R0+used*RING+36,S=Math.max(320,2*(Math.max(maxR,ringR)+(this.withEvents?40:0))),C=S/2;
+    let s=`<svg class="vw-svg vw-orbit" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">`;
+    for(let k=1;k<=used;k++)s+=`<circle cx="${C}" cy="${C}" r="${R0+k*RING}" class="vw-ring"/>`;
+    if(multi)s+=`<circle cx="${C}" cy="${C}" r="${R0}" class="vw-ring"/>`;
+    for(const k of Array.from({length:used},(_,i)=>i+1))s+=`<text x="${C+4}" y="${C-(R0+k*RING)-4}" class="vw-ax">vòng ${k}</text>`;
+    for(const g of edges){const p=pos.get(g.a),q=pos.get(g.b),sp=nodes.get(g.a).parent===g.b||nodes.get(g.b).parent===g.a;
+      s+=`<line x1="${C+p.x}" y1="${C+p.y}" x2="${C+q.x}" y2="${C+q.y}" class="vw-oedge${g.hier?' hier':''}${sp?'':' cross'}"/>`;}
+    for(const [id,p] of pos){const list=ev.get(id)||[];list.forEach((x,i)=>{const n=list.length,w=Math.max(0.35,Math.min(1.6,(p.a1-p.a0)*0.8)),a=p.a+(i-(n-1)/2)*(w/Math.max(n,1)),r0=rad(id,nodes.get(id).ring),ex=p.x+Math.cos(a)*(r0+26),ey=p.y+Math.sin(a)*(r0+26),tip=`${this.dateLabel(x.d)} · ${x.n.title}`;
+      s+=`<line x1="${C+p.x}" y1="${C+p.y}" x2="${C+ex}" y2="${C+ey}" class="vw-oevl"/><g class="vw-oev" data-goto="${U.esc(x.n.id)}" data-tip="${U.esc(tip)}"><rect x="${C+ex-4}" y="${C+ey-4}" width="8" height="8" transform="rotate(45 ${C+ex} ${C+ey})" style="fill:${this.stageColor(x.n)}"/></g>`;});}
+    for(const [id,p] of pos){const n=nodes.get(id),e=n.e,r=rad(id,n.ring),col=this.typeColor(e),isRoot=n.ring===0,lbl=this.clip(e.shortName||e.name,150),below=Math.sin(p.a)>=-0.2||isRoot;
+      const tip=`${e.name}${Entity.type(e.typeId)?` · ${Entity.type(e.typeId).name}`:''}\n${wt(id)} sự kiện · vòng ${n.ring}`;
+      s+=`<g class="vw-on${isRoot?' vw-root':''}" data-orbit="${U.esc(id)}" data-tip="${U.esc(tip)}"><circle cx="${C+p.x}" cy="${C+p.y}" r="${r}" style="--c:${col}"/>`+(isRoot&&r>=14?`<text x="${C+p.x}" y="${C+p.y+4}" text-anchor="middle" class="vw-in">${U.esc(this.clip(e.shortName||e.name,r*2.4))}</text>`:`<text x="${C+p.x}" y="${C+p.y+r+13}" text-anchor="middle">${U.esc(lbl)}</text>`)+`</g>`;}
+    s+='</svg>';
+    const opts=Entity.ordered().map(({e,depth:dp})=>`<option value="${U.esc(e.id)}">${'· '.repeat(dp)}${U.esc(e.name)}</option>`).join('');
+    const chips=roots.map(id=>`<span class="vw-chip">${U.esc(Entity.get(id).shortName||Entity.get(id).name)}${roots.length>1?` <a href="#" data-orbitdel="${U.esc(id)}" title="Bỏ gốc này">×</a>`:''}</span>`).join('');
+    const dbtn=[1,2,3].map(k=>`<button class="btn small${depth===k?' active':''}" data-orbitdepth="${k}">${k}</button>`).join('');
+    this.el('vwBody').innerHTML=`<div class="vw-bar">${this.mindSwitch()}<span>Gốc: ${chips}</span><label>Thêm gốc <select id="vwOrbitAdd"><option value="">—</option>${opts}</select></label><span class="vw-seg">Độ sâu ${dbtn}</span><label class="st-check"><input type="checkbox" data-opt="withEvents"${this.withEvents?' checked':''}> Sự kiện</label><span class="muted">${nodes.size} đối tượng · bấm nút để lấy làm gốc duy nhất, Shift+bấm để thêm/bỏ gốc.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
+    const sc=this.el('vwBody').querySelector('.vw-scroll');if(sc){sc.scrollLeft=Math.max(0,C-sc.clientWidth/2);sc.scrollTop=Math.max(0,C-sc.clientHeight/2);}
   },
   textW(s){return Math.round(String(s).length*6.6);},
   clip(s,w){const n=Math.floor(w/6.6);return s.length>n?s.slice(0,n-1)+'…':s;},
