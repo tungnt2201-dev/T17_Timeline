@@ -157,6 +157,7 @@ const Views={
     const nd=e.target.closest('[data-ndel]');if(nd){Narrative.remove(nd.dataset.ndel);return;}
     const sm=e.target.closest('[data-secmv]');if(sm){const [id,dir]=sm.dataset.secmv.split('|');Narrative.moveSection(id,+dir);return;}
     const sd=e.target.closest('[data-secdel]');if(sd){if(confirm('Xóa hồi này? Các sự kiện trong hồi chỉ bị bỏ khỏi thứ tự kể, không bị xóa.'))Narrative.removeSection(sd.dataset.secdel);return;}
+    const mx=e.target.closest('[data-mindexp]');if(mx){this.exportGraph(mx.dataset.mindexp);return;}
     const mm=e.target.closest('[data-mindmode]');if(mm){this.mindMode=mm.dataset.mindmode;this.render();return;}
     const od=e.target.closest('[data-orbitdepth]');if(od){this.depth=+od.dataset.orbitdepth;this.render();return;}
     const ox=e.target.closest('[data-orbitdel]');if(ox){e.preventDefault();this.setRoots(this.orbitRoots().filter(x=>x!==ox.dataset.orbitdel));this.render();return;}
@@ -254,7 +255,7 @@ const Views={
     this.el('vwBody').innerHTML=`<div class="vw-bar"><label>Gốc <select id="vwRoot">${opts}</select></label>${pr?`<button class="btn small" data-mindgo2="${U.esc(pr.id)}">↑ ${U.esc(pr.name)}</button>`:''}${this.mindSwitch()}<span class="muted">Bấm một đối tượng để lấy làm gốc; bấm sự kiện để mở trên Timeline.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
     this.el('vwBody').querySelectorAll('[data-mindgo],[data-mindgo2]').forEach(g=>g.addEventListener('click',()=>{this.root=g.dataset.mindgo||g.dataset.mindgo2;this.setRoots([this.root]);this.render();}));
   },
-  mindSwitch(){return `<span class="vw-seg"><button class="btn small${!['tree','doll','braid'].includes(this.mindMode)?' active':''}" data-mindmode="orbit">Quỹ đạo</button><button class="btn small${this.mindMode==='doll'?' active':''}" data-mindmode="doll">Lồng nhau</button><button class="btn small${this.mindMode==='braid'?' active':''}" data-mindmode="braid">Dải đan</button><button class="btn small${this.mindMode==='tree'?' active':''}" data-mindmode="tree">Cây</button></span>`;},
+  mindSwitch(){return `<span class="vw-seg"><button class="btn small${!['tree','doll','braid'].includes(this.mindMode)?' active':''}" data-mindmode="orbit">Quỹ đạo</button><button class="btn small${this.mindMode==='doll'?' active':''}" data-mindmode="doll">Lồng nhau</button><button class="btn small${this.mindMode==='braid'?' active':''}" data-mindmode="braid">Dải đan</button><button class="btn small${this.mindMode==='tree'?' active':''}" data-mindmode="tree">Cây</button></span> <span class="vw-seg" title="Xuất hình đang xem (không gồm thanh điều khiển)"><button class="btn small" data-mindexp="svg">Xuất SVG</button><button class="btn small" data-mindexp="png">Xuất PNG</button></span>`;},
   /* ---- Đồ thị quỹ đạo (PR đồ thị bước 1): nhiều gốc, độ sâu 1–3; bố cục xác định (không ngẫu nhiên), không ghi dữ liệu ---- */
   orbitRoots(){const ok=id=>!!Entity.get(id);let r=String(this.rootIds||'').split(',').filter(ok);if(!r.length){const id=ok(this.root)?this.root:(this.shownEntities()[0]?.e||Data.entities[0]).id;r=[id];}r=[...new Set(r)];this.setRoots(r);return r;},
   setRoots(a){this.rootIds=a.join(',');this.root=a[0]||this.root;},
@@ -382,6 +383,29 @@ const Views={
     paint(nowD);
     sl.addEventListener('input',()=>paint(+sl.value));
     sl.addEventListener('change',()=>{this.asOf=TimeCore.fromDn(+sl.value);this.render();});
+  },
+  /* ---- Xuất hình đồ thị (SVG / PNG): sao chép SVG đang vẽ, nhúng kiểu đã tính để mở được ở nơi khác; nền trắng; không đọc/ghi dữ liệu ---- */
+  graphSvgString(){
+    const src=this.el('vwBody')?.querySelector('svg.vw-svg');if(!src)return null;
+    const clone=src.cloneNode(true),a=[src,...src.querySelectorAll('*')],b=[clone,...clone.querySelectorAll('*')];
+    const props=['fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','stroke-opacity','opacity','font-size','font-weight','font-family','text-anchor','paint-order'];
+    a.forEach((el,i)=>{const cs=getComputedStyle(el),t=b[i];let st='';for(const k of props){const v=cs.getPropertyValue(k);if(v)st+=`${k}:${v};`;}t.setAttribute('style',st);t.removeAttribute('class');t.removeAttribute('data-tip');t.removeAttribute('data-goto');t.removeAttribute('data-orbit');t.removeAttribute('data-d');});
+    const vb=(src.getAttribute('viewBox')||`0 0 ${src.getAttribute('width')} ${src.getAttribute('height')}`).split(/\s+/).map(Number);
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',vb[2]);clone.setAttribute('height',vb[3]);
+    const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('x',vb[0]);bg.setAttribute('y',vb[1]);bg.setAttribute('width',vb[2]);bg.setAttribute('height',vb[3]);bg.setAttribute('fill','#ffffff');clone.insertBefore(bg,clone.firstChild);
+    return {xml:'<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(clone),w:vb[2],h:vb[3]};
+  },
+  async graphBlob(fmt){
+    const g=this.graphSvgString();if(!g)return null;
+    if(fmt==='svg')return new Blob([g.xml],{type:'image/svg+xml'});
+    const scale=Math.min(2,4096/Math.max(g.w,g.h)),url=URL.createObjectURL(new Blob([g.xml],{type:'image/svg+xml;charset=utf-8'}));
+    try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(Error('Không dựng được ảnh từ SVG'));i.src=url;});
+      const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(g.w*scale));cv.height=Math.max(1,Math.round(g.h*scale));const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+      return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('Không tạo được PNG')),'image/png'));}finally{URL.revokeObjectURL(url);}
+  },
+  async exportGraph(fmt){
+    try{const blob=await this.graphBlob(fmt);if(!blob){U.toast('Không có hình để xuất');return;}const d=new Date(),ymd=`${d.getFullYear()}${U.pad(d.getMonth()+1)}${U.pad(d.getDate())}`,mode={orbit:'quydao',doll:'longnhau',braid:'dandan',tree:'cay'}[this.mindMode]||'quydao';
+      await U.downloadBlob(blob,`T17_dothi_${mode}_${ymd}.${fmt}`);}catch(e){U.toast('Lỗi xuất hình: '+String(e.message||e));}
   },
   textW(s){return Math.round(String(s).length*6.6);},
   clip(s,w){const n=Math.floor(w/6.6);return s.length>n?s.slice(0,n-1)+'…':s;},
