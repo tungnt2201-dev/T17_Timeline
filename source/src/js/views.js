@@ -210,7 +210,7 @@ const Views={
     this.el('vwBody').innerHTML=`<div class="vw-bar"><span class="muted">Mỗi đối tượng là một tuyến; mỗi sự kiện là một ga, nối các tuyến cùng tham gia. Viền ga = màu loại hồ sơ. Bấm ga để mở trên Timeline, bấm tên tuyến để mở Mindmap.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
   },
   /* =================== MINDMAP: đối tượng gốc → cấp dưới, quan hệ, thuộc tính, sự kiện =================== */
-  renderMind(){return this.mindMode==='tree'?this.renderMindTree():this.mindMode==='doll'?this.renderDoll():this.renderOrbit();},
+  renderMind(){return this.mindMode==='tree'?this.renderMindTree():this.mindMode==='doll'?this.renderDoll():this.mindMode==='braid'?this.renderBraid():this.renderOrbit();},
   renderMindTree(){
     if(!Data.entities.length)return this.empty('Chưa có đối tượng.');
     if(!Entity.get(this.root))this.root=(this.shownEntities()[0]?.e||Data.entities[0]).id;
@@ -244,7 +244,7 @@ const Views={
     this.el('vwBody').innerHTML=`<div class="vw-bar"><label>Gốc <select id="vwRoot">${opts}</select></label>${pr?`<button class="btn small" data-mindgo2="${U.esc(pr.id)}">↑ ${U.esc(pr.name)}</button>`:''}${this.mindSwitch()}<span class="muted">Bấm một đối tượng để lấy làm gốc; bấm sự kiện để mở trên Timeline.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
     this.el('vwBody').querySelectorAll('[data-mindgo],[data-mindgo2]').forEach(g=>g.addEventListener('click',()=>{this.root=g.dataset.mindgo||g.dataset.mindgo2;this.setRoots([this.root]);this.render();}));
   },
-  mindSwitch(){return `<span class="vw-seg"><button class="btn small${this.mindMode!=='tree'&&this.mindMode!=='doll'?' active':''}" data-mindmode="orbit">Quỹ đạo</button><button class="btn small${this.mindMode==='doll'?' active':''}" data-mindmode="doll">Lồng nhau</button><button class="btn small${this.mindMode==='tree'?' active':''}" data-mindmode="tree">Cây</button></span>`;},
+  mindSwitch(){return `<span class="vw-seg"><button class="btn small${!['tree','doll','braid'].includes(this.mindMode)?' active':''}" data-mindmode="orbit">Quỹ đạo</button><button class="btn small${this.mindMode==='doll'?' active':''}" data-mindmode="doll">Lồng nhau</button><button class="btn small${this.mindMode==='braid'?' active':''}" data-mindmode="braid">Dải đan</button><button class="btn small${this.mindMode==='tree'?' active':''}" data-mindmode="tree">Cây</button></span>`;},
   /* ---- Đồ thị quỹ đạo (PR đồ thị bước 1): nhiều gốc, độ sâu 1–3; bố cục xác định (không ngẫu nhiên), không ghi dữ liệu ---- */
   orbitRoots(){const ok=id=>!!Entity.get(id);let r=String(this.rootIds||'').split(',').filter(ok);if(!r.length){const id=ok(this.root)?this.root:(this.shownEntities()[0]?.e||Data.entities[0]).id;r=[id];}r=[...new Set(r)];this.setRoots(r);return r;},
   setRoots(a){this.rootIds=a.join(',');this.root=a[0]||this.root;},
@@ -333,6 +333,45 @@ const Views={
     const chips=roots.map(id=>`<span class="vw-chip">${U.esc(Entity.get(id).shortName||Entity.get(id).name)}${roots.length>1?` <a href="#" data-orbitdel="${U.esc(id)}" title="Bỏ gốc này">×</a>`:''}</span>`).join('');
     this.el('vwBody').innerHTML=`<div class="vw-bar">${this.mindSwitch()}<span>Gốc: ${chips}</span><label>Thêm gốc <select id="vwOrbitAdd"><option value="">—</option>${opts}</select></label><span class="muted">${abs.size} đối tượng · vòng lớn chứa đơn vị trực thuộc; sợi đứt nét = quan hệ khác. Bấm để lấy làm gốc, Shift+bấm để thêm/bỏ.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
     this.dollStat={nodes:abs.size,threads:nthreads};
+  },
+  /* ---- Dải đan bện (bước 3): mỗi đối tượng là một sợi chạy theo thời gian, các sợi chập lại ở sự kiện chung; thanh trượt "Tại ngày" ---- */
+  renderBraid(){
+    if(!Data.entities.length)return this.empty('Chưa có đối tượng.');
+    const roots=this.orbitRoots(),d=this.day(),g=this.orbitGraph(roots,1,d);
+    const order=[...g.nodes.values()].sort((a,b)=>a.ring-b.ring||(a.e.name||'').localeCompare(b.e.name||'','vi')||a.e.id.localeCompare(b.e.id));
+    const strands=[];for(const n of order){const ev=this.dated(Entity.notesOf(n.e.id));if(ev.length)strands.push({e:n.e,ring:n.ring,ev});}
+    const shown=strands.slice(0,14),ids=new Set(shown.map(x=>x.e.id));
+    const bag=new Map();for(const st of shown)for(const x of st.ev){if(!bag.has(x.n.id))bag.set(x.n.id,{n:x.n,d:x.d,who:[]});bag.get(x.n.id).who.push(st.e.id);}
+    const events=[...bag.values()].sort((a,b)=>a.d-b.d||a.n.title.localeCompare(b.n.title,'vi'));
+    if(!events.length)return this.empty('Các đối tượng đang chọn chưa có sự kiện có ngày. Gắn sự kiện ở tab Quan hệ hoặc trong khung soạn thảo.');
+    const vw=Math.max(900,this.el('vwBody').clientWidth-30),L=150,R=50,top=52,row=46,d0=events[0].d,d1=events[events.length-1].d,span=Math.max(1,d1-d0);
+    const days=[...new Set(events.map(x=>x.d))],gap=Math.min(...days.slice(1).map((v,i)=>v-days[i]),9999),px=Math.max((vw-L-R)/span,Math.min(40,18/Math.max(1,gap))),W=L+R+span*px,H=top+shown.length*row+40;
+    const X=v=>L+(v-d0)*px,lane=new Map(shown.map((x,i)=>[x.e.id,top+i*row+row/2])),col=new Map(shown.map(x=>[x.e.id,this.typeColor(x.e)]));
+    /* điểm đi qua của từng sợi: tại sự kiện chung → tụ về trung bình các làn, lệch nhẹ để các sợi không chồng khít */
+    const pts=new Map(shown.map(x=>[x.e.id,[]]));
+    for(const ev of events){const ys=ev.who.map(id=>lane.get(id)),m=ys.reduce((a,b)=>a+b,0)/ys.length,k=ev.who.length;ev.who.slice().sort((a,b)=>lane.get(a)-lane.get(b)).forEach((id,i)=>{const y=k>1?m+(i-(k-1)/2)*5:lane.get(id);pts.get(id).push({x:X(ev.d),y,ev});});ev.cy=m;}
+    let s=`<svg class="vw-svg vw-braid" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+    const step=Math.max(1,Math.ceil(span/Math.max(1,(W-L-R)/110)));
+    s+=`<line x1="${L}" y1="${H-26}" x2="${W-R}" y2="${H-26}" class="vw-grid"/>`;
+    for(let v=d0;v<=d1;v+=step)s+=`<text x="${X(v)}" y="${H-10}" class="vw-ax" text-anchor="middle">${this.dateLabel(v)}</text>`;
+    shown.forEach((st,i)=>{const y=lane.get(st.e.id);s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" class="vw-lane"/><text x="${L-12}" y="${y+4}" text-anchor="end" class="vw-lbl" data-orbit="${U.esc(st.e.id)}">${U.esc(this.clip(st.e.shortName||st.e.name,130))}</text>`;});
+    for(const st of shown){const P=pts.get(st.e.id),y0=lane.get(st.e.id);let dd=`M${P[0].x-18} ${y0} L${P[0].x-6} ${y0} `,px0=P[0].x-6,py=y0;
+      for(const q of P){const mx=(px0+q.x)/2;dd+=`C${mx} ${py} ${mx} ${q.y} ${q.x} ${q.y} `;px0=q.x;py=q.y;}
+      const ex=px0+14;dd+=`C${(px0+ex)/2} ${py} ${(px0+ex)/2} ${y0} ${ex} ${y0}`;
+      s+=`<path d="${dd}" class="vw-strand" style="stroke:${col.get(st.e.id)}"/>`;}
+    for(const ev of events){const k=ev.who.length,x=X(ev.d),ys=ev.who.map(id=>lane.get(id)),m=ev.cy,col0=this.stageColor(ev.n),tip=`${this.dateLabel(ev.d)} · ${ev.n.title}\n${ev.who.map(id=>Entity.get(id).shortName||Entity.get(id).name).join(', ')}`;
+      s+=`<g class="vw-bev" data-d="${ev.d}" data-goto="${U.esc(ev.n.id)}" data-tip="${U.esc(tip)}">${k>1?`<rect x="${x-6}" y="${m-(k-1)*2.5-8}" width="12" height="${(k-1)*5+16}" rx="6" class="vw-hub"/>`:''}${ev.who.map((id,i)=>`<circle cx="${x}" cy="${k>1?m+(i-(k-1)/2)*5:lane.get(id)}" r="${k>1?3.2:5}" style="stroke:${col0}"/>`).join('')}</g>`;}
+    const nowD=Math.min(d1,Math.max(d0,TimeCore.toDn(d)??d0));
+    s+=`<line id="vwNow" x1="${X(nowD)}" y1="${top-14}" x2="${X(nowD)}" y2="${H-26}" class="vw-now"/>`;
+    s+='</svg>';
+    const opts=Entity.ordered().map(({e,depth:dp})=>`<option value="${U.esc(e.id)}">${'· '.repeat(dp)}${U.esc(e.name)}</option>`).join('');
+    const chips=roots.map(id=>`<span class="vw-chip">${U.esc(Entity.get(id).shortName||Entity.get(id).name)}${roots.length>1?` <a href="#" data-orbitdel="${U.esc(id)}" title="Bỏ gốc này">×</a>`:''}</span>`).join('');
+    this.el('vwBody').innerHTML=`<div class="vw-bar">${this.mindSwitch()}<span>Gốc: ${chips}</span><label>Thêm gốc <select id="vwOrbitAdd"><option value="">—</option>${opts}</select></label><label class="vw-slide">Tại ngày <input type="range" id="vwSlide" min="${d0}" max="${d1}" value="${nowD}"> <b id="vwSlideLbl">${this.dateLabel(nowD)}</b></label><span class="muted">${shown.length} sợi · ${events.length} sự kiện · chấm đặc = đã xảy ra, rỗng = sau ngày xem.</span></div><div class="vw-scroll vw-pad">${s}</div>`;
+    const body=this.el('vwBody'),sl=body.querySelector('#vwSlide'),paint=v=>{const now=body.querySelector('#vwNow');if(now){now.setAttribute('x1',X(v));now.setAttribute('x2',X(v));}
+      body.querySelector('#vwSlideLbl').textContent=this.dateLabel(v);body.querySelectorAll('.vw-bev').forEach(g=>g.classList.toggle('future',+g.dataset.d>v));};
+    paint(nowD);
+    sl.addEventListener('input',()=>paint(+sl.value));
+    sl.addEventListener('change',()=>{this.asOf=TimeCore.fromDn(+sl.value);this.render();});
   },
   textW(s){return Math.round(String(s).length*6.6);},
   clip(s,w){const n=Math.floor(w/6.6);return s.length>n?s.slice(0,n-1)+'…':s;},

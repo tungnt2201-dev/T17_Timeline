@@ -171,6 +171,20 @@ with sync_playwright() as p:
     chk("Lồng nhau: không đổi dữ liệu", before2 == ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])"))
     ev(f"()=>{{{T}.Views.mindMode='orbit';}}")
 
+    # ---- Dải đan bện (bước 3)
+    before3 = ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])")
+    ev(f"()=>{{{T}.Views.mindMode='braid';{T}.Views.rootIds='{b}';{T}.Views.asOf='';{T}.Views.render();}}"); pg.wait_for_timeout(400); shot("v4_braid")
+    chk("Dải đan: có các sợi và sự kiện", ev("document.querySelectorAll('.vw-strand').length") >= 3 and ev("document.querySelectorAll('.vw-bev').length") >= 8, (ev("document.querySelectorAll('.vw-strand').length"), ev("document.querySelectorAll('.vw-bev').length")))
+    chk("Dải đan: sự kiện chung có nút gộp (hub)", ev("document.querySelectorAll('.vw-bev .vw-hub').length") >= 1)
+    ev("()=>{const s=document.getElementById('vwSlide');s.value=s.min;s.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(100)
+    chk("Dải đan: kéo thanh trượt về đầu → hầu hết sự kiện thành 'dự kiến'", ev("document.querySelectorAll('.vw-bev.future').length") >= ev("document.querySelectorAll('.vw-bev').length") - 2)
+    ev("()=>{const s=document.getElementById('vwSlide');s.value=s.max;s.dispatchEvent(new Event('input'));}"); pg.wait_for_timeout(100)
+    chk("Dải đan: kéo về cuối → không còn sự kiện dự kiến", ev("document.querySelectorAll('.vw-bev.future').length") == 0)
+    ev("()=>{const s=document.getElementById('vwSlide');s.value=s.min;s.dispatchEvent(new Event('change'));}"); pg.wait_for_timeout(300)
+    chk("Dải đan: thả thanh trượt → đặt ngày xem chung cho các góc nhìn", ev(f"{T}.Views.asOf") != "")
+    ev(f"()=>{{{T}.Views.asOf='';{T}.Views.mindMode='orbit';}}")
+    chk("Dải đan: không đổi dữ liệu", before3 == ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])"))
+
     # ---- Tường thuật
     ev(f"()=>{{{T}.Views.narr='{b}';{T}.Views.narrMode='entity';{T}.Views.tab='narr';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v5_tuong_thuat")
     nt = pg.inner_text("#vwBody")
