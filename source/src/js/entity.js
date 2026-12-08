@@ -324,10 +324,12 @@ const Entity={
   /* ---------- giao diện: gắn đối tượng vào note (khung soạn thảo + chi tiết) ---------- */
   initEditor(){
     const add=U.$('#enkAdd');if(!add)return;
+    /* datalist chỉ gợi ý các mục khớp giá trị đang có → khi bấm vào ô, tạm xóa để thấy đủ vai trò; rời ô mà không chọn thì khôi phục */
+    {const rf=U.$('#enkRole');if(rf){const show=()=>{if(rf.value){rf.dataset.prev=rf.value;rf.value='';}};rf.addEventListener('focus',show);rf.addEventListener('mousedown',show);rf.addEventListener('blur',()=>{if(!rf.value&&rf.dataset.prev)rf.value=rf.dataset.prev;delete rf.dataset.prev;});}}
     add.onclick=()=>{
       const id=U.$('#enkEntity').value,role=U.$('#enkRole').value.trim();
       if(!id){U.toast('Chọn đối tượng cần gắn');return;}
-      Editor.entityLinks=this.sanitizeLinks([...(Editor.entityLinks||[]),{entityId:id,role}]);this.renderEditor();Editor.onChange();
+      Editor.entityLinks=this.sanitizeLinks([...(Editor.entityLinks||[]),{entityId:id,role}]);{const rf=U.$('#enkRole');if(rf){rf.value='';delete rf.dataset.prev;}}this.renderEditor();Editor.onChange();
     };
     U.$('#enkChips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;Editor.entityLinks=(Editor.entityLinks||[]).filter((_,i)=>i!==+b.dataset.rm);this.renderEditor();Editor.onChange();});
     U.$('#enkManage').onclick=e=>{e.preventDefault();this.open();};
