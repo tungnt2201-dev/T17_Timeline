@@ -420,3 +420,8 @@ input[type="color"].cp-active{outline:2px solid var(--accent,#2e75b6);outline-of
 .cp-eye{border:1px solid var(--line,#d6dde4);background:transparent;color:inherit;border-radius:7px;width:30px;height:28px;font-size:16px;cursor:pointer}
 .cp-more,.cp-done{white-space:nowrap;margin-left:auto;border:0;border-radius:8px;padding:6px 11px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent,#2e75b6);color:#fff}
 .cp-more{background:rgba(120,135,150,.18);color:inherit}
+
+.vw-ring{fill:none;stroke:#c9d2dc;stroke-width:.8;stroke-dasharray:3 4}.vw-oedge{stroke:#8a97a5;stroke-width:1;opacity:.8}.vw-oedge.hier{stroke-width:2.2;stroke:#5b6876}.vw-oedge.cross{stroke-dasharray:4 3;opacity:.6}
+.vw-on{cursor:pointer}.vw-on circle{fill:color-mix(in srgb,var(--c,#9aa8b6) 35%,#fff);stroke:var(--c,#9aa8b6);stroke-width:1.2}.vw-on text{font-size:12px;fill:#25313d}.vw-on.vw-root circle{stroke-width:2.6;fill:color-mix(in srgb,var(--c,#9aa8b6) 55%,#fff)}.vw-on text.vw-in{font-weight:700;font-size:12px}.vw-on:hover circle{stroke-width:2.4}
+.vw-oevl{stroke:#c9d2dc;stroke-width:.8}.vw-oev{cursor:pointer}.vw-oev rect{stroke:#fff;stroke-width:1}.vw-chip{display:inline-block;background:#eef3f7;border:1px solid #d5dee6;border-radius:12px;padding:1px 8px;margin-right:4px}.vw-chip a{text-decoration:none;color:#7a8696;margin-left:2px}
+.vw-orbit{margin:0 auto}.vw-on text,.vw-orbit .vw-ax{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
