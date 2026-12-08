@@ -747,7 +747,7 @@ const Timeline={pxDay:3,panX:70,laneGap:42,cardW:220,cardH:56,layout:[],minDate:
     m.onclick=e=>{const x=e.target.closest("button[data-i]");if(x){U.openLink(ls[+x.dataset.i].url);m.remove();}};setTimeout(()=>document.addEventListener("pointerdown",function h(e){if(!m.contains(e.target)){m.remove();document.removeEventListener("pointerdown",h);}}),0);},
   onHover(e){const c=e.target.closest?.(".note-card");if(!c)return;clearTimeout(this.hoverTimer);this.hoverTimer=setTimeout(()=>{const n=Data.notes.find(x=>x.id===c.dataset.id);if(!n)return;const tip=U.$("#hoverTip"),r=c.getBoundingClientRect();tip.innerHTML=`<b>${U.esc(n.title)}</b><div>${U.esc(n.date_tag)}</div><div class="tip-tags">${U.esc(n.tags.join(", "))}</div>${Fields.tipHtml(n)}<div>${U.esc(this.truncate(n.content,180))}</div>${RuleEngine.tipHtml(n.id)}`;tip.style.left=`${U.clamp(r.right+8,6,window.innerWidth-370)}px`;tip.style.top=`${U.clamp(r.top,60,window.innerHeight-150)}px`;tip.classList.add("open");},450);},
   _spanCache:new WeakMap(),dated(){const out=[],C=this._spanCache;for(const n of Data.notes){const t=n.time;if(!t)continue;let e=C.get(t);if(!e){const sp=TimeCore.span(t);e=sp?{sp,d:(c=>new Date(c.y,c.m-1,c.d))(TimeCore.civil(sp.start)),de:(c=>new Date(c.y,c.m-1,c.d))(TimeCore.civil(Math.max(sp.start,sp.endEx-1)))}:{sp:null};C.set(t,e);}if(e.sp)out.push({n,d:e.d,de:e.de,span:e.sp});}return out.sort((a,b)=>a.d-b.d);},
-  rebuild(){const a=this.dated(),p=this.displayProfile();this.maxReach=0;this.cardW=p.w;this.cardH=p.h;this.laneGap=Math.max(this.laneGap,this.minLaneGap(p));this.layout=[];this.groupBands=[];this.itemMap=new Map();this.laneCount=0;if(!a.length){this.minDate=this.maxDate=null;this.updateSearchResults();this.renderVisible();return;}this.minDate=new Date(a[0].d.getFullYear(),a[0].d.getMonth(),1);let last=a[a.length-1].d;for(const x of a)if(x.de&&x.de>last)last=x.de;this.maxDate=new Date(last.getFullYear(),last.getMonth()+1,1);const mc=this.micro?this.micro():null,gap=mc?mc.gap:(Number.isFinite(this.colGap)?this.colGap:12),lg=mc?mc.row:this.laneGap,tagExtra=mc?0:(this.showNodeTags&&(!this.cardConfig?.adaptive||p.tags)?20:0);
+  rebuild(){const a=this.dated(),p=this.displayProfile();this.maxReach=0;this.cardW=p.w;this.cardH=p.h;this.laneGap=Math.max(this.laneGap,this.minLaneGap(p));this.layout=[];this.groupBands=[];this.itemMap=new Map();this.laneCount=0;if(!a.length){this.minDate=this.maxDate=null;this.updateSearchResults();this.renderVisible();return;}this.minDate=new Date(a[0].d.getFullYear(),a[0].d.getMonth(),1);let last=a[a.length-1].d;for(const x of a)if(x.de&&x.de>last)last=x.de;{const rv=typeof TimelineX!=='undefined'?TimelineX.reviewEnd?.():null;if(rv&&rv>last)last=rv;}this.maxDate=new Date(last.getFullYear(),last.getMonth()+1,1);const mc=this.micro?this.micro():null,gap=mc?mc.gap:(Number.isFinite(this.colGap)?this.colGap:12),lg=mc?mc.row:this.laneGap,tagExtra=mc?0:(this.showNodeTags&&(!this.cardConfig?.adaptive||p.tags)?20:0);
     if(this.viewMode!=="free"){
       const buckets=new Map();for(const item of a){const g=String(this.laneValue(item.n)||"").trim()||"Ungrouped";if(!buckets.has(g))buckets.set(g,[]);buckets.get(g).push(item);}const names=[...buckets.keys()].sort((x,y)=>x==="Ungrouped"?1:y==="Ungrouped"?-1:x.localeCompare(y,"vi"));let yCursor=70,totalLanes=0,bandIndex=0;for(const name of names){const items=buckets.get(name),heap=new MinHeap(),free=[];let lanes=0;const bandY=yCursor;for(const item of items){const x=U.dayDiff(item.d,this.minDate)*this.pxDay;while(heap.peek()&&heap.peek().end+gap<=x)free.push(heap.pop().lane);const w=item.span?(item.span.endEx-item.span.start)*this.pxDay:0;const lane=free.length?(mc?(free.sort((a,b)=>b-a),free.pop()):free.pop()):lanes++;heap.push({end:x+(mc?mc.size:Math.max(this.cardW,w)),lane});const y=bandY+(mc?mc.head:32)+lane*lg;const it={n:item.n,d:item.d,x,w,span:item.span,lane,y,group:name,stemTop:bandY+24};if(w>this.maxReach)this.maxReach=w;this.layout.push(it);this.itemMap.set(item.n.id,it);}const bandH=mc?mc.head+Math.max(1,lanes)*lg+4:32+Math.max(1,lanes)*this.laneGap+this.cardH+tagExtra+18;this.groupBands.push({name,y:bandY,height:bandH,lanes,count:items.length,index:bandIndex++});yCursor+=bandH+8;totalLanes+=lanes;}this.laneCount=totalLanes;this.world.style.height=`${Math.max(this.vp.clientHeight,yCursor+70)}px`;
     }else{
@@ -1509,6 +1509,45 @@ const EventsAdapter={
  return snapshot;}
 };
 const hdcpParse=HDCPAdapter.parse.bind(HDCPAdapter);HDCPAdapter.parse=function(wb,c){return EventsAdapter.parse(wb,c,hdcpParse(wb,c));};
+/* PR-05a: sheet PLHĐ (A:BL, header dòng 5, khóa R) – CHỈ ĐỌC, opt-in (config.plhd). Không sinh event/note, không ghi Excel;
+   kết quả nằm ở snapshot.plhd để xem trước và vẽ lớp review. Hạn đề xuất (REVIEW) không bao giờ đổi hạn hiệu lực. */
+const PLHDAdapter={
+ need:['DocType','Số gói thầu','InstanceID','Số VB thực tế','Số VB hiển thị / dự kiến','Ngày văn bản','Status','Trích yếu / nội dung chung','Số HĐ','Hạn HĐ gốc','Hạn TTr','Hồ sơ ID','Kiểm tra','Hạn trước điều chỉnh (nếu khác hạn gốc)','Hạn mới','Số ngày tăng / giảm'],
+ find(wb){const n=x=>HDCPAdapter.key(x).replace(/Đ/g,'D');return (wb.SheetNames||[]).find(x=>n(x)==='PLHD')||'';},
+ parse(wb,config,snapshot){
+  const name=this.find(wb),st={enabled:!!config?.plhd,present:!!name,rows:0,review:0,confirmed:0,cancelled:0,dup:0,over:0,issues:0,entries:[],error:''};snapshot.plhd=st;
+  if(!config?.plhd||!name)return snapshot;
+  try{
+   const ws=wb.Sheets[name],norm=x=>HDCPAdapter.key(x),str=x=>HDCPAdapter.str(x),is1904=!!wb.Workbook?.WBProps?.date1904,range=XLSX.utils.decode_range(ws['!ref']||'A1:A1');
+   if(range.e.r>20000||range.e.c>255)throw Error('PLHĐ: vùng dữ liệu quá lớn');
+   const cols=new Map();for(let c=0;c<=range.e.c;c++){const k=norm(ws[XLSX.utils.encode_cell({r:4,c})]?.v);if(k&&!cols.has(k))cols.set(k,c);}
+   const miss=this.need.filter(h=>!cols.has(norm(h)));if(miss.length)throw Error('PLHĐ thiếu header (dòng 5): '+miss.join(', '));
+   const cell=(i,k)=>ws[XLSX.utils.encode_cell({r:i,c:cols.get(norm(k))})],val=(i,k)=>cell(i,k)?.v??'';
+   const bad=c=>c?.t==='e'||(c?.f&&c.v==null);
+   const evKeys=new Map();for(const e of snapshot.eventStats?.entries||[]){const k=[norm(e.pkg),e.doc,norm(e.instance)].join('|');if(!evKeys.has(k))evKeys.set(k,[]);evKeys.get(k).push({row:e.row,kind:e.kind,status:e.status,flag:e.flag});}
+   const pk=new Set((snapshot.rows||[]).map(r=>r.pk)),seen=new Set();
+   for(let i=5;i<=range.e.r&&st.rows<2000;i++){
+    const doc=str(val(i,'DocType')),pkg=str(val(i,'Số gói thầu')),inst0=val(i,'InstanceID');if(!doc&&!pkg&&inst0==='')continue;
+    let inst=str(inst0);if(typeof inst0==='number'&&Number.isInteger(inst0)&&inst0>=0)inst=String(inst0).padStart(2,'0');
+    const row=i+1,warn=[],cellOf=k=>'PLHĐ!'+XLSX.utils.encode_cell({r:i,c:cols.get(norm(k))});st.rows++;
+    const dt=k=>{const c=cell(i,k);if(bad(c)){warn.push(k+': ô lỗi hoặc chưa có giá trị tính (lưu lại Excel) – '+cellOf(k));return '';}const q=HDCPAdapter.soft(c?.v??'',is1904);if(q.raw!==undefined){warn.push(k+': ngày không hợp lệ ('+q.raw+') – '+cellOf(k));return '';}return q.date;};
+    const date=dt('Ngày văn bản'),base=dt('Hạn HĐ gốc'),ttr=dt('Hạn TTr'),prev=dt('Hạn trước điều chỉnh (nếu khác hạn gốc)'),newDl=dt('Hạn mới');
+    const status=norm(val(i,'Status'));if(!['REVIEW','CONFIRMED','CANCELLED'].includes(status))warn.push('Status phải REVIEW / CONFIRMED / CANCELLED');
+    const key=[pkg,doc,inst].join('|'),rk=str(val(i,'Hồ sơ ID'));if(rk&&norm(rk)!==norm(key))warn.push('Hồ sơ ID (R) không khớp: cần '+key);
+    if(seen.has(norm(key))){warn.push('Trùng khóa hồ sơ trong PLHĐ');st.dup++;}seen.add(norm(key));
+    if(pkg&&!pk.has(norm(pkg)))warn.push('Không tìm thấy số gói trong HDCP');
+    let delta=null,over=null;const from=prev||base;
+    if(newDl&&from){delta=U.dayDiff(U.parseDate(newDl),U.parseDate(from));const v=val(i,'Số ngày tăng / giảm');if(typeof v==='number'&&v!==delta)warn.push('V ('+v+') khác tính lại ('+delta+' ngày)');}
+    if(newDl&&ttr){const o=U.dayDiff(U.parseDate(newDl),U.parseDate(ttr));if(o>0){over=o;st.over++;}}
+    if(status==='REVIEW')st.review++;else if(status==='CONFIRMED')st.confirmed++;else if(status==='CANCELLED')st.cancelled++;
+    const ev=evKeys.get([norm(pkg),doc,norm(inst)].join('|'))||[];
+    if(warn.length)st.issues++;
+    st.entries.push({row,key,doc,pkg,instance:inst,number:str(val(i,'Số VB thực tế'))||str(val(i,'Số VB hiển thị / dự kiến')),numberActual:!!str(val(i,'Số VB thực tế')),date,status,title:str(val(i,'Trích yếu / nội dung chung')),contract:str(val(i,'Số HĐ')),base,prev,ttr,newDl,delta,over,check:str(val(i,'Kiểm tra')),warn,events:ev});
+   }
+  }catch(e){st.error=String(e.message||e);st.entries=[];}
+  return snapshot;}
+};
+const evParsePlhd=HDCPAdapter.parse.bind(HDCPAdapter);HDCPAdapter.parse=function(wb,c){return PLHDAdapter.parse(wb,c,evParsePlhd(wb,c));};
 /*@worker:end*/
 const originalBusiness=SyncPlanner.business.bind(SyncPlanner);SyncPlanner.business=function(e){return e?.event?JSON.stringify(['event',HDCPAdapter.key(e.packageKey),HDCPAdapter.key(e.event.docType),HDCPAdapter.key(e.event.instanceId),HDCPAdapter.key(e.event.eventKind)]):originalBusiness(e);};
 const eventFields=[['cf_excel_event_id','Excel · EventID'],['cf_excel_event_doc','Excel · DocType'],['cf_excel_event_instance','Excel · InstanceID'],['cf_excel_event_kind','Excel · EventKind'],['cf_excel_event_amount','Excel · Giá trị sự kiện'],['cf_excel_event_unit','Excel · Đơn vị'],['cf_excel_event_amount_type','Excel · Loại giá trị'],['cf_excel_event_reference','Excel · CV tham chiếu'],['cf_excel_event_group','Excel · Nhóm sự kiện']];SyncPlanner.fields.push(...eventFields);
@@ -1517,6 +1556,20 @@ const originalNote=SyncPlanner.note.bind(SyncPlanner);SyncPlanner.note=function(
 // Reuse normal deadline switch only for HDCP. Event deadlines have their own switch.
 Timeline.dated=function(){return oldDated().filter(x=>SyncPlanner.active(x.n)&&(!x.n.excel?.deadline||(x.n.excel.event?ExcelSourceManager.config?.eventDeadlines!==false:!!ExcelSourceManager.config?.deadline)));};
 const oldRenderExcel=ExcelSourceManager.render.bind(ExcelSourceManager);ExcelSourceManager.render=function(){oldRenderExcel();const el=U.$('#xlEventsMatrix'),stats=this.last?.eventStats,cb=U.$('#xlEventDeadlines');if(cb){cb.checked=this.config?.eventDeadlines!==false;cb.disabled=!this.config||Store.readOnly||!Instance.owner||this.busy;}if(!el)return;if(!stats?.present){el.textContent='Không có T17_EVENTS (vẫn đồng bộ T17_INPUT bình thường).';return;}el.innerHTML=`<p>${stats.rows} dòng · ${stats.enabled} đủ điều kiện · ${stats.skipped} bỏ qua (DEMO ${stats.demo}, REVIEW ${stats.review})</p><table style="table-layout:auto"><thead><tr><th>Dòng</th><th>Gói thầu</th><th>DocType / lần / mốc</th><th>Ngày</th><th>Status / Import</th><th>Kết quả</th></tr></thead><tbody>${stats.entries.map(x=>`<tr><td>${x.row}</td><td>${U.esc(x.pkg)}</td><td>${U.esc([x.doc,x.instance,x.kind].join(' / '))}</td><td>${U.esc(x.date)}</td><td>${U.esc(x.status+' / '+x.flag)}</td><td>${U.esc(x.result)}</td></tr>`).join('')}</tbody></table>${stats.rows>stats.entries.length?'<p>Chỉ hiển thị 1.000 dòng đầu.</p>':''}`;};
+
+/* PR-05a: bảng xem trước PLHĐ trong Excel Live + công tắc opt-in + công tắc lớp review (không ghi Excel, không tạo note). */
+{const prev=ExcelSourceManager.render.bind(ExcelSourceManager);
+ ExcelSourceManager.render=function(){prev();const host=U.$('#xlEventsMatrix');if(!host)return;let el=U.$('#xlPlhd');if(!el){el=document.createElement('div');el.id='xlPlhd';el.className='xl-plhd';host.insertAdjacentElement('afterend',el);
+  el.addEventListener('change',e=>{const c=ExcelSourceManager.config;if(!c||Store.readOnly||!Instance.owner)return;if(e.target.id==='xlPlhdOn'){c.plhd=e.target.checked;if(!c.plhd)c.plhdLayer=false;ExcelSourceManager.save();U.toast(c.plhd?'Đã bật đọc PLHĐ: bấm Kiểm tra ngay để đọc':'Đã tắt đọc PLHĐ');ExcelSourceManager.render();Timeline.renderVisible?.();}
+   if(e.target.id==='xlPlhdLayer'){c.plhdLayer=e.target.checked;ExcelSourceManager.save();Timeline.renderVisible?.();}});}
+  const c=this.config,st=this.last?.plhd;if(!c){el.innerHTML='';return;}
+  const dis=Store.readOnly||!Instance.owner||this.busy?' disabled':'';
+  let h=`<h4>PLHĐ (phụ lục hợp đồng) · xem trước, chỉ đọc</h4><label class="st-check"><input type="checkbox" id="xlPlhdOn"${c.plhd?' checked':''}${dis}> Đọc sheet PLHĐ khi kiểm tra Excel (không tạo note, không ghi Excel)</label>`;
+  if(c.plhd){h+=` <label class="st-check"><input type="checkbox" id="xlPlhdLayer"${c.plhdLayer?' checked':''}${dis}> Hiện hạn đề xuất (REVIEW) trên Timeline · lớp review</label>`;
+   if(!st)h+='<p class="muted">Chưa đọc PLHĐ: bấm “Kiểm tra ngay”.</p>';else if(!st.present)h+='<p class="muted">Workbook không có sheet PLHĐ (vẫn đồng bộ bình thường).</p>';else if(st.error)h+=`<p style="color:#a33">${U.esc(st.error)}</p>`;
+   else{h+=`<p>${st.rows} dòng · REVIEW ${st.review} · CONFIRMED ${st.confirmed} · CANCELLED ${st.cancelled} · vượt hạn TTr ${st.over} · có cảnh báo ${st.issues}. Hạn đề xuất chỉ nằm ở lớp review, không đổi hạn hiệu lực và không thay thế T17_EVENTS.</p>`;
+    h+=`<table style="table-layout:auto"><thead><tr><th>Dòng</th><th>Hồ sơ</th><th>Số / ngày VB</th><th>Status</th><th>Hạn trước → đề xuất</th><th>TTr</th><th>T17_EVENTS</th><th>Cảnh báo</th></tr></thead><tbody>${st.entries.map(x=>`<tr><td>${x.row}</td><td>${U.esc(x.key)}</td><td>${U.esc(x.number)}${x.numberActual?'':' <em>(dự kiến)</em>'}<br>${U.esc(x.date||'chưa có ngày')}</td><td>${U.esc(x.status)}</td><td>${x.newDl?`${U.esc(x.prev||x.base||'?')} → <b>${U.esc(x.newDl)}</b>${x.delta!==null?` (${x.delta>0?'+':''}${x.delta} ngày)`:''}`:''}</td><td>${x.over?`vượt ${x.over} ngày`:''}</td><td>${x.events.length?`Đã có ${x.events.length} dòng (không nhập trùng)`:'Chưa có'}</td><td>${U.esc([...x.warn,x.check].filter(Boolean).join('; '))}</td></tr>`).join('')}</tbody></table>`;}}
+  el.innerHTML=h;};}
 /* Excel normal import stays independent of live ownership. */
 const sanitizeWithExcel=Data.sanitize.bind(Data);Data.sanitize=function(n){const a=sanitizeWithExcel(n);if(n?.normalExcel===true&&!a.excel)a.normalExcel=true;return a;};
 const legacyIdentity=SyncPlanner.legacyIdentity.bind(SyncPlanner);SyncPlanner.legacyIdentity=function(n){return n.normalExcel&&!n.excel?'':legacyIdentity(n);};
