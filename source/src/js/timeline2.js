@@ -21,7 +21,7 @@ const TimelineX={
       const days=k==='OPEN_ENDED'?Math.max(1,today-it.span.start):it.span.endEx-it.span.start;
       const bar=document.createElement('div');bar.className='time-bar'+(k==='OPEN_ENDED'?' open':'')+(it.span.uncertain?' uncertain':'');
       bar.style.left=`${it.x}px`;bar.style.top=`${top}px`;bar.style.width=`${Math.max(3,days*Timeline.pxDay)}px`;bar.style.setProperty('--bc',color);
-      bar.title=k==='OPEN_ENDED'?`${TimeCore.format(t.start)} → nay (${days} ngày)`:`${TimeCore.format(t.start)} → ${TimeCore.format(t.end)} · ${days} ngày`;
+      bar.title=(k==='OPEN_ENDED'?`${TimeCore.format(t.start)} → nay (${days} ngày)`:`${TimeCore.format(t.start)} → ${TimeCore.format(t.end)} · ${days} ngày`)+(it.span.uncertain?'\nNét đứt: ngày bắt đầu hoặc kết thúc chỉ có tháng/năm (chưa đủ ngày). Nhập đủ ngày để thành nét liền.':'');
       bar.dataset.id=it.n.id;frag.appendChild(bar);
     }
     w.appendChild(frag);

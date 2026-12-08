@@ -243,7 +243,7 @@ const Stage={
     U.$('#stLegend').onchange=e=>set('legend',e.target.checked);
     U.$('#stPalette').onchange=e=>{this.cfg.paletteId=e.target.value;this.changed();};
     U.$('#stDepth').oninput=e=>{this.cfg.depthMin=(+e.target.value)/100;this.changed();};
-    U.$('#stDensity').onchange=e=>{set('density',e.target.value,true);if(e.target.value!=='normal')this.ensureDiamond();};
+    U.$('#stDensity').onchange=e=>{set('density',e.target.value,true);if(e.target.value!=='normal')this.ensureDiamond();else this.restoreDiamond();};
     U.$('#stSize').oninput=e=>set('size',+e.target.value,true);U.$('#stGap').oninput=e=>set('gap',+e.target.value,true);
     U.$('#stAuto').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(Number.isFinite(v))set('autoBelow',U.clamp(v,.05,8),true);};
     U.$('#stUseTitle').onchange=e=>{this.cat().useTitle=e.target.checked;this.catChanged();};
@@ -272,11 +272,11 @@ const Stage={
     U.$('#stageUnk').onclick=e=>{const a=e.target.closest('a[data-note]');if(!a)return;e.preventDefault();this.close();Timeline.focusNote(a.dataset.note,true);};
     U.$('#stReset').onclick=()=>{if(!confirm('Đặt lại bộ màu, độ nhạt và mật độ về mặc định? (Danh mục loại hồ sơ giữ nguyên)'))return;this.cfg=this.normalize(null);this.changed(true);};
     U.$('#stCatReset').onclick=()=>{if(!confirm('Đặt lại DANH MỤC loại hồ sơ, tag nhánh, tag bỏ qua và màu riêng về mặc định? Mọi ánh xạ tag bạn đã làm sẽ mất.'))return;Data.stageCatalog=this.normalizeCatalog(null);this.catChanged(true);};
-    const ds=U.$('#densitySel');if(ds){ds.onchange=()=>{this.cfg.density=ds.value;if(ds.value!=='normal')this.ensureDiamond();this.changed(true);};}
+    const ds=U.$('#densitySel');if(ds){ds.onchange=()=>{this.cfg.density=ds.value;if(ds.value!=='normal')this.ensureDiamond();else this.restoreDiamond();this.changed(true);};}
     this.syncDom();this.initEditor();this.syncToolbar();
   },
   tab:'map',
-  ensureDiamond(){if(!Appearance.cfg.enabled||Appearance.cfg.style!=='diamond'){Appearance.cfg=Appearance.normalize({...Appearance.cfg,enabled:true,style:'diamond'});Appearance.apply();U.toast('Đã bật giao diện toàn cục, kiểu node Hình thoi');}},
+  ensureDiamond(){if(!Appearance.cfg.enabled||Appearance.cfg.style!=='diamond'){if(!this._prevApp)this._prevApp=JSON.stringify(Appearance.cfg);Appearance.cfg=Appearance.normalize({...Appearance.cfg,enabled:true,style:'diamond'});Appearance.apply();U.toast('Đã bật giao diện toàn cục, kiểu node Hình thoi');}},
   editColor(key,hex){
     if(this.cfg.paletteId!=='custom'||!this.cfg.custom){this.cfg.custom={...this.paletteColors()};this.cfg.paletteId='custom';}
     this.cfg.custom[key]=U.normalizeHex(hex,this.cfg.custom[key]);this.changed(false,true);
@@ -290,6 +290,8 @@ const Stage={
     if(fromCat)this.initEditor();
     this.refreshEditorAuto();
   },
+  /* trả mật độ về chuẩn (và không tô màu theo giai đoạn) → trả giao diện toàn cục về như trước khi tự bật Hình thoi */
+  restoreDiamond(){if(this._prevApp&&this.cfg.density==='normal'&&!this.cfg.colorByStage){try{Appearance.cfg=Appearance.normalize(JSON.parse(this._prevApp));Appearance.apply();U.toast('Đã trả giao diện node về như trước');}catch{}this._prevApp=null;}},
   syncToolbar(){const ds=U.$('#densitySel');if(ds)ds.value=this.cfg.density;},
   targetOptions(sel=''){
     const c=this.cat(),o=(v,l)=>`<option value="${v}"${v===sel?' selected':''}>${U.esc(l)}</option>`;

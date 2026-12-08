@@ -1013,9 +1013,9 @@ const Timeline={pxDay:3,panX:70,laneGap:42,cardW:220,cardH:56,layout:[],minDate:
           const el=document.createElement("div");
           el.className=`ruler-month${cur.getMonth()===0?" year":""}`;
           el.style.left=`${screenX}px`;
-          el.style.width=`${Math.max(26,screenNext-screenX)}px`;
+          el.style.width=`${Math.max(cur.getMonth()===0?46:26,screenNext-screenX)}px`;
           const mn=`Th${cur.getMonth()+1}`,mw=screenNext-screenX;
-          el.textContent=cur.getMonth()===0?(mw>=64?`${cur.getFullYear()} · ${mn}`:String(cur.getFullYear())):(mw>=30?mn:"");
+          el.textContent=cur.getMonth()===0?(mw>=64?`${cur.getFullYear()} · ${mn}`:String(cur.getFullYear())):(mw>=36?mn:"");
           if(!el.textContent)el.classList.add("empty");
           axis.appendChild(el);
         }

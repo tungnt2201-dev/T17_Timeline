@@ -193,14 +193,24 @@ const Views={
     const used=ents.filter(e=>notes.some(x=>x.n.entityLinks.some(l=>l.entityId===e.id)));
     if(!used.length)return this.empty('Chưa có sự kiện có ngày gắn với đối tượng. Gắn ở tab Quan hệ hoặc trong khung soạn thảo (mục Đối tượng).');
     const vw=Math.max(900,this.el('vwBody').clientWidth-30),L=210,R=40,top=46,row=34;
-    const d0=notes[0].d,d1=notes[notes.length-1].d,span=Math.max(1,d1-d0),minPx=(vw-L-R)/span;
-    /* tránh ga chồng nhau: tối thiểu 16px giữa hai ngày khác nhau */
-    const days=[...new Set(notes.map(x=>x.d))];let px=Math.max(minPx,Math.min(40,16/Math.max(1,Math.min(...days.slice(1).map((d,i)=>d-days[i]).filter(v=>v>0),9999))));
-    const W=L+R+span*px,H=top+used.length*row+30,X=d=>L+(d-d0)*px,Y=new Map(used.map((e,i)=>[e.id,top+i*row+row/2]));
+    const d0=notes[0].d,d1=notes[notes.length-1].d,span=Math.max(1,d1-d0);
+    /* khoảng trống dài giữa hai ngày có sự kiện được nén thành đoạn "⋯" cố định; phần còn lại giữ tỷ lệ thật */
+    const days=[...new Set(notes.map(x=>x.d))],GAP=Math.max(60,span*0.2),BRK=54,brk=[];
+    for(let i=1;i<days.length;i++)if(days[i]-days[i-1]>GAP)brk.push({a:days[i-1],b:days[i]});
+    const kept=span-brk.reduce((t,g)=>t+(g.b-g.a),0),mind=Math.min(...days.slice(1).map((d,i)=>d-days[i]).filter(v=>v>0&&v<=GAP),9999);
+    const px=Math.max((vw-L-R-brk.length*BRK)/Math.max(1,kept),Math.min(40,16/Math.max(1,mind)));
+    const X=d=>{let x=L+(d-d0)*px;for(const g of brk){if(d>=g.b)x-=((g.b-g.a)*px-BRK);else if(d>g.a)x-=(d-g.a)*px-BRK*(d-g.a)/(g.b-g.a);}return x;};
+    const W=X(d1)+R,H=top+used.length*row+30,Y=new Map(used.map((e,i)=>[e.id,top+i*row+row/2]));
     let s=`<svg class="vw-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
-    /* trục tháng */
-    const c0=TimeCore.civil(d0);let y=c0.y,m=c0.m;
-    for(let k=0;k<400;k++){const dd=TimeCore.dn(y,m,1);if(dd>d1)break;if(dd>=d0){const x=X(dd);s+=`<line x1="${x}" y1="${top-14}" x2="${x}" y2="${H-20}" class="vw-grid"/><text x="${x+3}" y="${top-18}" class="vw-ax">${String(m).padStart(2,'0')}/${y}</text>`;}m++;if(m>12){m=1;y++;}}
+    /* trục: bước nhãn chọn theo số px mỗi tháng (≥ 78px giữa hai nhãn); nhãn cuối bước 12 tháng là năm */
+    const inGap=d=>brk.some(g=>d>g.a&&d<g.b),mpx=px*30.44,stepM=[1,2,3,6,12,24,60].find(k=>k*mpx>=78)||120;
+    const c0=TimeCore.civil(d0);let y=c0.y,m=c0.m,lastX=-1e9;
+    for(let k=0;k<2400;k++){const dd=TimeCore.dn(y,m,1);if(dd>d1)break;
+      if(dd>=d0&&!inGap(dd)&&((y*12+m-1)%stepM===0||dd===d0)){const x=X(dd);if(x-lastX>=60||dd===d0){lastX=x;s+=`<line x1="${x}" y1="${top-14}" x2="${x}" y2="${H-20}" class="vw-grid"/><text x="${x+3}" y="${top-18}" class="vw-ax">${stepM>=12?y:String(m).padStart(2,'0')+'/'+y}</text>`;}}
+      m++;if(m>12){m=1;y++;}}
+    for(const g of brk){const xa=X(g.a),xb=X(g.b),mx=(xa+xb)/2,mo=Math.round((g.b-g.a)/30.44),lab=mo>=24?`${Math.round(mo/12)} năm`:`${mo} tháng`;
+      {const xb2=xb+6,lb=this.dateLabel(g.b);s+=`<line x1="${xb}" y1="${top-14}" x2="${xb}" y2="${H-20}" class="vw-grid"/><text x="${xb2}" y="${top-18}" class="vw-ax">${lb}</text>`;}
+      s+=`<rect x="${xa+8}" y="${top-14}" width="${xb-xa-16}" height="${H-20-(top-14)}" class="vw-gapband"/><text x="${mx}" y="${top-18}" text-anchor="middle" class="vw-ax">⋯ ${lab} ⋯</text>`;}
     for(const e of used){const ys=Y.get(e.id),my=notes.filter(x=>x.n.entityLinks.some(l=>l.entityId===e.id)),c=this.typeColor(e);
       s+=`<text x="${L-12}" y="${ys+4}" text-anchor="end" class="vw-lbl" data-mind="${U.esc(e.id)}">${U.esc((e.shortName||e.name).slice(0,30))}</text>`;
       s+=`<line x1="${X(my[0].d)}" y1="${ys}" x2="${X(my[my.length-1].d)}" y2="${ys}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;}
@@ -306,7 +316,7 @@ const Views={
     for(const g of Data.entityEdges){if(g.kind===Entity.KIND_CHILD||!liveE(g))continue;const a=seen.has(g.parentId),b=seen.has(g.childId);if(a&&!b&&Entity.get(g.childId))extIds.add(g.childId);else if(b&&!a&&Entity.get(g.parentId))extIds.add(g.parentId);}
     const ext=[...extIds].map(id=>Entity.get(id)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi')||a.id.localeCompare(b.id)).slice(0,24).map(e=>({e,lv:0,kids:[],r:0,x:0,y:0,ext:true}));
     forest.push(...ext);
-    const leafR=n=>Math.min(30,16+3.2*Math.sqrt(Entity.noteCount(n.e.id)));
+    const leafR=n=>Math.min(32,18+3.2*Math.sqrt(Entity.noteCount(n.e.id)));
     /* xếp các vòng tròn con theo xoắn ốc cố định, lấy vị trí đầu tiên không chạm */
     const pack=list=>{const pl=[];const sorted=list.slice().sort((a,b)=>b.r-a.r);
       for(const c of sorted){if(!pl.length){c.x=0;c.y=0;pl.push(c);continue;}
@@ -321,7 +331,7 @@ const Views={
     let s=`<svg class="vw-svg vw-doll" width="${S}" height="${S}" viewBox="${-C} ${-C} ${S} ${S}">`;
     const draw=n=>{const col=this.typeColor(n.e),cont=n.kids.length>0,tip=`${n.e.name}${Entity.type(n.e.typeId)?` · ${Entity.type(n.e.typeId).name}`:''}\n${Entity.noteCount(n.e.id)} sự kiện`;
       s+=`<g class="vw-dl${cont?' cont':''}${n.lv===0&&!n.ext?' vw-root':''}${n.ext?' ext':''}" data-orbit="${U.esc(n.e.id)}" data-tip="${U.esc(tip)}"><circle cx="${n.ax}" cy="${n.ay}" r="${n.r}" style="--c:${col};--o:${.16+.1*Math.min(n.lv,3)}"/>`+
-        (cont?`<text x="${n.ax}" y="${n.ay-n.r+14}" text-anchor="middle">${U.esc(this.clip(n.e.shortName||n.e.name,n.r*1.7))}</text>`:`<text x="${n.ax}" y="${n.ay+4}" text-anchor="middle">${U.esc(this.clip(n.e.shortName||n.e.name,n.r*1.9))}</text>`)+`</g>`;n.kids.forEach(draw);};
+        (cont?`<text x="${n.ax}" y="${n.ay-n.r+14}" text-anchor="middle">${U.esc(this.clip(n.e.shortName||n.e.name,Math.max(n.r*2.1,90)))}</text>`:(this.textW(n.e.shortName||n.e.name)<=n.r*1.8?`<text x="${n.ax}" y="${n.ay+4}" text-anchor="middle">${U.esc(n.e.shortName||n.e.name)}</text>`:`<text x="${n.ax}" y="${n.ay+n.r+14}" text-anchor="middle">${U.esc(this.clip(n.e.shortName||n.e.name,150))}</text>`))+`</g>`;n.kids.forEach(draw);};
     forest.forEach(draw);
     /* sợi chỉ: quan hệ không phải trực thuộc, còn hiệu lực tại ngày xem, hai đầu đều đang hiện */
     const live=g=>(!g.from||g.from<=d)&&(!g.to||d<=g.to),drawn=new Set();let nthreads=0;
@@ -355,9 +365,9 @@ const Views={
     s+=`<line x1="${L}" y1="${H-26}" x2="${W-R}" y2="${H-26}" class="vw-grid"/>`;
     for(let v=d0;v<=d1;v+=step)s+=`<text x="${X(v)}" y="${H-10}" class="vw-ax" text-anchor="middle">${this.dateLabel(v)}</text>`;
     shown.forEach((st,i)=>{const y=lane.get(st.e.id);s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" class="vw-lane"/><text x="${L-12}" y="${y+4}" text-anchor="end" class="vw-lbl" data-orbit="${U.esc(st.e.id)}">${U.esc(this.clip(st.e.shortName||st.e.name,130))}</text>`;});
-    for(const st of shown){const P=pts.get(st.e.id),y0=lane.get(st.e.id);let dd=`M${P[0].x-18} ${y0} L${P[0].x-6} ${y0} `,px0=P[0].x-6,py=y0;
-      for(const q of P){const mx=(px0+q.x)/2;dd+=`C${mx} ${py} ${mx} ${q.y} ${q.x} ${q.y} `;px0=q.x;py=q.y;}
-      const ex=px0+14;dd+=`C${(px0+ex)/2} ${py} ${(px0+ex)/2} ${y0} ${ex} ${y0}`;
+    for(const st of shown){const P=pts.get(st.e.id);let dd=`M${P[0].x-10} ${P[0].y} L${P[0].x} ${P[0].y} `,px0=P[0].x,py=P[0].y;
+      for(const q of P.slice(1)){const mx=(px0+q.x)/2;dd+=`C${mx} ${py} ${mx} ${q.y} ${q.x} ${q.y} `;px0=q.x;py=q.y;}
+      dd+=`L${px0+10} ${py}`;
       s+=`<path d="${dd}" class="vw-strand" style="stroke:${col.get(st.e.id)}"/>`;}
     for(const ev of events){const k=ev.who.length,x=X(ev.d),ys=ev.who.map(id=>lane.get(id)),m=ev.cy,col0=this.stageColor(ev.n),tip=`${this.dateLabel(ev.d)} · ${ev.n.title}\n${ev.who.map(id=>Entity.get(id).shortName||Entity.get(id).name).join(', ')}`;
       s+=`<g class="vw-bev" data-d="${ev.d}" data-goto="${U.esc(ev.n.id)}" data-tip="${U.esc(tip)}">${k>1?`<rect x="${x-6}" y="${m-(k-1)*2.5-8}" width="12" height="${(k-1)*5+16}" rx="6" class="vw-hub"/>`:''}${ev.who.map((id,i)=>`<circle cx="${x}" cy="${k>1?m+(i-(k-1)/2)*5:lane.get(id)}" r="${k>1?3.2:5}" style="stroke:${col0}"/>`).join('')}</g>`;}
