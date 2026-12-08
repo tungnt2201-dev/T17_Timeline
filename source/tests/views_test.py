@@ -159,6 +159,18 @@ with sync_playwright() as p:
     ev(f"()=>{{{T}.Views.asOf='';}}")
     chk("Quỹ đạo: không đổi dữ liệu", before == ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])"))
 
+    # ---- Búp bê lồng nhau (bước 2)
+    before2 = ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])")
+    ev(f"()=>{{{T}.Views.mindMode='doll';{T}.Views.rootIds='{ids['g']}';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v4_doll")
+    chk("Lồng nhau: gốc Tổng công ty chứa chi nhánh, phòng, team", ev("document.querySelectorAll('.vw-dl').length") >= 5, ev("document.querySelectorAll('.vw-dl').length"))
+    chk("Lồng nhau: có sợi chỉ quan hệ chéo (nhà thầu, phối hợp)", ev("document.querySelectorAll('.vw-thread').length") >= 1)
+    r1 = ev("document.querySelector('#vwBody .vw-scroll').innerHTML"); ev(f"()=>{{{T}.Views.render();}}"); pg.wait_for_timeout(200)
+    chk("Lồng nhau: bố cục xác định", r1 == ev("document.querySelector('#vwBody .vw-scroll').innerHTML"))
+    pg.click(f"[data-orbit='{d1}']"); pg.wait_for_timeout(300)
+    chk("Lồng nhau: bấm vòng → làm gốc, chỉ còn nhánh của nó", ev(f"{T}.Views.rootIds") == d1 and ev("document.querySelectorAll('.vw-dl').length") < 5)
+    chk("Lồng nhau: không đổi dữ liệu", before2 == ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])"))
+    ev(f"()=>{{{T}.Views.mindMode='orbit';}}")
+
     # ---- Tường thuật
     ev(f"()=>{{{T}.Views.narr='{b}';{T}.Views.narrMode='entity';{T}.Views.tab='narr';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v5_tuong_thuat")
     nt = pg.inner_text("#vwBody")
