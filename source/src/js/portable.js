@@ -133,6 +133,7 @@ const Portable={
    if(a==='open')Store.openDataFolder();if(a==='openBackups')U.openNative(Store.displayPath(Store.backupDir));
    if(a==='backup'){await Store.backupNow();this.renderDataPanel();}
    if(a==='restore')await this.restore(b.dataset.name);
+   if(a==='forgetAll'||a==='forgetExcel'){U.$('#dataCenterOverlay').classList.remove('open');await ExcelSourceManager.forget(a==='forgetAll'?'all':'excel');return;}
    if(a==='wsExport')this.exportWorkspace();if(a==='wsImport')U.$('#dcWsFile').click();
    if(a==='json')IO.exportJson();
    if(a==='copy'){const p=Store.displayPath(Store.file);try{if(Store.native&&Neutralino.clipboard?.writeText)await Neutralino.clipboard.writeText(p);else await navigator.clipboard.writeText(p);U.toast('Đã sao chép đường dẫn');}catch{prompt('Đường dẫn database:',p);}}
@@ -144,6 +145,7 @@ const Portable={
   const loc={portable:'Portable – thư mục data cạnh file EXE',appdata:'AppData của tài khoản Windows (đã đồng ý)',custom:'Thư mục do người dùng chọn'}[S.dataLocation]||'';
   let html=`<h3>Nơi lưu database</h3><div class="dc-kv"><span>Chế độ</span><b>${file?'File JSON (bản EXE)':'LocalStorage của trình duyệt (bản HTML)'}</b>${file?`<span>Vị trí</span><b>${U.esc(loc)}</b><span>Database</span><code class="dc-path">${U.esc(S.displayPath(S.file))}</code><span>Sao lưu</span><code class="dc-path">${U.esc(S.displayPath(S.backupDir))}</code><span>Thư mục app</span><code class="dc-path">${U.esc(S.displayPath(S.appDir||''))}</code>`:''}<span>Lần lưu gần nhất</span><b>${S.lastSavedAt?S.lastSavedAt.toLocaleString('vi-VN'):'—'}</b><span>Trạng thái</span><b>${S.readOnly?'Chỉ xem':'Có quyền ghi'}${S.lastError?' · Lỗi: '+U.esc(S.lastError):''}</b><span>Dữ liệu</span><b>${Data.notes.length} note · ${Data.relations.length} quan hệ · ${Data.rules.length} rule · ${Data.fieldDefs.length} custom field</b></div>`;
   html+=`<div class="ta-actions">${file?'<button class="btn" data-dc="open">Mở thư mục dữ liệu</button><button class="btn" data-dc="copy">Sao chép đường dẫn</button>':''}<button class="btn" data-dc="json">Sao lưu ra JSON…</button></div>`;
+  html+=`<h3>Quên dữ liệu hiện hữu (để nạp kho khác)</h3><p class="muted">Làm trống toàn bộ database đang mở: note, quan hệ, rule, đối tượng, loại đối tượng, danh mục loại hồ sơ, tường thuật, custom field và liên kết Excel. Không xóa workbook Excel. App tự sao lưu JSON trước khi xóa. Sau đó nạp kho khác bằng Import JSON, Import Workspace hoặc Excel Live.</p><div class="ta-actions"><button class="btn danger" data-dc="forgetAll">Quên toàn bộ dữ liệu…</button><button class="btn" data-dc="forgetExcel">Chỉ quên dữ liệu từ Excel…</button></div>`;
   html+=`<h3>Workspace (chuyển máy)</h3><p class="muted">Một file gồm database, theme, preset, hiệu năng, hiển thị và cấu hình nguồn Excel. Không chứa quyền truy cập file hay dữ liệu xác thực của WebView.</p><div class="ta-actions"><button class="btn" data-dc="wsExport">Export Workspace…</button><button class="btn" data-dc="wsImport">Import Workspace…</button><input type="file" id="dcWsFile" accept=".json" hidden></div>`;
   if(file){
    const list=await this.listAllBackups();
