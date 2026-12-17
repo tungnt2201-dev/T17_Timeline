@@ -185,6 +185,14 @@ with sync_playwright() as p:
     ev(f"()=>{{{T}.Views.asOf='';{T}.Views.mindMode='orbit';}}")
     chk("Dải đan: không đổi dữ liệu", before3 == ev(f"JSON.stringify([{T}.Data.notes,{T}.Data.entities,{T}.Data.entityEdges])"))
 
+    # ---- Xuất hình đồ thị (SVG/PNG)
+    for mode in ("orbit", "doll", "braid", "tree"):
+        ev(f"()=>{{{T}.Views.mindMode='{mode}';{T}.Views.rootIds='{b}';{T}.Views.asOf='';{T}.Views.tab='mind';{T}.Views.render();}}"); pg.wait_for_timeout(300)
+        r = ev("(async()=>{const V=globalThis.__T17.Views;const s=await V.graphBlob('svg');const p=await V.graphBlob('png');const t=await s.text();return {svg:s.size,type:s.type,ok:t.startsWith('<?xml')&&t.includes('<svg')&&t.includes('xmlns')&&/<rect[^>]*fill=\"#ffffff\"/.test(t)&&!t.includes('class='),png:p.size,ptype:p.type}})()")
+        chk(f"Xuất hình ({mode}): SVG hợp lệ có nền trắng, không còn class", r["ok"] and r["svg"] > 500, r)
+        chk(f"Xuất hình ({mode}): PNG tạo được", r["ptype"] == "image/png" and r["png"] > 1000, r)
+    ev(f"()=>{{{T}.Views.mindMode='orbit';}}")
+
     # ---- Tường thuật
     ev(f"()=>{{{T}.Views.narr='{b}';{T}.Views.narrMode='entity';{T}.Views.tab='narr';{T}.Views.render();}}"); pg.wait_for_timeout(300); shot("v5_tuong_thuat")
     nt = pg.inner_text("#vwBody")
