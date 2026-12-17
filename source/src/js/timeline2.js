@@ -8,6 +8,17 @@ const TimelineX={
   entityFilter:'',
   todayDn(){const t=new Date();return TimeCore.dn(t.getFullYear(),t.getMonth()+1,t.getDate());},
   filterSet(){if(!this.entityFilter||!Entity.get(this.entityFilter))return null;return new Set([this.entityFilter,...Entity.descendants(this.entityFilter)]);},
+  /* lớp review PLHĐ (PR-05a): hạn đề xuất REVIEW vẽ nét đứt ở dải trên cùng; không phải note, không đổi dữ liệu */
+  /* ngày xa nhất của hạn đề xuất REVIEW khi lớp review bật → trục Timeline kéo dài tới đó để thấy cờ */
+  reviewEnd(){const m=typeof ExcelSourceManager!=='undefined'?ExcelSourceManager:null,c=m?.config,st=m?.last?.plhd;if(!c?.plhd||!c.plhdLayer||!st?.entries?.length)return null;let r=null;for(const e of st.entries){if(e.status!=='REVIEW'||!e.newDl)continue;const d=U.parseDate(e.newDl);if(d&&(!r||d>r))r=d;}return r;},
+  paintReview(){const w=Timeline.world;if(!w)return;for(const b of w.querySelectorAll('.rv-bar,.rv-flag'))b.remove();
+    const m=typeof ExcelSourceManager!=='undefined'?ExcelSourceManager:null,c=m?.config,st=m?.last?.plhd;if(!c?.plhd||!c.plhdLayer||!st?.entries?.length||!Timeline.minDate)return;
+    const X=d=>{const p=U.parseDate(d);return p?U.dayDiff(p,Timeline.minDate)*Timeline.pxDay:null;},frag=document.createDocumentFragment();let n=0;
+    for(const e of st.entries){if(e.status!=='REVIEW'||!e.newDl)continue;const x1=X(e.prev||e.base),x2=X(e.newDl);if(x2===null)continue;const top=6+(n++%6)*16;
+      if(x1!==null&&x1<x2){const b=document.createElement('div');b.className='rv-bar';b.style.left=`${x1}px`;b.style.top=`${top+6}px`;b.style.width=`${x2-x1}px`;frag.appendChild(b);}
+      const f=document.createElement('div');f.className='rv-flag';f.style.left=`${x2-5}px`;f.style.top=`${top}px`;f.textContent='⚑ đề xuất '+e.newDl;
+      f.title=`PLHĐ ${e.key} (REVIEW, chưa xác nhận)\nHạn đề xuất ${e.newDl}${e.delta!==null?` · ${e.delta>0?'+':''}${e.delta} ngày so với ${e.prev||e.base}`:''}${e.over?`\nVượt hạn TTr ${e.over} ngày (rule nội bộ cần xác nhận)`:''}\nKhông đổi hạn hiệu lực.`;frag.appendChild(f);}
+    w.appendChild(frag);},
   paintBars(){
     const w=Timeline.world;if(!w)return;
     for(const b of w.querySelectorAll('.time-bar,.time-flag'))b.remove();
@@ -39,7 +50,7 @@ const TimelineX={
 /* làn theo đối tượng của một loại */
 {const lv=Timeline.laneValue.bind(Timeline);Timeline.laneValue=function(n){if(this.viewMode.startsWith('entity:')){const tid=this.viewMode.slice(7);for(const l of n.entityLinks||[]){const e=Entity.get(l.entityId);if(e&&e.typeId===tid)return e.shortName||e.name;}return '(chưa gắn)';}return lv(n);};}
 {const ro=Timeline.renderViewOptions.bind(Timeline);Timeline.renderViewOptions=function(){const want=this.viewMode;ro();const sel=U.$('#viewMode');if(!sel)return;for(const t of Data.entityTypes){if(!Data.entities.some(e=>e.typeId===t.id))continue;const o=document.createElement('option');o.value='entity:'+t.id;o.textContent='Làn theo: '+t.name;sel.appendChild(o);}if(want.startsWith('entity:')&&[...sel.options].some(o=>o.value===want)){this.viewMode=want;sel.value=want;}};}
-{const rv=Timeline.renderVisible.bind(Timeline);Timeline.renderVisible=function(){const r=rv();try{TimelineX.paintBars();}catch(e){console.warn('paintBars',e);}return r;};}
+{const rv=Timeline.renderVisible.bind(Timeline);Timeline.renderVisible=function(){const r=rv();try{TimelineX.paintBars();}catch(e){console.warn('paintBars',e);}try{TimelineX.paintReview();}catch(e){console.warn('paintReview',e);}return r;};}
 {const rf=App.refresh.bind(App);App.refresh=function(...a){const r=rf(...a);try{TimelineX.renderFilter();}catch{}return r;};}
 {const init=App.init.bind(App);App.init=function(){init();try{TimelineX.init();}catch(e){console.error('TimelineX.init',e);}};}
 

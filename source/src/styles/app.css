@@ -429,3 +429,4 @@ input[type="color"].cp-active{outline:2px solid var(--accent,#2e75b6);outline-of
 .vw-dl.ext circle{stroke-dasharray:3 3;fill-opacity:.08}
 .vw-braid{display:block}.vw-lane{stroke:#eef2f6;stroke-width:1}.vw-strand{fill:none;stroke-width:5;stroke-linecap:round;opacity:.85}.vw-bev circle{fill:#fff;stroke-width:2.2}.vw-bev{cursor:pointer}.vw-bev:not(.future) circle{fill:#25313d}.vw-bev.future circle{fill:#fff}.vw-now{stroke:#d85a30;stroke-width:1.4;stroke-dasharray:4 3}.vw-slide input{width:220px}
 .vw-gapband{fill:repeating-linear-gradient(135deg,#eef2f6 0 4px,#fff 4px 8px);fill:#f1f4f8;stroke:#dde5ec;stroke-dasharray:3 3}
+.rv-flag{position:absolute;z-index:4;font-size:11px;color:#9a5a00;background:#fff4dd;border:1px dashed #d99a2b;border-radius:4px;padding:0 5px;white-space:nowrap;pointer-events:auto}.rv-bar{position:absolute;z-index:3;height:0;border-top:2px dashed #d99a2b;opacity:.8;pointer-events:none}.xl-plhd{margin-top:12px}.xl-plhd h4{margin:0 0 6px}
