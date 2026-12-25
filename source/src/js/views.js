@@ -8,10 +8,18 @@
    mỗi sự kiện xuất hiện tối đa một lần. Đổi thứ tự kể không đổi ngày; đổi ngày không đổi thứ tự kể.
 */
 const Narrative={
-  sanitize(x){const out={sections:[]},seen=new Set();
-    for(const s of Array.isArray(x?.sections)?x.sections:[]){const name=String(s?.name??'').trim().slice(0,80)||'Hồi';const items=[];for(const id of Array.isArray(s?.items)?s.items:[]){const k=String(id);if(!k||seen.has(k))continue;seen.add(k);items.push(k);}out.sections.push({id:String(s?.id||U.uuid()),name,items});}
+  /* Hồi trùng id (di chứng lỗi Merge ≤ v3.16.6: nhập lại cùng file tạo thêm hồi rỗng) được gộp lại khi đọc. */
+  sanitize(x){const out={sections:[]},seen=new Set(),byId=new Map();
+    for(const s of Array.isArray(x?.sections)?x.sections:[]){const name=String(s?.name??'').trim().slice(0,80)||'Hồi',id=String(s?.id||U.uuid());let t=byId.get(id);if(!t){t={id,name,items:[]};byId.set(id,t);out.sections.push(t);}
+      for(const v of Array.isArray(s?.items)?s.items:[]){const k=String(v);if(!k||seen.has(k))continue;seen.add(k);t.items.push(k);}}
     return out;},
-  merge(a,b){if(!b?.sections?.length)return a;return this.sanitize({sections:[...(a?.sections||[]),...b.sections]});},
+  /* Gộp b (file nhập) vào a (đang có). Cùng hồi = cùng id, hoặc cùng tên khi id khác nhau. Sự kiện đã có chỗ kể thì GIỮ chỗ đang có;
+     sự kiện mới chèn ngay sau sự kiện đứng trước nó trong file nhập. Nhập lại cùng file: không đổi gì. */
+  merge(a,b){if(!b?.sections?.length)return a;const out=this.sanitize(a),src=this.sanitize(b),seen=new Set(out.sections.flatMap(s=>s.items)),used=new Set();
+    for(const s of src.sections){let t=out.sections.find(x=>x.id===s.id)||out.sections.find(x=>!used.has(x.id)&&!src.sections.some(y=>y.id===x.id)&&Entity.fold(x.name)===Entity.fold(s.name));
+      if(!t){t={id:s.id,name:s.name,items:[]};out.sections.push(t);}used.add(t.id);let prev=null;
+      for(const id of s.items){if(!seen.has(id)){seen.add(id);const i=prev===null?-1:t.items.indexOf(prev);if(i<0)t.items.push(id);else t.items.splice(i+1,0,id);}prev=id;}}
+    return out;},
   data(){if(!Data.narrative)Data.narrative={sections:[]};return Data.narrative;},
   all(){return this.data().sections.flatMap(s=>s.items);},
   has(id){return this.all().includes(id);},
