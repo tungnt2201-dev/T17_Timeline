@@ -27,8 +27,8 @@
 - API đọc file Native không hủy được giữa chừng: khi timeout, app bỏ kết quả và chờ lần đọc cũ kết thúc trước khi đọc lại.
 - Phát hiện Excel đang lưu dựa trên file khóa `~$` (tùy chọn “Hoãn…”) và kiểm tra kích thước/thời gian sửa trước-sau;
   không phát hiện được mọi kiểu khóa của Office.
-- **PLHĐ**: app chưa đọc sheet PLHĐ và chưa tự sinh T17_EVENTS từ PLHĐ (đúng yêu cầu: không tự sinh khi chưa có module
-  ánh xạ được kiểm thử). Liên kết PLHĐ → T17_EVENTS bằng công thức trong Excel như `Huong_dan_PLHD_VBA.md`.
+- **PLHĐ**: sinh mốc mặc định tắt; chỉ nhận dòng CONFIRMED có số và ngày văn bản thật; bảo lãnh vẫn nhập ở T17_EVENTS.
+- **Mô phỏng gói thầu**: chưa có đường găng nhiều nhánh, nguồn lực hay chi phí; phụ thuộc chỉ nối các mốc trong cùng một gói; mốc chỉ biết tháng/năm không tham gia tính. Số ngày trong mẫu gói là ví dụ, không phải thời hạn theo quy định.
 - **Add-in Excel PLHĐ View** (`excel-tools/addin/`): mã VBA đã qua kiểm tra tĩnh, **chưa biên dịch/chạy trong Excel thật**;
   script cài đặt cần Excel desktop và quyền bật tạm “Trust access to the VBA project object model”. Xem mục 7 của
   `HUONG_DAN_ADDIN_PLHD.md` để kiểm tra lần đầu.

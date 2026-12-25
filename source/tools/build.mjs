@@ -35,7 +35,7 @@ if (!app.includes('/*@include:entity*/')) throw new Error('Thiếu điểm chèn
 app = app.replace('/*@include:entity*/', () => rd('src/js/entity.js'));
 if (!app.includes('/*@include:stage*/')) throw new Error('Thiếu điểm chèn /*@include:stage*/ trong app.js');
 app = app.replace('/*@include:stage*/', () => rd('src/js/stage.js'));
-for (const m of ['model', 'views', 'timeline2']) {
+for (const m of ['model', 'views', 'timeline2', 'schedule']) {
   if (!app.includes(`/*@include:${m}*/`)) throw new Error(`Thiếu điểm chèn /*@include:${m}*/ trong app.js`);
   app = app.replace(`/*@include:${m}*/`, () => rd(`src/js/${m}.js`));
 }
