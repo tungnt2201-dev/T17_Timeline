@@ -1478,7 +1478,7 @@ const CardSettings={
 /*@worker:begin*/
 const EventsAdapter={
  headers:['EventID','Số gói thầu','DocType','InstanceID','EventKind','Số văn bản','Ngày','Nội dung','Giá trị','Đơn vị','Status','SourceRow','SourceCells','Ghi chú','Tên viết tắt TTr','Số HĐ','DataOrigin','Import','Số CV tham chiếu','Loại giá trị'],
- labels:{PLHD_GH:'PLHĐ gia hạn',PLHD_PS:'PLHĐ phát sinh',PLHD_PV:'PLHĐ phạm vi',PLHD_KT:'PLHĐ kỹ thuật',PLHD_GT:'PLHĐ giá trị',PLHD_TT:'PLHĐ thanh toán',PLHD_TONGHOP:'PLHĐ tổng hợp',BL_THHD:'Bảo lãnh THHĐ'},
+ labels:{PLHD_GH:'PLHĐ gia hạn',PLHD_PS:'PLHĐ phát sinh',PLHD_PV:'PLHĐ phạm vi',PLHD_KT:'PLHĐ kỹ thuật',PLHD_GT:'PLHĐ giá trị',PLHD_TT:'PLHĐ thanh toán',PLHD_TONGHOP:'PLHĐ tổng hợp',BL_THHD:'Bảo lãnh THHĐ',PLHD_ND:'PLHĐ nội dung',BB_LV:'Biên bản làm việc',CV_AB:'Công văn A→B',CV_BA:'Công văn B→A'},
  kinds:{SIGNED:'Ký',DEADLINE:'Hạn',SUBMITTED:'Nộp',EXPIRY:'Hết hạn'},
  parse(wb,config,snapshot){const ws=wb.Sheets.T17_EVENTS,stats={present:!!ws,rows:0,enabled:0,skipped:0,demo:0,review:0,entries:[]};snapshot.eventStats=stats;snapshot.issues=snapshot.issues||[];if(!ws)return snapshot;
  const norm=x=>HDCPAdapter.key(x),str=x=>HDCPAdapter.str(x),cols=new Map(),range=XLSX.utils.decode_range(ws['!ref']||'A1:A1');if(range.e.r>100000||range.e.c>255)throw Error('T17_EVENTS: vùng dữ liệu quá lớn');
@@ -1541,11 +1541,56 @@ const PLHDAdapter={
     if(newDl&&ttr){const o=U.dayDiff(U.parseDate(newDl),U.parseDate(ttr));if(o>0){over=o;st.over++;}}
     if(status==='REVIEW')st.review++;else if(status==='CONFIRMED')st.confirmed++;else if(status==='CANCELLED')st.cancelled++;
     const ev=evKeys.get([norm(pkg),doc,norm(inst)].join('|'))||[];
+    const blocked=warn.find(w=>/^Trùng khóa|^Hồ sơ ID|ô lỗi hoặc chưa có|ngày không hợp lệ/.test(w))||'';
     if(warn.length)st.issues++;
-    st.entries.push({row,key,doc,pkg,instance:inst,number:str(val(i,'Số VB thực tế'))||str(val(i,'Số VB hiển thị / dự kiến')),numberActual:!!str(val(i,'Số VB thực tế')),date,status,title:str(val(i,'Trích yếu / nội dung chung')),contract:str(val(i,'Số HĐ')),base,prev,ttr,newDl,delta,over,check:str(val(i,'Kiểm tra')),warn,events:ev});
+    st.entries.push({row,key,doc,pkg,instance:inst,number:str(val(i,'Số VB thực tế'))||str(val(i,'Số VB hiển thị / dự kiến')),numberActual:!!str(val(i,'Số VB thực tế')),date,status,title:str(val(i,'Trích yếu / nội dung chung')),contract:str(val(i,'Số HĐ')),base,prev,ttr,newDl,delta,over,check:str(val(i,'Kiểm tra')),warn,blocked,events:ev});
    }
-  }catch(e){st.error=String(e.message||e);st.entries=[];}
-  return snapshot;}
+   if(config.plhdEvents)this.generate(snapshot,config,st);
+  }catch(e){/* đang sinh mốc mà PLHĐ hỏng: dừng cả lần đọc để giữ dữ liệu tốt gần nhất, không biến mốc cũ thành “mất nguồn” */if(config.plhdEvents)throw Error(/^PLHĐ/.test(e.message)?e.message:'PLHĐ: '+(e.message||e));st.error=String(e.message||e);st.entries=[];st.gen=null;}
+  return snapshot;},
+ /* PR-05b: sinh mốc từ dòng PLHĐ đã CONFIRMED. Khóa mốc = khóa của T17_EVENTS (nguồn|gói|DocType|Instance|EventKind) nên ID note không đổi
+    khi sửa ngày/số, đổi dòng, hay chuyển sang nhập ở T17_EVENTS. Không có số + ngày văn bản thật thì không sinh. REVIEW không bao giờ sinh.
+    T17_EVENTS có cùng khóa: trùng → giữ T17_EVENTS; khác ngày/số → xung đột, theo lựa chọn của người dùng (mặc định T17_EVENTS). */
+ kindsOf(x){if(/^PLHD_/.test(x.doc))return x.newDl?[['SIGNED',x.date],['DEADLINE',x.newDl]]:[['SIGNED',x.date]];if(x.doc==='CV_AB'||x.doc==='CV_BA')return [['SUBMITTED',x.date]];if(x.doc==='BB_LV')return [['SIGNED',x.date]];return null;},
+ generate(snapshot,config,st){
+  const norm=x=>HDCPAdapter.key(x),packages=new Map((snapshot.rows||[]).map(r=>[r.pk,r])),live=new Map();
+  for(const e of snapshot.events||[])if(e.event)live.set(e.externalKey,e);
+  const g=st.gen={created:0,same:0,conflict:0,held:0,items:[]};
+  const yearOk=d=>{const y=Number(String(d).slice(-4));return y>=2000&&y<=2099;};
+  for(const x of st.entries){
+   const r=packages.get(norm(x.pkg)),kinds=this.kindsOf(x);
+   const add=(kind,date,state,reason,extra={})=>{g.items.push({row:x.row,key:x.key,pkg:x.pkg,doc:x.doc,instance:x.instance,kind,date,number:x.number,contract:x.contract,title:x.title,status:x.status,state,reason,...extra});if(state==='new')g.created++;else if(state==='same')g.same++;else if(state==='conflict')g.conflict++;else g.held++;};
+   let hold='';
+   if(!kinds)hold='DocType chưa có cách sinh mốc: '+x.doc;
+   else if(x.status==='REVIEW')hold='REVIEW: chỉ là đề xuất, chưa sinh mốc';
+   else if(x.status!=='CONFIRMED')hold=x.status==='CANCELLED'?'CANCELLED: hồ sơ đã hủy':'Status không hợp lệ';
+   else if(!r)hold='Không tìm thấy số gói trong HDCP';
+   else if(!/^[A-Z][A-Z0-9_]{0,63}$/.test(x.doc)||!x.instance||x.instance.length>80||x.instance.includes('|'))hold='DocType / InstanceID không hợp lệ';
+   else if(x.blocked)hold=x.blocked;
+   else if(x.contract&&norm(x.contract)!==norm(r.v['Số HĐ']))hold='Số HĐ không khớp HDCP';
+   else if(!x.numberActual)hold='CONFIRMED nhưng thiếu “Số VB thực tế” (cột D)';
+   else if(!x.date||!yearOk(x.date))hold='CONFIRMED nhưng thiếu “Ngày văn bản” hợp lệ (cột F)';
+   if(hold){for(const [kind,date] of kinds||[['?','']])add(kind,date,'held',hold);continue;}
+   for(const [kind,date] of kinds){
+    if(!date||!yearOk(date)){add(kind,date,'held','Ngày trống hoặc ngoài 2000–2099');continue;}
+    const canonical=['SOURCE',x.pkg,x.doc,x.instance,kind].join('|'),externalKey=JSON.stringify([config.id,'event',norm(x.pkg),x.doc,norm(x.instance),kind]);
+    const cell='PLHĐ!'+(kind==='DEADLINE'?'U':'F')+x.row,deadline=kind==='DEADLINE';
+    const label=(EventsAdapter.kinds[kind]||kind)+' · '+(EventsAdapter.labels[x.doc]||x.doc)+' #'+x.instance;
+    const detail={eventId:canonical,docType:x.doc,instanceId:x.instance,eventKind:kind,status:'CONFIRMED',origin:'PLHD',content:x.title,amount:'',unit:'',amountType:'',remark:'Sinh từ sheet PLHĐ',reference:'',sourceRow:String(x.row),sourceCells:cell};
+    const e={sourceId:config.id,externalKey,sourceRow:x.row,sourceCell:cell,scope:'package',docType:x.doc,label,date,number:x.number,packageKey:norm(x.pkg),submissionKey:r.sk,packageType:r.type,values:{...r.v,EventID:canonical,DocType:x.doc,InstanceID:x.instance,EventKind:kind,'Nội dung sự kiện':x.title,'Giá trị sự kiện':'','Đơn vị':'','Loại giá trị':'','Ghi chú nguồn':detail.remark,'Số CV tham chiếu':'',SourceCells:cell},link:r.link,deadline,event:detail,issue:null};
+    const cur=live.get(externalKey);
+    if(cur){const diff=[cur.date!==date&&`ngày T17_EVENTS ${cur.date||'trống'} ≠ PLHĐ ${date}`,norm(cur.number)!==norm(x.number)&&`số “${cur.number||'trống'}” ≠ “${x.number}”`].filter(Boolean);
+     if(!diff.length){add(kind,date,'same','Đã có ở T17_EVENTS dòng '+cur.sourceRow+', không tạo thêm',{eventId:canonical});continue;}
+     const pick=config.plhdPick?.[canonical]==='plhd'?'plhd':'events';
+     if(pick==='plhd'){const i=snapshot.events.indexOf(cur);if(i>=0)snapshot.events[i]=e;live.set(externalKey,e);snapshot.issues=(snapshot.issues||[]).filter(q=>!(q.sheet==='T17_EVENTS'&&q.row===cur.sourceRow));}
+     add(kind,date,'conflict',diff.join('; ')+(pick==='plhd'?' → dùng PLHĐ':' → dùng T17_EVENTS'),{eventId:canonical,pick,other:{date:cur.date,number:cur.number,row:cur.sourceRow}});continue;}
+    const off=x.events.find(q=>norm(q.kind)===kind);
+    if(off&&config.plhdPick?.[canonical]!=='plhd'){add(kind,date,'conflict',`T17_EVENTS dòng ${off.row} có cùng khóa nhưng chưa nhập (${off.status||'trống'} / Import ${off.flag||'trống'}) → chưa sinh`,{eventId:canonical,pick:'events',other:{date:'',number:'',row:off.row}});continue;}
+    snapshot.events.push(e);live.set(externalKey,e);
+    if(off)add(kind,date,'conflict','T17_EVENTS dòng '+off.row+' chưa nhập → dùng PLHĐ',{eventId:canonical,pick:'plhd',other:{date:'',number:'',row:off.row}});else add(kind,date,'new','Sinh mốc từ '+cell,{eventId:canonical});
+   }
+  }
+ }
 };
 const evParsePlhd=HDCPAdapter.parse.bind(HDCPAdapter);HDCPAdapter.parse=function(wb,c){return PLHDAdapter.parse(wb,c,evParsePlhd(wb,c));};
 /*@worker:end*/
@@ -1560,16 +1605,36 @@ const oldRenderExcel=ExcelSourceManager.render.bind(ExcelSourceManager);ExcelSou
 /* PR-05a: bảng xem trước PLHĐ trong Excel Live + công tắc opt-in + công tắc lớp review (không ghi Excel, không tạo note). */
 {const prev=ExcelSourceManager.render.bind(ExcelSourceManager);
  ExcelSourceManager.render=function(){prev();const host=U.$('#xlEventsMatrix');if(!host)return;let el=U.$('#xlPlhd');if(!el){el=document.createElement('div');el.id='xlPlhd';el.className='xl-plhd';host.insertAdjacentElement('afterend',el);
-  el.addEventListener('change',e=>{const c=ExcelSourceManager.config;if(!c||Store.readOnly||!Instance.owner)return;if(e.target.id==='xlPlhdOn'){c.plhd=e.target.checked;if(!c.plhd)c.plhdLayer=false;ExcelSourceManager.save();U.toast(c.plhd?'Đã bật đọc PLHĐ: bấm Kiểm tra ngay để đọc':'Đã tắt đọc PLHĐ');ExcelSourceManager.render();Timeline.renderVisible?.();}
-   if(e.target.id==='xlPlhdLayer'){c.plhdLayer=e.target.checked;ExcelSourceManager.save();Timeline.renderVisible?.();}});}
+  el.addEventListener('change',e=>{const c=ExcelSourceManager.config;if(!c||Store.readOnly||!Instance.owner)return;if(e.target.id==='xlPlhdOn'){c.plhd=e.target.checked;if(!c.plhd){c.plhdLayer=false;c.plhdEvents=false;}ExcelSourceManager.save();U.toast(c.plhd?'Đã bật đọc PLHĐ: bấm Kiểm tra ngay để đọc':'Đã tắt đọc PLHĐ');ExcelSourceManager.render();Timeline.renderVisible?.();}
+   if(e.target.id==='xlPlhdLayer'){c.plhdLayer=e.target.checked;ExcelSourceManager.save();Timeline.rebuild?.();}
+   if(e.target.id==='xlPlhdEvents'){if(!e.target.checked&&Data.notes.some(n=>n.excel?.event?.origin==='PLHD'&&n.excel.syncStatus!=='orphan')&&!confirm('Tắt sinh mốc từ PLHĐ?\nỞ lần cập nhật sau, các mốc đã sinh được đánh dấu “Không còn trong nguồn” (không bị xóa, giữ ghi chú và quan hệ).')){e.target.checked=true;return;}c.plhdEvents=e.target.checked;ExcelSourceManager.save();U.toast(c.plhdEvents?'Đã bật sinh mốc từ PLHĐ: bấm Kiểm tra ngay để xem trước':'Đã tắt sinh mốc từ PLHĐ: bấm Kiểm tra ngay để cập nhật');ExcelSourceManager.render();}
+   if(e.target.dataset?.plhdPick){c.plhdPick={...(c.plhdPick||{})};if(e.target.value==='plhd')c.plhdPick[e.target.dataset.plhdPick]='plhd';else delete c.plhdPick[e.target.dataset.plhdPick];ExcelSourceManager.save();U.toast('Đã ghi lựa chọn nguồn: bấm Kiểm tra ngay để áp dụng');}});
+  el.addEventListener('click',e=>{if(e.target.closest('#xlPlhdReport'))PlhdReport.export();});}
   const c=this.config,st=this.last?.plhd;if(!c){el.innerHTML='';return;}
   const dis=Store.readOnly||!Instance.owner||this.busy?' disabled':'';
-  let h=`<h4>PLHĐ (phụ lục hợp đồng) · xem trước, chỉ đọc</h4><label class="st-check"><input type="checkbox" id="xlPlhdOn"${c.plhd?' checked':''}${dis}> Đọc sheet PLHĐ khi kiểm tra Excel (không tạo note, không ghi Excel)</label>`;
+  let h=`<h4>PLHĐ (phụ lục hợp đồng) · xem trước, chỉ đọc</h4><label class="st-check"><input type="checkbox" id="xlPlhdOn"${c.plhd?' checked':''}${dis}> Đọc sheet PLHĐ khi kiểm tra Excel (không ghi Excel)</label>`;
   if(c.plhd){h+=` <label class="st-check"><input type="checkbox" id="xlPlhdLayer"${c.plhdLayer?' checked':''}${dis}> Hiện hạn đề xuất (REVIEW) trên Timeline · lớp review</label>`;
+   h+=` <label class="st-check"><input type="checkbox" id="xlPlhdEvents"${c.plhdEvents?' checked':''}${dis}> Sinh mốc từ dòng CONFIRMED (có số và ngày văn bản thật)</label>`;
    if(!st)h+='<p class="muted">Chưa đọc PLHĐ: bấm “Kiểm tra ngay”.</p>';else if(!st.present)h+='<p class="muted">Workbook không có sheet PLHĐ (vẫn đồng bộ bình thường).</p>';else if(st.error)h+=`<p style="color:#a33">${U.esc(st.error)}</p>`;
-   else{h+=`<p>${st.rows} dòng · REVIEW ${st.review} · CONFIRMED ${st.confirmed} · CANCELLED ${st.cancelled} · vượt hạn TTr ${st.over} · có cảnh báo ${st.issues}. Hạn đề xuất chỉ nằm ở lớp review, không đổi hạn hiệu lực và không thay thế T17_EVENTS.</p>`;
+   else{h+=`<p>${st.rows} dòng · REVIEW ${st.review} · CONFIRMED ${st.confirmed} · CANCELLED ${st.cancelled} · vượt hạn TTr ${st.over} · có cảnh báo ${st.issues}. Hạn đề xuất chỉ nằm ở lớp review, không đổi hạn hiệu lực.</p>`;
     h+=`<table style="table-layout:auto"><thead><tr><th>Dòng</th><th>Hồ sơ</th><th>Số / ngày VB</th><th>Status</th><th>Hạn trước → đề xuất</th><th>TTr</th><th>T17_EVENTS</th><th>Cảnh báo</th></tr></thead><tbody>${st.entries.map(x=>`<tr><td>${x.row}</td><td>${U.esc(x.key)}</td><td>${U.esc(x.number)}${x.numberActual?'':' <em>(dự kiến)</em>'}<br>${U.esc(x.date||'chưa có ngày')}</td><td>${U.esc(x.status)}</td><td>${x.newDl?`${U.esc(x.prev||x.base||'?')} → <b>${U.esc(x.newDl)}</b>${x.delta!==null?` (${x.delta>0?'+':''}${x.delta} ngày)`:''}`:''}</td><td>${x.over?`vượt ${x.over} ngày`:''}</td><td>${x.events.length?`Đã có ${x.events.length} dòng (không nhập trùng)`:'Chưa có'}</td><td>${U.esc([...x.warn,x.check].filter(Boolean).join('; '))}</td></tr>`).join('')}</tbody></table>`;}}
+  if(c.plhd&&st?.gen&&!st.error){const g=st.gen,L={new:'Sinh mới',same:'Trùng, giữ một',conflict:'Xung đột',held:'Chưa sinh'};
+   h+=`<h4>Mốc sinh từ PLHĐ</h4><p>Sinh ${g.created} · trùng T17_EVENTS ${g.same} · xung đột ${g.conflict} · chưa sinh ${g.held}. Mốc chỉ vào Timeline sau khi bấm “Xác nhận cập nhật”. <button class="btn small" id="xlPlhdReport">Xuất báo cáo Excel…</button></p>`;
+   h+=`<table id="xlPlhdGen" style="table-layout:auto"><thead><tr><th>Dòng</th><th>Hồ sơ / mốc</th><th>Ngày</th><th>Kết quả</th><th>Lý do</th><th>Nguồn dùng</th></tr></thead><tbody>${g.items.map(x=>`<tr data-gen="${x.state}"><td>${x.row}</td><td>${U.esc(x.key+' / '+x.kind)}</td><td>${U.esc(x.date||'—')}</td><td><b>${L[x.state]}</b></td><td>${U.esc(x.reason)}</td><td>${x.state==='conflict'?`<select data-plhd-pick="${U.esc(x.eventId)}"${dis}><option value="events"${x.pick!=='plhd'?' selected':''}>T17_EVENTS</option><option value="plhd"${x.pick==='plhd'?' selected':''}>PLHĐ</option></select>`:''}</td></tr>`).join('')}</tbody></table>`;}
   el.innerHTML=h;};}
+/* PR-05b: báo cáo + bảng sẵn để dán sang T17_EVENTS. File MỚI; workbook nguồn không bị ghi. */
+const PlhdReport={
+ serial(d){const p=TimeCore.parse(d);return p?.precision==='day'?TimeCore.toDn(p.iso)+25569:null;},
+ build(st){
+  const D=d=>{const v=this.serial(d);return v===null?'':{t:'n',v,z:'dd/mm/yyyy'};},sheet=(rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(wch=>({wch}));return ws;};
+  const L={new:'Sinh mới',same:'Trùng, giữ một',conflict:'Xung đột',held:'Chưa sinh'},wb=XLSX.utils.book_new(),items=st.gen?.items||[],use=items.filter(x=>x.state==='new'||(x.state==='conflict'&&x.pick==='plhd'));
+  XLSX.utils.book_append_sheet(wb,sheet([['Dòng PLHĐ','Số gói thầu','DocType','InstanceID','Mốc','Ngày','Số văn bản','Status','Kết quả','Lý do'],...items.map(x=>[x.row,x.pkg,x.doc,x.instance,x.kind,D(x.date),x.number,x.status,L[x.state],x.reason])],[10,26,14,11,12,12,38,12,16,60]),'Ket_qua');
+  XLSX.utils.book_append_sheet(wb,sheet([['Dòng PLHĐ','Hồ sơ ID','Số văn bản','Số là thực tế','Ngày văn bản','Status','Số HĐ','Hạn HĐ gốc','Hạn trước điều chỉnh','Hạn mới','Số ngày tăng / giảm','Hạn TTr','Vượt hạn TTr (ngày)','Cảnh báo'],...st.entries.map(x=>[x.row,x.key,x.number,x.numberActual?'Có':'Không (dự kiến)',D(x.date),x.status,x.contract,D(x.base),D(x.prev),D(x.newDl),x.delta??'',D(x.ttr),x.over??'',[...x.warn,x.check].filter(Boolean).join('; ')])],[10,38,38,16,13,12,34,12,16,12,14,12,14,60]),'Doi_chieu_PLHD');
+  XLSX.utils.book_append_sheet(wb,sheet([EventsAdapter.headers,...use.map(x=>[x.eventId,x.pkg,x.doc,x.instance,x.kind,x.number,D(x.date),x.title,'','','CONFIRMED',x.row,'PLHĐ!'+(x.kind==='DEADLINE'?'U':'F')+x.row,'Sinh từ sheet PLHĐ','',x.contract,'SOURCE','YES','',''])],[52,26,14,11,12,38,12,50,10,8,12,10,14,20,20,34,11,8,16,14]),'T17_EVENTS');
+  XLSX.utils.book_append_sheet(wb,sheet([['B · Số gói thầu','C · DocType','D · InstanceID','E · EventKind','K · Status','U · Số VB nhập tay','V · Ngày nhập tay','W · Nội dung nhập tay'],...use.map(x=>[x.pkg,x.doc,x.instance,x.kind,'CONFIRMED',x.number,D(x.date),x.title])],[26,14,14,12,12,38,16,60]),'Cot_nhap_tay');
+  return wb;},
+ async export(){const st=ExcelSourceManager.last?.plhd;if(!st?.gen)return U.toast('Chưa có kết quả sinh mốc');if(!(await IO.ensureXlsx()))return;const d=new Date(),p=n=>String(n).padStart(2,'0');U.saveWorkbook(this.build(st),`T17_Bao_cao_PLHD_${p(d.getDate())}${p(d.getMonth()+1)}${d.getFullYear()}.xlsx`);}
+};
 /* Excel normal import stays independent of live ownership. */
 const sanitizeWithExcel=Data.sanitize.bind(Data);Data.sanitize=function(n){const a=sanitizeWithExcel(n);if(n?.normalExcel===true&&!a.excel)a.normalExcel=true;return a;};
 const legacyIdentity=SyncPlanner.legacyIdentity.bind(SyncPlanner);SyncPlanner.legacyIdentity=function(n){return n.normalExcel&&!n.excel?'':legacyIdentity(n);};
@@ -1664,6 +1729,6 @@ const initAppearanceApp=App.init.bind(App);App.init=function(){initAppearanceApp
 /*@include:model*/
 /*@include:views*/
 /*@include:timeline2*/
- globalThis.__T17={Narrative,TimelineX,UiScale,ExcelReview,ColorPicker,Views,Stage,Entity,TimeCore,TimeMigration,TimeUI,Portable,Appearance,Stability,ExcelWorker,EventsAdapter,ExcelText,ExcelFolder,CardSettings,HDCPAdapter,SyncPlanner,ExcelSourceManager,ExcelSnapshotReader,SyncCommitter,SyncLog,U,Data,IO,Editor,Detail,PanelUI,TagManager,RelationManager,Browse,Timeline,RuleEngine,RuleManager,Fields,FieldManager,App,Store,Instance};
+ globalThis.__T17={PLHDAdapter,PlhdReport,Narrative,TimelineX,UiScale,ExcelReview,ColorPicker,Views,Stage,Entity,TimeCore,TimeMigration,TimeUI,Portable,Appearance,Stability,ExcelWorker,EventsAdapter,ExcelText,ExcelFolder,CardSettings,HDCPAdapter,SyncPlanner,ExcelSourceManager,ExcelSnapshotReader,SyncCommitter,SyncLog,U,Data,IO,Editor,Detail,PanelUI,TagManager,RelationManager,Browse,Timeline,RuleEngine,RuleManager,Fields,FieldManager,App,Store,Instance};
 (async()=>{try{await Store.init();}catch(e){console.error("Store.init",e);Store.mode="local";}App.init();Store.afterInit();globalThis.__T17.ready=true;Instance.acquire().then(()=>ExcelSourceManager.init()).catch(e=>{console.error(e);Instance.settled=true;});})();
 })();
