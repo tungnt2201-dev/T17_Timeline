@@ -60,7 +60,7 @@
   <span class="tb-sep"></span>
   <button class="btn ghost" id="btnTagManager" title="Quản lý tag"><svg class="ic"><use href="#i-tag"/></svg>Tags</button>
   <button class="btn ghost" id="btnStages" title="Loại hồ sơ theo tag: màu hình thoi, bộ màu, mật độ"><svg class="ic"><use href="#i-diamond"/></svg>Loại hồ sơ</button>
-  <button class="btn ghost" id="btnViews" title="Góc nhìn: Bảng, Quan hệ, Subway, Mindmap, Tường thuật – cùng một dữ liệu"><svg class="ic"><use href="#i-views"/></svg>Góc nhìn</button>
+  <button class="btn ghost" id="btnViews" title="Góc nhìn: Bảng, Quan hệ, Subway, Mindmap, Tường thuật, Mô phỏng gói thầu – cùng một dữ liệu"><svg class="ic"><use href="#i-views"/></svg>Góc nhìn</button>
   <button class="btn ghost" id="btnEntities" title="Đối tượng: tổ chức, nhà thầu, đơn vị phối hợp"><svg class="ic"><use href="#i-org"/></svg>Đối tượng</button>
   <button class="btn ghost" id="btnRelations" title="Quan hệ giữa văn bản"><svg class="ic"><use href="#i-share"/></svg>Quan hệ</button>
   <button class="btn ghost" id="btnRules" title="Quy tắc ngày giữa các văn bản"><svg class="ic"><use href="#i-shield"/></svg>Quy tắc</button>
@@ -83,6 +83,7 @@
     </div>
     <div class="field-row time-row">
       <div class="field"><label>Kiểu thời gian</label><select class="input" id="fTimeKind"><option value="POINT">Mốc</option><option value="DURATION">Khoảng thời gian</option><option value="DEADLINE">Hạn</option><option value="OPEN_ENDED">Đang diễn ra</option></select></div>
+      <div class="field"><label title="Dự kiến: mô phỏng gói thầu được phép dời. Thực tế: bị khóa từ khi tới ngày chốt.">Tính chất ngày</label><select class="input" id="fTimeLayer"><option value="actual">Thực tế / chính thức</option><option value="plan">Dự kiến (kế hoạch)</option><option value="forecast">Dự báo</option></select></div>
       <div class="field" id="fDateEndWrap" hidden><label>Ngày kết thúc (tính cả ngày này)</label><input class="input" id="fDateEnd" placeholder="dd/mm/yyyy"><label class="sub-label" for="fTimeDays">Số ngày (tính cả ngày đầu và cuối)</label><input class="input" id="fTimeDays" type="number" min="1" step="1" placeholder="vd 30" title="Nhập số ngày → tự tính ngày kết thúc; hoặc nhập ngày kết thúc → tự tính số ngày"></div>
     </div>
     <div class="field-note time-info" id="fTimeInfo"></div>
