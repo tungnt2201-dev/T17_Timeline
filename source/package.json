@@ -1,6 +1,6 @@
 {
   "name": "t17-timeline-portable",
-  "version": "3.16.6",
+  "version": "3.16.7",
   "private": true,
   "description": "T17 Timeline v3.16 – Windows portable (Neutralinojs)",
   "type": "module",

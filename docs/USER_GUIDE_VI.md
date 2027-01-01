@@ -1,10 +1,10 @@
-# Hướng dẫn sử dụng T17 Timeline v3.15 – bản Windows portable
+# Hướng dẫn sử dụng T17 Timeline v3.16 – bản Windows portable
 
 ## 1. Cài đặt và chạy
 
-1. Tải `T17Timeline_v3.15_Windows_x64_Portable.zip` (mục **Releases** hoặc **Actions → Artifacts** của repo).
+1. Tải `T17Timeline_v3.16_Windows_x64_Portable.zip` (mục **Releases** hoặc **Actions → Artifacts** của repo).
 2. Kiểm tra SHA-256 (tùy chọn): mở PowerShell trong thư mục tải về
-   `Get-FileHash .\T17Timeline_v3.15_Windows_x64_Portable.zip -Algorithm SHA256` và so với `SHA256SUMS.txt`.
+   `Get-FileHash .\T17Timeline_v3.16_Windows_x64_Portable.zip -Algorithm SHA256` và so với `SHA256SUMS.txt`.
 3. Giải nén ra nơi **có quyền ghi**: ổ D, thư mục cá nhân, USB… (tránh `C:\Program Files`).
 4. Nhấn đúp `T17Timeline.exe`. Không cần Node.js, Python, Internet hay quyền Administrator.
 
@@ -18,7 +18,7 @@ Lần đầu Windows SmartScreen có thể hiện “Windows protected your PC�
 ### Cấu trúc thư mục
 
 ```text
-T17Timeline_v3.15_Portable/
+T17Timeline_v3.16_Portable/
 ├── T17Timeline.exe          chương trình
 ├── resources.neu            giao diện (HTML/CSS/JS, SheetJS) – phải đi cùng EXE
 ├── data/                    database + cấu hình (app tự tạo)
@@ -29,11 +29,11 @@ T17Timeline_v3.15_Portable/
 │   └── backups/             bản sao lưu tự động
 ├── templates/               T17_Import_Template.xlsx, T17_EVENTS_Template.xlsx
 ├── docs/                    tài liệu
-├── T17_Timeline_v3_15.html  bản HTML độc lập (chạy bằng trình duyệt, dữ liệu LocalStorage)
+├── T17_Timeline_v3_16.html  bản HTML độc lập (chạy bằng trình duyệt, dữ liệu LocalStorage)
 └── THIRD_PARTY_NOTICES.txt
 ```
 
-Bản **Single Executable** (`T17Timeline_v3.15_Windows_x64_SingleExe.zip`) gộp `resources.neu` vào EXE; thư mục
+Bản **Single Executable** (`T17Timeline_v3.16_Windows_x64_SingleExe.zip`) gộp `resources.neu` vào EXE; thư mục
 `data\` vẫn được tạo cạnh EXE.
 
 **Chuyển máy:** đóng app → sao chép **cả thư mục** → mở `T17Timeline.exe` ở máy mới. Database, theme, rule, cấu hình
@@ -111,6 +111,12 @@ Thuộc tính của từng loại sửa ở **Đối tượng → Loại & cấp
 - **Góc nhìn → Bảng → Tất cả**: mọi đối tượng và sự kiện kèm ID.
 - Kéo nền Timeline (chuột trái giữ) để cuộn cả ngang lẫn dọc.
 
+## 3f. Mô phỏng tiến độ gói thầu (v3.16.7)
+
+**Góc nhìn → Mô phỏng gói thầu**: chọn gói hoặc tạo từ mẫu, kéo mốc dự kiến, đọc cột **Vì sao**. Ngày thực tế, hạn chính thức và
+note Excel không đổi. **Lưu phương án** chỉ lưu vị trí kéo; **Áp dụng…** đổi ngày dự kiến của mốc nhập tay và hoàn tác được.
+Hướng dẫn đầy đủ có ảnh: bộ HDSD Word.
+
 ## 4. Excel Live
 
 1. **Excel Live → Liên kết / chọn lại Excel** → chọn workbook `.xlsx` hoặc `.xlsm` (hộp thoại Windows).
@@ -128,10 +134,9 @@ làm gián đoạn Mail Merge. ID note, ghi chú cá nhân, relations, rules đ�
 
 **T17_EVENTS:** dòng được nhập khi `DataOrigin = SOURCE`, `Status = CONFIRMED`, `Import = YES`, EventID khớp
 `SOURCE|Số gói|DocType|InstanceID|EventKind`, ngày hợp lệ 2000–2099. Đổi ngày giữ nguyên ID note. Xem
-`templates/T17_EVENTS_Template.xlsx`. Sheet **PLHĐ** và các sheet phụ (GUIDE, Mail Merge) được bỏ qua – app chưa tự sinh
-sự kiện từ PLHĐ (xem `KNOWN_LIMITATIONS.md`). Macro `PLHD_View.bas` / `CPLHDViewEvents.cls` chỉ đổi cột hiển thị trong
+`templates/T17_EVENTS_Template.xlsx`. Sheet **PLHĐ** chỉ đọc khi bật trong Excel Live; bật thêm *Sinh mốc từ dòng CONFIRMED* để tạo mốc Ký / Hạn. Macro `PLHD_View.bas` / `CPLHDViewEvents.cls` chỉ đổi cột hiển thị trong
 Excel, không ảnh hưởng tới app; có thể đặt trong PERSONAL.XLSB để workbook vẫn là `.xlsx`, hoặc lưu `.xlsm` vì app
-v3.15 portable đã đọc được `.xlsm`.
+v3.16 portable đã đọc được `.xlsm`.
 
 ## 5. Import Excel thông thường
 

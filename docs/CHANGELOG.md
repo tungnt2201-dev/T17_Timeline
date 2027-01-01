@@ -4,6 +4,14 @@ Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng 
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
 
+## v3.16.7 — mô phỏng tiến độ gói thầu, sinh mốc từ PLHĐ, sửa JSON Merge
+
+- **Góc nhìn → Mô phỏng gói thầu**: phụ thuộc FS / SS / FF / SF có độ trễ (ngày lịch hoặc ngày làm việc), chặn vòng; kéo mốc dự kiến thì tính lại các mốc sau và giải thích vì sao từng mốc dịch. Ngày thực tế, hạn chính thức và note Excel không bao giờ bị đổi. Hai cách tính (Giữ khoảng cách / Chỉ đẩy khi chạm), phương án lưu được, Áp dụng có hoàn tác, lớp dự báo kéo được ngay trên Timeline, xuất Excel / SVG / PNG, tạo gói từ mẫu. Test `sim_test.py` (49).
+- Khung soạn thảo có ô **Tính chất ngày**: Thực tế / Dự kiến / Dự báo.
+- **PR-05b – sinh mốc từ PLHĐ** (mặc định tắt): chỉ dòng CONFIRMED có số và ngày văn bản thật; cùng khóa với T17_EVENTS nên ID không đổi; phát hiện trùng và xung đột, người dùng chọn nguồn; báo cáo Excel 4 sheet. PLHĐ hỏng thì dừng cả lần đọc, giữ dữ liệu cũ. Test `plhd_events_test.py` (18) dùng workbook tổng hợp.
+- **Sửa lỗi JSON Merge** nhân đôi hồi Tường thuật khi nhập lại cùng file; hồi trùng do bản cũ để lại được tự gộp khi mở. Test `merge_test.py` (8).
+- JSON có thêm khóa `schedule` (phụ thuộc, phương án). Bản ≤ v3.16.6 mở được file này nhưng sẽ bỏ khóa đó khi lưu.
+
 ## v3.16.6 — đồ thị xuất ảnh, xem trước PLHĐ, quên dữ liệu để nạp kho khác
 
 - **Đồ thị** (Góc nhìn → Mindmap): bốn chế độ Quỹ đạo / Lồng nhau / Dải đan / Cây; nút **Xuất SVG** và **Xuất PNG** (nền trắng, PNG tối đa 4096 px).
