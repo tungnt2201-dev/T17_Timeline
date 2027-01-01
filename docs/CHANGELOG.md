@@ -4,6 +4,13 @@ Giữ nguyên tên ứng dụng và số phiên bản v3.15. Mọi chức năng 
 Studio, Excel Live HDCP/T17_INPUT/T17_EVENTS, Import Excel thông thường, Stability).
 
 
+## v3.16.6 — đồ thị xuất ảnh, xem trước PLHĐ, quên dữ liệu để nạp kho khác
+
+- **Đồ thị** (Góc nhìn → Mindmap): bốn chế độ Quỹ đạo / Lồng nhau / Dải đan / Cây; nút **Xuất SVG** và **Xuất PNG** (nền trắng, PNG tối đa 4096 px).
+- **Excel Live – PLHĐ (PR-05a)**: xem trước sheet PLHĐ (chỉ đọc, mặc định tắt, không tạo note/sự kiện); hạn REVIEW chỉ hiện ở lớp riêng, có cờ đề xuất.
+- **Quên dữ liệu hiện hữu**: *Xóa toàn bộ database* nay xóa cả đối tượng, loại đối tượng, quan hệ đối tượng, vai trò, danh mục loại hồ sơ, tường thuật và trạng thái đồ thị. Mục mới trong *Dữ liệu & sao lưu* (Quên toàn bộ / Chỉ quên dữ liệu từ Excel); tự sao lưu JSON trước khi xóa. Test `forget_test.py` (15).
+- Số phiên bản của EXE đồng bộ 3.16.6 (trước đó ghi 3.16.3).
+
 ## v3.16.4 (chưa phát hành) — hiệu năng zoom kiểu hình thoi (mốc M1, 5.000 event)
 
 - **Sửa lỗi khoảng thời gian dài bị cắt**: trục thời gian, chiều rộng vùng vẽ và nút *Fit all* trước đây chỉ tính theo ngày **bắt đầu** của note nên thanh có ngày kết thúc xa (ví dụ 01/01/2000 → 20/01/2010) tràn ra ngoài khung nhìn và không thấy ngày cuối. Nay tính cả ngày kết thúc. Test `tests/spanrange_test.py` (12 ca, 3 múi giờ).
